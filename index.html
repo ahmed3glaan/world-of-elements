@@ -1335,6 +1335,11 @@ const FORESTS=[];{const POOLS={world:['pup','wolf','goblin','gArcher','boar','or
  for(let s=0;s<4;s++){const A=TILE[s],B=TILE[s+1];[110,200,290].forEach((o,k)=>{const z=s*400+o,side=k%2?-1:1,reg=o<200?A:B;FORESTS.push({key:'forest_'+reg,region:reg,x:roadX(z)+side*25,z,r:13,kinds:[...POOLS[A],...POOLS[B]],lv:RLV[s],n:4})})}
  FORESTS.push({key:'forest_world2',region:'world',x:26,z:-74,r:14,kinds:POOLS.world,lv:[1,6],n:4},{key:'forest_world2',region:'world',x:-24,z:-100,r:12,kinds:POOLS.world,lv:[2,8],n:4},{key:'forest_moon2',region:'moon',x:24,z:1670,r:12,kinds:POOLS.moon,lv:[30,38],n:4})}
 FORESTS.forEach(f=>{f.forest=true;f.alert=0;f.timers=[];f.spots=[];f.lv=f.lv.slice()});
+// ===== مستويات البلدات: الأولى ١–٢٥، الثانية ٢٥–٥٠، الثالثة ٥٠–٧٥، الرابعة ٧٥–١٠٠، الخامسة ١٠٠–١٢٥ =====
+const TOWNLV={world:[1,25],valley:[25,50],frost:[50,75],ember:[75,100],moon:[100,125]},OLDLV={world:[1,11],valley:[8,19],frost:[15,27],ember:[22,35],moon:[29,40]};
+function mapLv(t,l){const o=OLDLV[t],n=TOWNLV[t];if(!o)return l;return clamp(Math.round(n[0]+(l-o[0])/(o[1]-o[0])*(n[1]-n[0])),n[0],n[1]+5)}
+DUNGEONS.forEach(d=>{d.lv=[mapLv(d.town,d.lv[0]),mapLv(d.town,d.lv[1])];d.bossLv=Math.max(d.lv[1]+4,mapLv(d.town,d.bossLv))});
+FORESTS.forEach(f=>{const a=mapLv(f.region,f.lv[0]),b=mapLv(f.region,f.lv[1]);f.lv=[a,Math.max(a+3,b)]});
 const nearDungeon=(x,z,pad)=>DUNGEONS.some(d=>Math.hypot(x-d.x,z-d.z)<(pad||9));
 
 Object.assign(STR.ar,{
@@ -1498,7 +1503,7 @@ function updBeast(m,dt){if(m.stun>0){m.stun-=dt;m.hitT-=dt;m.mv=0;const u=m.g.us
 const KIND={slime:{col:'#76d16a',hp:30,dmg:7,xp:9,gold:5,spd:2.6,r:.65,sc:1.2},bat:{col:'#8f5fd6',hp:32,dmg:8,xp:12,gold:6,spd:3.3,r:.5},king:{col:'#5fd18a',hp:170,dmg:9,xp:70,gold:50,spd:2,r:1.5,sc:2.8},...BEAST};
 function spawnMon(kind,x,z,lv){lv=lv||1;const k=KIND[kind],boss=kind==='king',beast=!!BEAST[kind];const g=beast?buildBeast(kind):kind==='bat'?buildBat(k.col):buildSlime(k.col,k.sc,boss);g.position.set(x,groundY(x,z),z);scene.add(g);
  const bar=document.createElement('div');bar.className='mb'+(boss||k.elite?' boss':'');bar.innerHTML=`<span class="mn">${tr(kind)} <b>${tr('lvShort',lv)}</b></span><span class="hb"><i></i></span>`;bar.style.display='none';lab.appendChild(bar);
- const hp=Math.round(k.hp*(1+.35*(lv-1)));const m={kind,boss,beast,lv,col:k.col,g,bar,hbi:bar.querySelector('i'),x,z,y:0,hp,maxHp:hp,dmg:k.dmg*(1+.22*(lv-1)),xp:Math.round(k.xp*(1+.3*(lv-1))),gold:Math.round(k.gold*(1+.25*(lv-1))),spd:k.spd,r:k.r,atkT:0,hitT:0,slowT:0,slam:3,wt:0,wx:0,wz:0,ph:Math.random(),yaw:Math.random()*6,jump:0,atkA:-1,charge:0,state:'idle',mv:0,hx:x,hz:z,elite:!!k.elite};if(k.elite){const rg=new T.Mesh(GEO.disc,addMat(k.eye||k.glow||'#ffcf4a',{opacity:.28}));rg.rotation.x=-Math.PI/2;rg.position.y=.06;rg.scale.setScalar(k.r*1.6);g.add(rg)}G.mons.push(m);return m}
+ const hp=Math.round(k.hp*(1+.35*(lv-1)));const m={kind,boss,beast,lv,col:k.col,g,bar,hbi:bar.querySelector('i'),x,z,y:0,hp,maxHp:hp,dmg:k.dmg*(1+.24*(lv-1)),xp:Math.round(k.xp*(1+.3*(lv-1))),gold:Math.round(k.gold*(1+.25*(lv-1))),spd:k.spd,r:k.r,atkT:0,hitT:0,slowT:0,slam:3,wt:0,wx:0,wz:0,ph:Math.random(),yaw:Math.random()*6,jump:0,atkA:-1,charge:0,state:'idle',mv:0,hx:x,hz:z,elite:!!k.elite};if(k.elite){const rg=new T.Mesh(GEO.disc,addMat(k.eye||k.glow||'#ffcf4a',{opacity:.28}));rg.rotation.x=-Math.PI/2;rg.position.y=.06;rg.scale.setScalar(k.r*1.6);g.add(rg)}G.mons.push(m);return m}
 function removeMon(m){scene.remove(m.g);m.bar.remove();m.g.userData.mat.dispose()}
 function spawnField(){return;if(G.mons.filter(m=>m.kind==='slime').length>=4)return;for(let k=0;k<30;k++){const a=Math.random()*6.28,r=37+Math.random()*16,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!free(x,z,1))continue;if(P&&Math.hypot(x-P.x,z-P.z)<14)continue;spawnMon('slime',x,z);return}}
 
@@ -1583,7 +1588,7 @@ const SHIELD=new T.Group();SHIELD.visible=false;scene.add(SHIELD);mesh(GEO.bubbl
 function fadeTo(fn){const f=$('#fade');f.style.opacity=1;G.paused=true;setTimeout(()=>{fn();f.style.opacity=0;G.paused=false},360)}
 function setCaveLook(on){scene.background=on?CAVEBG.clone():new T.Color('#cfeaff');scene.fog.color.set(on?'#0b0916':'#d4ecff');scene.fog.near=on?7:FOG_N;scene.fog.far=on?28:FOG_F;hemi.intensity=on?.42:.72;sun.intensity=on?.2:.78;pLight.intensity=on?2:0;sky.visible=clouds.visible=!on}
 function enterCave(){fadeTo(()=>{G.worldMons=G.mons;G.worldMons.forEach(m=>{m.g.visible=false;m.bar.style.display='none'});G.mons=[];G.scene='cave';setCaveLook(true);
- [[-5,-2],[4,-3],[-2,-7],[6,-9],[-8,-8],[2,3],[-9,1]].forEach(([x,z],i)=>spawnMon(i%3===2?'slime':'bat',CAVEC.x+x,CAVEC.z+z,i%3===2?2:3));spawnMon('king',CAVEC.x,CAVEC.z-11,5);
+ [[-5,-2],[4,-3],[-2,-7],[6,-9],[-8,-8],[2,3],[-9,1]].forEach(([x,z],i)=>spawnMon(i%3===2?'slime':'bat',CAVEC.x+x,CAVEC.z+z,i%3===2?4:6));spawnMon('king',CAVEC.x,CAVEC.z-11,10);
  P.x=PORTAL.x;P.z=PORTAL.z-2.4;P.yaw=Math.PI;G.camYaw=Math.PI;snapCam();toast(tr('entered',tr('cave')))})}
 function toWorld(){G.mons.forEach(removeMon);G.mons=G.worldMons;G.mons.forEach(m=>m.g.visible=true);G.scene='world';setCaveLook(false)}
 function exitCave(){fadeTo(()=>{toWorld();{const dv=TOWN.caveDir;P.x=MOUTH.x-dv.x*4.2;P.z=MOUTH.z-dv.y*4.2;P.yaw=Math.atan2(-dv.x,-dv.y)}G.camYaw=P.yaw;snapCam();toast(tr('surface'))})}
@@ -2096,7 +2101,7 @@ Object.assign(BEAST,{
 Object.assign(BSC,{bearLord:1.9,grizzlyLord:2,ancientGolem:1.8,glacierLord:1.9,hellAlpha:2.2,voidKing:2.2});
 ['bearLord','grizzlyLord','ancientGolem','glacierLord','hellAlpha','voidKing'].forEach(k=>KIND[k]=BEAST[k]);
 // المهامّ لكلّ بلدة
-const QUESTS=[];const TIERLV={world:4,valley:11,frost:18,ember:25,moon:32};
+const QUESTS=[];const TIERLV={world:12,valley:37,frost:62,ember:87,moon:112};
 ['world','valley','frost','ember','moon'].forEach(t=>{const L=TIERLV[t];QUESTS.push({id:t+'_herb',town:t,type:'herb',need:5,gold:Math.round(10*L+20),xp:Math.round(need(L)*.35)},{id:t+'_hunt',town:t,type:'hunt',need:6,gold:Math.round(14*L+30),xp:Math.round(need(L)*.5)});
  DUNGEONS.filter(d=>d.town===t).forEach(d=>QUESTS.push({id:t+'_'+d.id,town:t,type:'clear',dg:d.id,need:1,gold:Math.round(22*d.lv[1]+60),xp:Math.round(need(d.lv[1])*1.1)}))});
 const QBY=Object.fromEntries(QUESTS.map(q=>[q.id,q]));const DGBY=Object.fromEntries(DUNGEONS.map(d=>[d.id,d]));
@@ -2347,7 +2352,7 @@ BMODEL.horse={body:[[0,1.3,-.85,.01,.01],[0,1.32,-.8,.2,.24],[0,1.33,-.6,.3,.34]
  front:{p:[.15,1.12,.42],up:[[0,.1,0,.1,.12],[0,-.2,0,.08,.09],[0,-.5,0,.05,.055]],kn:[0,-.5,0],low:[[0,0,0,.05,.055],[0,-.45,0,.04,.045],[0,-.55,.02,.06,.07,'hoof'],[0,-.61,.03,.065,.075,'hoof'],[0,-.62,.03,.004,.004,'hoof']]},
  hind:{p:[.16,1.14,-.6],up:[[0,.1,0,.12,.16],[0,-.2,.04,.09,.11],[0,-.5,.06,.05,.055]],kn:[0,-.5,.06],low:[[0,0,0,.05,.055],[0,-.45,-.02,.04,.045],[0,-.56,0,.06,.07,'hoof'],[0,-.62,.01,.065,.075,'hoof'],[0,-.63,.01,.004,.004,'hoof']]},
  tail:{p:[0,1.36,-.84],rx:-.6,s:[[0,0,0,.06,.06,'dark'],[0,0,-.3,.09,.07,'dark'],[0,0,-.6,.06,.05,'dark'],[0,0,-.72,.004,.004,'dark']]},pivZ:-.6};
-const SEG=[500,1500,4500,13500];const GUARDLV={valley:15,frost:25,ember:35,moon:45};
+const SEG=[500,1500,4500,13500];const GUARDLV={valley:25,frost:50,ember:75,moon:100};
 const GUARDPOST=k=>({x:0,z:REG[k].cz-41});
 function townLocked(k){return k!=='world'&&!(G.gd&&G.gd[k])}
 function carPrice(a,b){const i=TILE.indexOf(a),j=TILE.indexOf(b);let s=0;for(let k=Math.min(i,j);k<Math.max(i,j);k++)s+=SEG[k];return s}
@@ -3191,7 +3196,7 @@ function buildMine(){if(MINE.built)return;MINE.built=true;mineGridBuild();const 
   if(f>=2){const gl=new T.Mesh(GEO.plane,addMat(M_.col,{map:glowTex,opacity:.3+f*.06}));gl.position.y=1.1;gl.scale.setScalar(1.2+f*.15);g.add(gl);GLOWS.push(gl)}
   const key='nd_'+id;STR.ar[key]='⛏ '+M_.name.ar;STR.en[key]='⛏ '+M_.name.en;wlabel(key,x,y+2.5,z,'','mine',18);MINECOLS.push({x,z,r:1.1});MINE.nodes.push({id,x,z,g,on:true,t:0,f});n++}});
  // الوحوش: على الهضاب وعلى الطريق بينها، أقوى كلّما صعدت
- const MM=[[['goblin','gArcher','wolf','pup'],20,35],[['orc','skelArcher','dwolf','aboar'],50,70],[['ogre','darkKnight','golem','gbear'],90,120],[['fireOrc','demonKnight','mgolem','vbear'],140,170],[['voidKnight','cgolem','shadowArcher'],190,215]];
+ const MM=[[['goblin','gArcher','wolf','pup'],75,90],[['orc','skelArcher','dwolf','aboar'],95,115],[['ogre','darkKnight','golem','gbear'],120,145],[['fireOrc','demonKnight','mgolem','vbear'],150,180],[['voidKnight','cgolem','shadowArcher'],190,215]];
  MM.forEach(([kinds,l0,l1],f)=>{const P_=MPL[f];const spots=[];for(let i=0;i<3;i++){const a=r()*6.28,rr=3+r()*(P_.R-5);spots.push([P_.x+Math.cos(a)*rr,P_.z+Math.sin(a)*rr])}
   const t0=MPL[f].t,t1=MPL[f+1].t;for(let i=1;i<=3;i++){const p=MRD.pts[Math.round((t0+(t1-t0)*i/4)*MRD.N)];spots.push([p.x,p.z])}
   spots.forEach(([x,z],i)=>{if(f===0&&Math.hypot(x-MPL[0].x,z-MPL[0].z)<14)return;MINE.spots.push({kind:kinds[i%kinds.length],lv:l0+Math.floor(r()*(l1-l0+1)),x,z,m:null,t:0})})});
@@ -3311,7 +3316,7 @@ function buildTower(){if(TW.built)return;TW.built=true;const root=new T.Group();
  const pad=new T.Mesh(new T.CylinderGeometry(2,2,.12,32),addMat('#ffd700',{opacity:.6}));pad.position.set(TWC.x,.08,TWC.z);pad.visible=false;root.add(pad);TW.pad=pad;{const eg=makeGate('#b48cff','#5a5070');eg.scale.setScalar(.72);eg.position.set(TWC.x,0,TWC.z-21.3);root.add(eg);TW.exitG=eg}const beam=new T.Mesh(new T.CylinderGeometry(1.8,1.8,12,24,1,true),addMat('#fff2a8',{opacity:.25,side:T.DoubleSide}));beam.position.set(TWC.x,6,TWC.z);beam.visible=false;root.add(beam);TW.beam=beam}
 function towerLook(){const fc='#140e22';scene.background=new T.Color(fc);scene.fog.color.set(fc);scene.fog.near=22;scene.fog.far=70;hemi.color.set('#c8b8ff');hemi.intensity=.55;sun.intensity=.35;pLight.intensity=1.6;sky.visible=clouds.visible=false;if(STARSG)STARSG.material.opacity=0}
 const TWPOOL=[['goblin','gArcher','wolf','orc'],['orc','skelArcher','dwolf','ogre'],['darkKnight','golem','gbear','iceArcher'],['fireOrc','demonKnight','mgolem','vbear'],['voidKnight','cgolem','shadowArcher','swolf']],TWBOSS=['goblinKing','bearLord','glacierLord','hellAlpha','titan'];
-function towerWave(f){TW.f=f;TW.state='fight';TW.pad.visible=TW.beam.visible=false;const boss=f%10===0,lv=20+f*4,pool=TWPOOL[Math.min(4,Math.floor((f-1)/10))];let n=boss?2:Math.min(12,3+Math.floor(f/5));
+function towerWave(f){TW.f=f;TW.state='fight';TW.pad.visible=TW.beam.visible=false;const boss=f%10===0,lv=100+f*4,pool=TWPOOL[Math.min(4,Math.floor((f-1)/10))];let n=boss?2:Math.min(12,3+Math.floor(f/5));
  const sp=(k,l,a,r)=>{const x=TWC.x+Math.cos(a)*r,z=TWC.z+Math.sin(a)*r,m=spawnMon(k,x,z,l);m.angry=true;m.hx=x;m.hz=z;circleFx(x,z,'#b48cff',1.8,.8);burst(x,1.5,z,12,['#b48cff','#ffffff'],4,.5,.6,2);return m};
  for(let i=0;i<n;i++)sp(pool[i%pool.length],lv+Math.floor(Math.random()*3),Math.random()*6.28,11+Math.random()*7);
  if(boss){const m=sp(TWBOSS[f/10-1],lv+10,Math.PI/2,12);m.elite=true;toast(tr('twBoss',f));G.shake=.6}else toast(tr('twFloor',f));TW.timer=boss?120:45+n*5;sfx('ach')}
