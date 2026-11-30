@@ -1505,7 +1505,10 @@ function spawnField(){return;if(G.mons.filter(m=>m.kind==='slime').length>=4)ret
 /* ===== الحركة والتصادم ===== */
 function collide(e,rad){guardRing(e);const L=COLL();for(const c of L){const dx=e.x-c.x,dz=e.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){e.x=c.x+dx/d*m;e.z=c.z+dz/d*m}}
  if(G.scene==='cave'){collideDungeon(e,rad)}else if(G.scene==='sky'){collideSky(e,rad)}else if(G.scene==='tower'){const dx=e.x-TWC.x,dz=e.z-TWC.z,d=Math.hypot(dx,dz);if(d>22.5){e.x=TWC.x+dx/d*22.5;e.z=TWC.z+dz/d*22.5}}else if(G.scene==='mine'){collideMine(e,rad)}else if(G.scene==='wild'){const dx=e.x-WC.x,dz=e.z-WC.z,d=Math.hypot(dx,dz);if(d>86){e.x=WC.x+dx/d*86;e.z=WC.z+dz/d*86}}
- else{if(e.x>53)e.x=53;if(e.x<-53)e.x=-53;if(e.z<-128)e.z=-128;if(e.z>1728)e.z=1728;const R=REG[TILE[tileIdx(e.z)]];if(!R){const dl=Math.hypot(e.x-LAKE.x,e.z-LAKE.z);if(dl<LAKE.r-.3){e.x=LAKE.x+(e.x-LAKE.x)/dl*(LAKE.r-.3);e.z=LAKE.z+(e.z-LAKE.z)/dl*(LAKE.r-.3)}}else if(R.river){const lz=e.z-R.cz;if(Math.abs(lz)<75){const rx=R.river.f(lz),rd=e.x-rx;if(Math.abs(rd)<4.3&&Math.abs(lz)<1.7){if(Math.abs(lz)>1.05)e.z=R.cz+Math.sign(lz)*1.05}else if(Math.abs(rd)<3)e.x=rx+Math.sign(rd||1)*3}}}}
+ else{if(e.x>53)e.x=53;if(e.x<-53)e.x=-53;if(e.z<-128)e.z=-128;if(e.z>1728)e.z=1728;const R=REG[TILE[tileIdx(e.z)]];if(!R){const dl=Math.hypot(e.x-LAKE.x,e.z-LAKE.z);if(dl<LAKE.r-.3){e.x=LAKE.x+(e.x-LAKE.x)/dl*(LAKE.r-.3);e.z=LAKE.z+(e.z-LAKE.z)/dl*(LAKE.r-.3)}}else if(R.river){const lz=e.z-R.cz;if(Math.abs(lz)<75){const rx=R.river.f(lz),rd=e.x-rx;if(Math.abs(rd)<4.3&&Math.abs(lz)<1.7){if(Math.abs(lz)>1.05)e.z=R.cz+Math.sign(lz)*1.05}else if(Math.abs(rd)<3)e.x=rx+Math.sign(rd||1)*3}}}waterBlock(e)}
+// لا أحد يمشي على الماء: الماء الأعمق من ٣٠ سم يمنع المرور (اللاعب والحصان والوحوش)
+function waterLvl(x,z){if(G.scene==='wild')return -.43;if(Math.hypot(x-40,z-792)<8)return -.1;return -.35}
+function waterBlock(e){if(G.scene==='cave'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky')return;if(groundY(e.x,e.z)<waterLvl(e.x,e.z)-.3){if(e._wx!=null){e.x=e._wx;e.z=e._wz}}else{e._wx=e.x;e._wz=e.z}}
 function nearest(range){let b=null,bd=range;for(const m of G.mons){const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b=m}}return b}
 
 /* ===== القتال ===== */
