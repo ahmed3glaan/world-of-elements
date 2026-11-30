@@ -2992,13 +2992,27 @@ function finishCapture(){const C=CAPT;CAPT=null;TAMEX.busy=false;const m=C.m;sce
   if(m.tameTries>=3){m.noTame=true;toast(tr('tameLast',tr(m.kind)))}else toast(tr('stoneBroke',3-m.tameTries))}saveGame()}
 
 /* ---------- الحصان والركوب ---------- */
-function mountHorse(i){if(!P||P.dead)return;const h=P.horses[i];if(!h)return;P.horseA=i;dismount(true);const g=buildBeast(h.k);const sd=new T.Group();const sad=new T.Mesh(new T.BoxGeometry(.62,.16,.8),new T.MeshLambertMaterial({color:'#5a2a1a'}));sad.position.set(0,1.62,-.15);sd.add(sad);const bl=new T.Mesh(new T.BoxGeometry(.7,.05,.9),new T.MeshLambertMaterial({color:'#c4441a'}));bl.position.set(0,1.53,-.15);sd.add(bl);
- for(const s of[-1,1]){const st=new T.Mesh(new T.TorusGeometry(.07,.02,4,10),MAT.iron);st.position.set(s*.4,1,-.1);sd.add(st)}g.add(sd);g.position.set(P.x,P.y,P.z);g.rotation.y=P.yaw;scene.add(g);
- P.mount={g,kind:h.k,i,sp:HORSES[h.k].sp,mv:0,ph:Math.random(),atkA:-1,hitT:0,state:'idle',charge:0};sfx('neigh');burst(P.x,P.y+1,P.z,14,['#ffffff','#d9c79e'],4,.5,.5,2)}
-function dismount(silent){if(!P||!P.mount)return;scene.remove(P.mount.g);P.mount=null;hero.userData.legs.forEach(l=>l.th.rotation.z=0);if(!silent)burst(P.x,P.y+.3,P.z,8,['#ffffff','#d9c79e'],3,.4,.4,1)}
+function mountHorse(i){if(!P||P.dead)return;const h=P.horses[i];if(!h)return;P.horseA=i;dismount(true);const g=buildBeast(h.k);g.userData.rig.add(buildSaddle());g.position.set(P.x,P.y,P.z);g.rotation.y=P.yaw;scene.add(g);
+ P.mount={g,kind:h.k,i,sp:HORSES[h.k].sp,sc:BSC[h.k]||1,mv:0,ph:Math.random(),atkA:-1,hitT:0,state:'idle',charge:0};sfx('neigh');burst(P.x,P.y+1,P.z,14,['#ffffff','#d9c79e'],4,.5,.5,2)}
+// سرج حقيقيّ: بطّانة ومقعد مقوّس وقربوس ومؤخّرة مرتفعة وأحزمة وركاب
+function buildSaddle(){const g=new T.Group(),lea=new T.MeshPhongMaterial({color:'#6a3a1e',shininess:40,specular:'#5a4030'}),dkl=new T.MeshPhongMaterial({color:'#3a2010',shininess:30}),cloth=new T.MeshLambertMaterial({color:P&&P.el?P.el.c:'#c4441a'}),gold=phong('#e8c36a',80),iron=MAT.iron;
+ const pad=new T.Mesh(new T.SphereGeometry(1,28,10,0,Math.PI*2,0,Math.PI*.16),cloth);pad.scale.set(.42,.9,.56);pad.position.set(0,1.53-.9*Math.cos(Math.PI*.16)+.02,-.12);g.add(pad);
+ const trim=new T.Mesh(new T.TorusGeometry(1,.035,6,40),gold);trim.rotation.x=Math.PI/2;trim.scale.set(.42*Math.sin(Math.PI*.16),.56*Math.sin(Math.PI*.16),1);trim.position.set(0,1.545,-.12);g.add(trim);
+ const seat=new T.Mesh(new T.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI*.5),lea);seat.scale.set(.2,.06,.3);seat.position.set(0,1.555,-.15);g.add(seat);
+ const pom=new T.Mesh(new T.SphereGeometry(1,16,10),lea);pom.scale.set(.11,.09,.06);pom.position.set(0,1.62,.13);g.add(pom);const horn=new T.Mesh(new T.CylinderGeometry(.022,.03,.08,10),dkl);horn.position.set(0,1.7,.15);g.add(horn);
+ const cant=new T.Mesh(new T.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.55),lea);cant.scale.set(.17,.12,.07);cant.position.set(0,1.58,-.42);cant.rotation.x=-.35;g.add(cant);
+ for(const s of[-1,1]){const fl=new T.Mesh(new T.PlaneGeometry(.2,.34),lea);fl.material.side=T.DoubleSide;fl.position.set(s*.31,1.4,-.12);fl.rotation.set(0,s*Math.PI/2,s*-.18);g.add(fl);
+  const strap=new T.Mesh(new T.BoxGeometry(.025,.36,.03),dkl);strap.position.set(s*.33,1.24,-.06);strap.rotation.z=s*-.1;g.add(strap);
+  const st=new T.Mesh(new T.TorusGeometry(.055,.012,6,14),iron);st.position.set(s*.35,1.04,-.06);st.rotation.y=Math.PI/2;g.add(st);const sb=new T.Mesh(new T.BoxGeometry(.03,.012,.1),iron);sb.position.set(s*.35,.99,-.06);g.add(sb)}
+ const girth=new T.Mesh(new T.TorusGeometry(1,.022,6,40),dkl);girth.scale.set(.322,.372,.6);girth.position.set(0,1.17,.05);g.add(girth);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+function dismount(silent){if(!P||!P.mount)return;scene.remove(P.mount.g);P.mount=null;if(hero.userData.coat)hero.userData.coat.forEach(c=>{c.scale.y=1});hero.userData.legs.forEach(l=>{l.th.rotation.z=0;l.kn.rotation.z=0});if(!silent)burst(P.x,P.y+.3,P.z,8,['#ffffff','#d9c79e'],3,.4,.4,1)}
 function toggleMount(){if(!P||P.dead||G.paused||G.mode!=='play')return;if(P.mount){dismount();return}if(!P.horses.length){toast(tr('noHorse'));return}if(FISH.on)fishEnd();mountHorse(P.horseA!=null&&P.horses[P.horseA]?P.horseA:bestHorse())}
 function updMount(dt){const M_=P.mount;if(!M_)return;M_.g.position.set(P.x,P.y,P.z);M_.g.rotation.y=P.yaw;M_.mv=lerp(M_.mv,P.spd*1.6,Math.min(1,dt*6));animBeast(M_,dt);if(P.spd>.3&&Math.random()<dt*P.spd*8)sfx('hoof');
- hero.position.y=P.y+.62+Math.abs(Math.sin(G.t*P.spd*14))*.06*P.spd;hero.position.x=P.x-Math.sin(P.yaw)*.15;hero.position.z=P.z-Math.cos(P.yaw)*.15;const u=hero.userData;u.legs.forEach((l,i)=>{l.th.rotation.x=-.75;l.th.rotation.z=i?-.5:.5;l.kn.rotation.x=1.05});u.body.rotation.x=.04+P.spd*.1}
+ const sc=M_.sc||1,seat=(1.555+.06)*sc;hero.position.y=P.y+seat-1.09+M_.g.userData.rig.position.y*sc+Math.abs(Math.sin(G.t*P.spd*14))*.03*P.spd;hero.position.x=P.x-Math.sin(P.yaw)*.17*sc;hero.position.z=P.z-Math.cos(P.yaw)*.17*sc;const u=hero.userData;
+ // الساقان على جانبي الحصان: الفخذ للخارج والأمام، والساق نازلة على الجنب حتّى الركاب
+ u.legs.forEach((l,i)=>{const sd=i?1:-1;l.th.rotation.set(-.95,0,sd*.62);l.kn.rotation.set(1.25,0,-sd*.5)});u.body.rotation.x=.04+P.spd*.1;
+ if(u.coat)u.coat.forEach(c=>{c.scale.y=.38;c.rotation.x=.25+P.spd*.2})}
 
 /* ---------- الصيد ---------- */
 const FISHL={small:{e:'🐟',w:[50,25,0]},tilapia:{e:'🐠',w:[30,0,0]},salmon:{e:'🍣',w:[15,35,40]},golden:{e:'✨',w:[5,10,35]},ice:{e:'🧊',w:[0,30,0]},rainbow:{e:'🌈',w:[0,0,25]}};
@@ -3563,7 +3577,7 @@ function parryBlock(){sfx('parry');const x=P.x+Math.sin(P.yaw)*.6,z=P.z+Math.cos
 
 /* ---------- القفزة المزدوجة والانزلاق ---------- */
 const _jump0=jump;
-jump=function(){if(!P||G.paused||P.dead||G.mode!=='play')return;
+jump=function(){if(!P||G.paused||P.dead||G.mode!=='play')return;if(P.mount){toast(tr('onMount'));return}
  if(P.air>0){if(P.dj||P.mount||P.air<.12)return;P.dj=true;P.vy=9.4;P.wingT=.6;sfx('wing');ringFx(P.x,P.z,P.el.c,1.8,.4);const f=G.fx[G.fx.length-1];if(f&&f.m)f.m.position.y=P.y+.05;burst(P.x,P.y+.2,P.z,14,[P.el.c,'#ffffff'],3.5,.45,.5,-1);return}
  _jump0()};
 G.jumpHeld=false;
