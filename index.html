@@ -887,6 +887,71 @@ function dressHero(g,armor,shield){const u=g.userData,a=u.app;(u.gear||[]).forEa
  else if(armor===1){for(const ar of u.arms){const pd=new T.Mesh(new T.SphereGeometry(.08,14,8,0,Math.PI*2,0,Math.PI*.5),H3('#6b4a2e'));pd.position.y=.025;pd.scale.set(1.05,.6,1);add(ar.sp,pd)}}
  if(shield>0){const s=buildShield(shield);s.scale.setScalar(.9);s.position.set(.09,-.16,.02);add(u.arms[1].el,s)}}
 
+/* ===== حصان واقعيّ: جسم برميليّ، رقبة مقوّسة، رأس طويل، عُرف وذيل من خصلات، وأرجل بمفاصل وحوافر ===== */
+// أنبوب ممتدّ على مسار بمقطع بيضاويّ (rx أفقيّ، ry عموديّ على المسار)
+function loftPath(pts,rx,ry,seg,ringN){seg=seg||16;ringN=ringN||18;const c=new T.CatmullRomCurve3(pts),P_=[],I=[],UV=[],up=new T.Vector3(0,1,0),tg=new T.Vector3(),sd=new T.Vector3(),nn=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3();
+ const at=(arr,t)=>{const f=t*(arr.length-1),i=Math.min(arr.length-2,Math.floor(f)),k=f-i,a=arr[Math.max(0,i-1)],b=arr[i],cc=arr[i+1],d=arr[Math.min(arr.length-1,i+2)];return Math.max(.004,cr1(a,b,cc,d,k))};
+ for(let i=0;i<=seg;i++){const t=i/seg;c.getPointAt(t,p);c.getTangentAt(t,tg);sd.crossVectors(tg,up);if(sd.lengthSq()<1e-5)sd.set(1,0,0);sd.normalize();nn.crossVectors(sd,tg).normalize();const a=at(rx,t),b=at(ry,t);
+  for(let j=0;j<=ringN;j++){const an=j/ringN*Math.PI*2;q.copy(p).addScaledVector(sd,Math.cos(an)*a).addScaledVector(nn,Math.sin(an)*b);P_.push(q.x,q.y,q.z);UV.push(t,j/ringN)}}
+ for(let i=0;i<seg;i++)for(let j=0;j<ringN;j++){const a=i*(ringN+1)+j,b=a+ringN+1;I.push(a,a+1,b,b,a+1,b+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setAttribute('uv',new T.Float32BufferAttribute(UV,2));g.setIndex(I);g.computeVertexNormals();return g}
+const HG4={};// هندسة مشتركة بين كلّ الخيول (تُبنى مرّة)
+function horseGeo(){if(HG4.body)return HG4;const V=(x,y,z)=>new T.Vector3(x,y,z);
+ HG4.body=loftPath([V(0,1.26,-.96),V(0,1.24,-.86),V(0,1.22,-.62),V(0,1.19,-.3),V(0,1.18,0),V(0,1.2,.3),V(0,1.25,.56),V(0,1.3,.72),V(0,1.33,.8)],[.02,.2,.27,.29,.29,.28,.26,.2,.03],[.02,.26,.32,.33,.34,.33,.3,.22,.03],24,22);
+ HG4.rump=new T.SphereGeometry(.3,18,12);HG4.shoulder=new T.SphereGeometry(.22,16,10);
+ HG4.neck=loftPath([V(0,1.34,.5),V(0,1.5,.66),V(0,1.72,.82),V(0,1.92,.94),V(0,2.04,1.0)],[.16,.14,.115,.09,.075],[.26,.22,.17,.13,.1],16,18);
+ HG4.head=loftPath([V(0,.06,-.07),V(0,.03,.06),V(0,-.06,.2),V(0,-.15,.34),V(0,-.2,.44),V(0,-.23,.52),V(0,-.235,.555)],[.07,.088,.085,.07,.064,.055,.02],[.08,.105,.1,.08,.072,.06,.02],18,16);
+ HG4.muzzle=new T.SphereGeometry(.068,14,10);HG4.ear=new T.ConeGeometry(.034,.14,8);HG4.eye=new T.SphereGeometry(.024,10,8);
+ HG4.fUp=loftPath([V(0,.16,.03),V(0,0,.01),V(0,-.2,0),V(0,-.48,-.005)],[.1,.09,.065,.048],[.15,.12,.075,.05],10,14);
+ HG4.hUp=loftPath([V(0,.16,.1),V(0,0,.07),V(0,-.24,0),V(0,-.5,-.1)],[.13,.12,.085,.05],[.2,.17,.1,.055],10,14);
+ HG4.cannon=loftPath([V(0,.02,0),V(0,-.15,.005),V(0,-.32,.01)],[.045,.04,.04],[.05,.042,.044],8,12);
+ HG4.joint=new T.SphereGeometry(.052,12,8);
+ HG4.pastern=loftPath([V(0,-.34,.012),V(0,-.4,.03),V(0,-.45,.045)],[.042,.036,.04],[.045,.038,.045],6,12);
+ HG4.hoof=new T.CylinderGeometry(.052,.068,.08,14);
+ return HG4}
+const HMAT={};function hm4(c,sh){const k=c+(sh||0);return HMAT[k]||(HMAT[k]=new T.MeshPhongMaterial({color:c,shininess:sh||22,specular:'#3a3632'}))}
+function buildHorse3(kind){const S=BEAST[kind],H=horseGeo(),sc=BSC[kind]||1,g=new T.Group(),inner=new T.Group();g.add(inner);inner.scale.setScalar(sc);const sh=blob(g,1.6*sc);
+ const coat=new T.MeshPhongMaterial({color:S.col,shininess:28,specular:'#4a4440'}),belly=hm4(S.belly||S.col),dark=hm4(S.dark),hair=hm4(S.mane||S.dark,12),hoofM=hm4('#1d1715',30),eyeM=new T.MeshPhongMaterial({color:'#120c0a',shininess:120,specular:'#ffffff'});
+ const pivZ=-.62,piv=new T.Group();piv.position.z=pivZ;inner.add(piv);const rig=new T.Group();rig.position.z=-pivZ;piv.add(rig);
+ const add=(geo,mat,par,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);par.add(m);return m};
+ add(H.body,coat,rig);const rp=add(H.rump,coat,rig,0,1.3,-.66);rp.scale.set(.95,.82,1);for(const s of[-1,1]){const sp=add(H.shoulder,coat,rig,s*.12,1.22,.5);sp.scale.set(.75,1.25,1)}
+ const bl=add(H.rump,belly,rig,0,1.02,0);bl.scale.set(.82,.4,1.9);
+ add(H.neck,coat,rig);
+ // العُرف: خصلات تنسدل على جانب الرقبة
+ const neckC=new T.CatmullRomCurve3([new T.Vector3(0,1.34,.5),new T.Vector3(0,1.5,.66),new T.Vector3(0,1.72,.82),new T.Vector3(0,1.92,.94),new T.Vector3(0,2.04,1.0)]),mane=new T.Group();rig.add(mane);const ML=[];
+ for(let i=0;i<14;i++){const t=.06+i/13*.9,a=neckC.getPointAt(t),tg=neckC.getTangentAt(t),back=new T.Vector3(0,tg.z,-tg.y).normalize().multiplyScalar(-1);const ry=(.2-.1*t)*.95,root=a.clone().addScaledVector(back,-ry),side=.06+.02*Math.sin(i*1.7),len=.22+.08*Math.sin(i*2.3)+(1-t)*.08;
+  const p0=root.clone(),p1=root.clone().add(new T.Vector3(side*.8,.02,-.03)),p2=root.clone().add(new T.Vector3(side*1.4,-len*.45,-.05)),p3=root.clone().add(new T.Vector3(side*1.6,-len,-.02));ML.push(lockGeo3([p0,p1,p2,p3],.06,.018,8,5,a))}
+ for(let i=0;i<4;i++){const p0=new T.Vector3((i-1.5)*.02,2.1,1.0),p1=p0.clone().add(new T.Vector3((i-1.5)*.01,.03,.08)),p2=p0.clone().add(new T.Vector3((i-1.5)*.02,-.06,.15));ML.push(lockGeo3([p0,p1,p2],.04,.012,6,5,new T.Vector3(0,2.0,.9)))}
+ add(mergeG3(ML),hair,mane);
+ // الرأس
+ const head=new T.Group();head.position.set(0,2.02,1.0);rig.add(head);add(H.head,coat,head);const mz=add(H.muzzle,dark,head,0,-.215,.5);mz.scale.set(.95,.8,1);
+ for(const s of[-1,1]){const e=add(H.ear,coat,head,s*.055,.15,-.04);e.rotation.set(.25,0,-s*.25);const ey=add(H.eye,eyeM,head,s*.088,.0,.08);ey.scale.set(.7,1,1);const no=add(H.eye,hm4('#0a0606'),head,s*.032,-.22,.555);no.scale.set(.6,.9,.4)}
+ const blaze=add(new T.PlaneGeometry(.05,.3),hm4(S.blaze||S.belly||'#ffffff'),head,0,-.06,.215);blaze.rotation.x=-.98;blaze.visible=!!S.blaze;
+ const jaw=new T.Group();jaw.position.set(0,-.2,.38);head.add(jaw);const lip=add(H.muzzle,dark,jaw,0,-.03,.06);lip.scale.set(.7,.4,.9);
+ // الذيل
+ const tail=new T.Group();tail.position.set(0,1.42,-.95);rig.add(tail);const TL=[];
+ for(let i=0;i<9;i++){const a=(i/8-.5)*1.4,sx=Math.sin(a)*.05,p0=new T.Vector3(sx,0,0),p1=new T.Vector3(sx*1.5,-.08,-.12),p2=new T.Vector3(sx*2.4,-.4,-.2),p3=new T.Vector3(sx*3,-.78-.05*Math.cos(i),-.16);TL.push(lockGeo3([p0,p1,p2,p3],.07,.02,10,5,new T.Vector3(sx*2,-.3,.2)))}
+ add(mergeG3(TL),hair,tail);const dock=add(H.joint,coat,tail,0,-.02,-.04);dock.scale.set(1,1,1.6);
+ // الأرجل: [أماميّة يسرى، أماميّة يمنى، خلفيّة يسرى، خلفيّة يمنى]
+ const legs=[];for(const[fr,sx]of[[1,-1],[1,1],[0,-1],[0,1]]){const up=new T.Group();up.position.set(sx*(fr?.15:.16),fr?1.02:1.1,fr?.52:-.64);rig.add(up);add(fr?H.fUp:H.hUp,coat,up);
+  const kn=new T.Group();kn.position.set(0,fr?-.5:-.5,fr?-.005:-.1);up.add(kn);add(H.joint,coat,kn);const lowM=S.socks?hm4(S.socks):dark;add(H.cannon,lowM,kn);const fj=add(H.joint,lowM,kn,0,-.34,.012);fj.scale.set(.95,.9,1.05);add(H.pastern,lowM,kn);add(H.hoof,hoofM,kn,0,fr?-.49:-.49,.05);
+  legs.push({up,kn,front:!!fr})}
+ castAll(g);g.userData={inner,piv,rig,body:rig,legs,head,neck:head,jaw,tail,mane,mat:coat,sh,kind,beast:true,mk:'horse',h3:1};return g}
+function animHorse3(m,dt){const u=m.g.userData,run=clamp(m.mv,0,1.8),t=G.t+m.ph*10,k1=Math.min(1,dt*12),mr=Math.min(1,run),gal=sstep(run,.95,1.35);
+ m.gait=(m.gait||0)+dt*(1.3+run*(4.6+gal*1.2));const ph=m.gait;
+ const offW=[0,Math.PI,Math.PI*1.5,Math.PI*.5],offG=[.35,0,Math.PI+.35,Math.PI];
+ u.legs.forEach((l,i)=>{const o=lerp(offW[i],offG[i],gal),s=Math.sin(ph+o),c=Math.cos(ph+o),amp=(.34+.3*gal)*mr;
+  l.up.rotation.x=lerp(l.up.rotation.x,s*amp,k1);const lift=Math.max(0,-c)*mr;l.kn.rotation.x=lerp(l.kn.rotation.x,l.front?lift*(1.1+.4*gal):-lift*(.75+.3*gal),k1)});
+ let pitch=Math.sin(ph*(gal>.5?1:2))*(.02+.05*gal)*mr,bob=Math.abs(Math.cos(ph))*(.035+.04*gal)*run,headX=Math.sin(ph*2)*.06*mr-.12*gal;
+ const graze=(1-mr)*sstep(Math.sin(t*.13+m.ph*3),.55,.85);headX+=graze*1.05;let headY=(1-mr)*(1-graze)*Math.sin(t*.4)*.35;
+ if(m.atkA>=0){const k=m.atkA,e=k<.55?ease(k/.55):1-ease((k-.55)/.45);pitch=-.6*e;u.legs[0].up.rotation.x=-1.2*e;u.legs[1].up.rotation.x=-.9*e;u.legs[0].kn.rotation.x=u.legs[1].kn.rotation.x=1.2*e;headX=-.35*e}
+ if(m.hitT>0)pitch-=.08;
+ u.piv.rotation.x=lerp(u.piv.rotation.x,pitch,Math.min(1,dt*10));u.rig.position.y=bob+Math.sin(t*2.2)*.008*(1-mr);
+ u.head.rotation.x=lerp(u.head.rotation.x,headX,Math.min(1,dt*(graze>.1?2.5:8)));u.head.rotation.y=lerp(u.head.rotation.y,headY,Math.min(1,dt*3));u.jaw.rotation.x=graze>.6?Math.max(0,Math.sin(t*9))*.12:0;
+ u.tail.rotation.x=lerp(u.tail.rotation.x,-.12-run*.45+Math.sin(t*1.4)*.04,Math.min(1,dt*6));u.tail.rotation.y=Math.sin(t*1.9)*.16*(1-mr)+Math.sin(ph)*.12*mr;u.tail.rotation.z=Math.sin(t*1.1)*.05;
+ u.mane.rotation.z=Math.sin(ph*2)*.03*mr;u.mane.position.y=Math.sin(ph*2)*.008*mr}
+
+
 /* ===== حركة البطل ===== */
 function animHero(g,dt,o){const u=g.userData,t=o.t,spd=o.spd||0,act=o.act;u.walk+=dt*(4+spd*8)*spd;const s=Math.sin(u.walk),c=Math.cos(u.walk);
  const run=spd,idle=1-spd,air=o.air||0;
@@ -1344,7 +1409,7 @@ const BMODEL={
 const BSC={wolf:1,dwolf:1.12,boar:1.15,aboar:1.27,bear:1,gbear:1.18};
 function paint(g,c){const C=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=C.r;a[i*3+1]=C.g;a[i*3+2]=C.b}g.setAttribute('color',new T.BufferAttribute(a,3));return g}
 function bgeo(kind,part,f){const k=kind+'|'+part;return GEOC[k]||(GEOC[k]=f())}
-function buildBeast(kind){if(BEAST[kind].model==='human')return buildHumanoid(kind);if((BEAST[kind].model)==='golem')return buildGolem(kind);if(BEAST[kind].model==='dragon')return buildDragon(kind);const S=BEAST[kind],mk=S.model||kind,D=BMODEL[mk],sc=BSC[kind]||1;
+function buildBeast(kind){if(BEAST[kind].model==='horse')return buildHorse3(kind);if(BEAST[kind].model==='human')return buildHumanoid(kind);if((BEAST[kind].model)==='golem')return buildGolem(kind);if(BEAST[kind].model==='dragon')return buildDragon(kind);const S=BEAST[kind],mk=S.model||kind,D=BMODEL[mk],sc=BSC[kind]||1;
  const pal={col:S.col,belly:S.belly,dark:S.dark,hoof:'#1d1715',nose:mk==='boar'?'#b9877b':'#151112'};
  const g=new T.Group(),inner=new T.Group();g.add(inner);inner.scale.setScalar(sc);const sh=blob(g,(mk==='bear'?1.9:mk==='boar'?1.4:1.3)*sc);
  const piv=new T.Group();piv.position.z=D.pivZ;inner.add(piv);const rig=new T.Group();rig.position.z=-D.pivZ;piv.add(rig);
@@ -1372,7 +1437,7 @@ function buildBeast(kind){if(BEAST[kind].model==='human')return buildHumanoid(ki
  if(S.armored){const pm=phong('#8d96a3',70),rv=phong('#c8cfd8',90);for(let i=0;i<3;i++){const z=.32-i*.3,pl=new T.Mesh(new T.SphereGeometry(.38,14,6,0,Math.PI*2,0,Math.PI/2.7),pm);pl.position.set(0,.66+.02*(2-i),z);pl.scale.set(.9,.95,.42);rig.add(pl);for(const s of[-1,1]){const r_=new T.Mesh(new T.SphereGeometry(.025,6,4),rv);r_.position.set(s*.22,.66+.3,z);rig.add(r_)}}
   const hp=new T.Mesh(new T.SphereGeometry(.2,12,6,0,Math.PI*2,0,Math.PI/2.4),pm);hp.position.set(0,.06,-.02);hp.scale.set(1,.9,.9);head.add(hp)}
  castAll(g);g.userData={inner,piv,rig,body:rig,legs,head,neck:head,jaw,tail,mat,sh,kind,beast:true,mk};return g}
-function animBeast(m,dt){if(BEAST[m.kind].model==='human')return animHumanoid(m,dt);if(BEAST[m.kind].model==='golem')return animGolem(m,dt);if(BEAST[m.kind].model==='dragon')return animDragon(m,dt);const u=m.g.userData,md=u.mk,run=clamp(m.mv,0,1.6),t=G.t+m.ph*10,k1=Math.min(1,dt*14);
+function animBeast(m,dt){if(m.g.userData.h3)return animHorse3(m,dt);if(BEAST[m.kind].model==='human')return animHumanoid(m,dt);if(BEAST[m.kind].model==='golem')return animGolem(m,dt);if(BEAST[m.kind].model==='dragon')return animDragon(m,dt);const u=m.g.userData,md=u.mk,run=clamp(m.mv,0,1.6),t=G.t+m.ph*10,k1=Math.min(1,dt*14);
  m.gait=(m.gait||0)+dt*(1.6+run*(md==='bear'?6:md==='boar'?8.5:7.5));const ph=m.gait,mr=Math.min(1,run);
  const offs=[0,Math.PI,Math.PI,0],amp=(md==='bear'?.42:.55)*mr+(run>1?.22:0),flexK=md==='bear'?.7:1.05;
  u.legs.forEach((l,i)=>{const s=Math.sin(ph+offs[i]),c=Math.cos(ph+offs[i]);l.up.rotation.x=lerp(l.up.rotation.x,s*amp,k1);l.kn.rotation.x=lerp(l.kn.rotation.x,Math.max(0,-c)*flexK*mr,k1)});
@@ -1592,7 +1657,7 @@ function openDialog(n){if(G.paused&&!dState)return;G.paused=true;$('#talk').clas
  $('#dPor').textContent=nm.replace(/^(المعلّم|Master)\s+/,'')[0];$('#dPor').style.background=n.app.outfit;$('#dName').textContent=nm;dState={n,full:'',shown:0};say((first?L.first:L.again)(n),true);dlg.classList.add('on')}
 function say(text,withOpts){dState.full=text;dState.shown=0;dState.withOpts=withOpts;$('#dText').textContent='';$('#dOpts').innerHTML=''}
 function dlgOpts(){const n=dState.n,L=LINES[n.role];const o=$('#dOpts');o.innerHTML=L.opts.filter(x=>!(x[0]==='learn'&&P.dash)&&!(x[0]==='ult'&&P.ult)&&!(x[0]==='med'&&P.med)&&!(x[0]==='pas'&&P.pas&&P.pas[PAS[n.role].id])).map(x=>`<button data-o="${x[0]}" class="${x[2]?'pri':''}">${x[0]==='ult'?tr('oUlt',LX(P.el.ult)):x[0]==='pas'?tr('oPas',tr(PAS[n.role].nk),PAS[n.role].price):tr(x[1])}</button>`).join('');
- o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bye'){closeDialog();return}if(k==='quests'){closeDialog();openGuild(n.region);return}if(k==='ride'){closeDialog();openCarriage();return}if(k==='tame'){closeDialog();openTamer();return}if(k==='wgo'){closeDialog();wildGo();return}if(k==='stable'){closeDialog();openStable();return}if(k==='story'){say(L.story(),true);return}
+ o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bye'){closeDialog();return}if(k==='quests'){closeDialog();openGuild(n.region);return}if(k==='ride'){closeDialog();openCarriage();return}if(k==='tame'){closeDialog();openTamer();return}if(k==='wgo'){closeDialog();wildGo();return}if(k==='stable'){closeDialog();openStable(n.region);return}if(k==='story'){say(L.story(),true);return}
   if(k==='buy'){closeDialog();openShop(SHOPN[n.role]||'shopN');return}if(k==='elx'){closeDialog();openShop(null,true);return}if(k==='elx2'){closeDialog();const A=ALCH[n.role];openShop(null,true,A.list,A.sh);return}if(k==='mine'){closeDialog();enterMine(n.region);return}if(k==='pick'){closeDialog();openPicks(n.role);return}if(k==='tw1'){closeDialog();enterTower(1);return}if(k==='skyGo'){closeDialog();enterSky();return}if(k==='skyBack'){closeDialog();exitSky();return}if(k==='dstone'){closeDialog();openDragonShop();return}if(k==='twc'){closeDialog();enterTower(Math.min(41,Math.floor((P.towerBest||0)/10)*10+1));return}if(k==='craft'){closeDialog();openForge(n.region);return}if(k==='arms'){closeDialog();const sm=SMITHS[n.role]||SMITHS.smith;openSmith(sm[0],sm[1],sm[2]);return}
   if(k==='pas'){const A=PAS[n.role];if(P.lvl<A.lv){say(tr('needLvN',A.lv),true);return}if(P.gold<A.price){say(tr('notEnough2',A.price-P.gold),true);return}P.gold-=A.price;P.pas=P.pas||{};P.pas[A.id]=true;if(A.id==='wh')P.hp=maxHp();toast(tr('learned',tr(A.nk)));burst(P.x,P.y+1.3,P.z,20,[A.c,'#ffffff'],5,.8,.7,2);say(tr('pasLearned',tr(A.nk)),true);saveGame();return}
   if(k==='ult'){if(P.lvl<6){say(tr('needLv'),true);return}if(P.gold<200){say(tr('notEnough2',200-P.gold),true);return}P.gold-=200;P.ult=true;buildSkills();$('#a3').classList.add('pop');toast(tr('learned',LX(P.el.ult)));say(tr('ultLearned',LX(P.el.ult)),true);return}
@@ -2004,7 +2069,7 @@ function travel(to){closeModal();fadeTo(()=>{G.mons.forEach(removeMon);G.mons=[]
 function setRegionLook(reg){return;const L=reg==='world'||!REG[reg]?WLOOK:REG[reg].look;skyMat.uniforms.top.value.set(L.top);skyMat.uniforms.bot.value.set(L.bot);scene.fog.color.set(L.fog);scene.background.set(L.bg);hemi.color.set(L.hemi);hemi.intensity=L.hi;sun.color.set(L.sun);sun.intensity=L.si;NEWR.forEach(k=>REG[k].root.visible=k===reg)}
 
 // الحفظ التلقائيّ
-function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{}};
+function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,horseA:P.horseA,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{}};
  localStorage.setItem('woe-save',JSON.stringify({v:1,app,p,scene:INSIDE()?(G.dg?G.dg.town:'world'):G.scene,g:{tod:G.tod||0,day:G.day||0,orders:G.orders||{},gd:G.gd||{},q:G.q||{},qDone:G.qDone||{},dgClear:G.dgClear||{},met:G.met,boss:G.boss,visitedValley:G.visitedValley,golemKills:G.golemKills||0,visited:G.visited||{},bk:G.bk||{}}}))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('woe-save')||'null');return s&&s.p?s:null}catch(e){return null}}
 function contGame(){const S=loadSave();if(!S)return;Object.assign(app,S.app||{});app.el=S.p.el;$('#mName').value=S.p.name;rebuildHero();$('#mGo').onclick();closeModal();
@@ -2926,11 +2991,11 @@ function finishCapture(){const C=CAPT;CAPT=null;TAMEX.busy=false;const m=C.m;sce
   if(m.tameTries>=3){m.noTame=true;toast(tr('tameLast',tr(m.kind)))}else toast(tr('stoneBroke',3-m.tameTries))}saveGame()}
 
 /* ---------- الحصان والركوب ---------- */
-function mountHorse(i){if(!P||P.dead)return;const h=P.horses[i];if(!h)return;dismount(true);const g=buildBeast(h.k);const sd=new T.Group();const sad=new T.Mesh(new T.BoxGeometry(.62,.16,.8),new T.MeshLambertMaterial({color:'#5a2a1a'}));sad.position.set(0,1.62,-.15);sd.add(sad);const bl=new T.Mesh(new T.BoxGeometry(.7,.05,.9),new T.MeshLambertMaterial({color:'#c4441a'}));bl.position.set(0,1.53,-.15);sd.add(bl);
+function mountHorse(i){if(!P||P.dead)return;const h=P.horses[i];if(!h)return;P.horseA=i;dismount(true);const g=buildBeast(h.k);const sd=new T.Group();const sad=new T.Mesh(new T.BoxGeometry(.62,.16,.8),new T.MeshLambertMaterial({color:'#5a2a1a'}));sad.position.set(0,1.62,-.15);sd.add(sad);const bl=new T.Mesh(new T.BoxGeometry(.7,.05,.9),new T.MeshLambertMaterial({color:'#c4441a'}));bl.position.set(0,1.53,-.15);sd.add(bl);
  for(const s of[-1,1]){const st=new T.Mesh(new T.TorusGeometry(.07,.02,4,10),MAT.iron);st.position.set(s*.4,1,-.1);sd.add(st)}g.add(sd);g.position.set(P.x,P.y,P.z);g.rotation.y=P.yaw;scene.add(g);
  P.mount={g,kind:h.k,i,sp:HORSES[h.k].sp,mv:0,ph:Math.random(),atkA:-1,hitT:0,state:'idle',charge:0};sfx('neigh');burst(P.x,P.y+1,P.z,14,['#ffffff','#d9c79e'],4,.5,.5,2)}
 function dismount(silent){if(!P||!P.mount)return;scene.remove(P.mount.g);P.mount=null;hero.userData.legs.forEach(l=>l.th.rotation.z=0);if(!silent)burst(P.x,P.y+.3,P.z,8,['#ffffff','#d9c79e'],3,.4,.4,1)}
-function toggleMount(){if(!P||P.dead||G.paused||G.mode!=='play')return;if(P.mount){dismount();return}if(!P.horses.length){toast(tr('noHorse'));return}if(FISH.on)fishEnd();mountHorse(0)}
+function toggleMount(){if(!P||P.dead||G.paused||G.mode!=='play')return;if(P.mount){dismount();return}if(!P.horses.length){toast(tr('noHorse'));return}if(FISH.on)fishEnd();mountHorse(P.horseA!=null&&P.horses[P.horseA]?P.horseA:bestHorse())}
 function updMount(dt){const M_=P.mount;if(!M_)return;M_.g.position.set(P.x,P.y,P.z);M_.g.rotation.y=P.yaw;M_.mv=lerp(M_.mv,P.spd*1.6,Math.min(1,dt*6));animBeast(M_,dt);if(P.spd>.3&&Math.random()<dt*P.spd*8)sfx('hoof');
  hero.position.y=P.y+.62+Math.abs(Math.sin(G.t*P.spd*14))*.06*P.spd;hero.position.x=P.x-Math.sin(P.yaw)*.15;hero.position.z=P.z-Math.cos(P.yaw)*.15;const u=hero.userData;u.legs.forEach((l,i)=>{l.th.rotation.x=-.75;l.th.rotation.z=i?-.5:.5;l.kn.rotation.x=1.05});u.body.rotation.x=.04+P.spd*.1}
 
@@ -3772,6 +3837,36 @@ function updDgTheme(dt){if(!DGCUR)return;const{th,dec}=DGCUR,t=G.t;
   if(k==='ice')emit(x,5,z,(Math.random()-.5)*.3,-1.1,(Math.random()-.5)*.3,4.5,.12,c,0,0);
   else if(k==='lava'||k==='forge')emit(x,.2,z,(Math.random()-.5)*.4,1.4+Math.random(),(Math.random()-.5)*.4,2.6,.1,c,0,0);
   else emit(x,.4+Math.random()*3.5,z,(Math.random()-.5)*.3,.15+Math.random()*.25,(Math.random()-.5)*.3,3.5,.11,c,0,0)}}
+
+/* ---------- خيول الإسطبلات: لكلّ بلدة خيولها، والأقوى أسرع وأغلى ---------- */
+Object.assign(BEAST,{
+ h_pony:{model:'horse',col:'#a0703c',belly:'#c89a68',dark:'#3a2414',mane:'#4a2e18',hp:1,dmg:0,xp:0,gold:0,spd:0,r:.9,hip:1,aggro:0,lblY:2.4},
+ h_brown:{model:'horse',col:'#7a4a26',belly:'#a8784e',dark:'#2a1a10',mane:'#1e140c',blaze:'#f4efe6',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.6},
+ h_chest:{model:'horse',col:'#9a4a1e',belly:'#bf6a3a',dark:'#5a2810',mane:'#c8743a',socks:'#f0e8dc',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.6},
+ h_bay:{model:'horse',col:'#6e3a1c',belly:'#8a5030',dark:'#141010',mane:'#0e0a0a',blaze:'#f4efe6',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.6},
+ h_dapple:{model:'horse',col:'#a8aab0',belly:'#d0d0d4',dark:'#4a4a50',mane:'#e8e8ec',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.6},
+ h_grey:{model:'horse',col:'#7e8288',belly:'#a8acb2',dark:'#2e3036',mane:'#1e2024',socks:'#e8e8ec',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.6},
+ h_black:{model:'horse',col:'#221c1c',belly:'#2e2626',dark:'#0e0a0a',mane:'#0a0808',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.7},
+ h_fire:{model:'horse',col:'#5a1e12',belly:'#7a2a16',dark:'#1a0a06',mane:'#ff7a2a',blaze:'#ffcf8a',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.7},
+ h_silver:{model:'horse',col:'#c8ced8',belly:'#e8ecf2',dark:'#6a7080',mane:'#f4f6fa',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.7},
+ h_moon:{model:'horse',col:'#f2f0ea',belly:'#ffffff',dark:'#9aa6c8',mane:'#b8d4ff',socks:'#dfe6f8',hp:1,dmg:0,xp:0,gold:0,spd:0,r:1,hip:1,aggro:0,lblY:2.8}});
+Object.assign(BSC,{h_pony:.86,h_brown:.95,h_chest:.97,h_bay:1,h_dapple:1,h_grey:1.02,h_black:1.04,h_fire:1.05,h_silver:1.05,h_moon:1.07});
+['h_pony','h_brown','h_chest','h_bay','h_dapple','h_grey','h_black','h_fire','h_silver','h_moon'].forEach(k=>KIND[k]=BEAST[k]);
+Object.assign(HORSES,{h_pony:{sp:1.2,price:1500,town:'world'},h_brown:{sp:1.3,price:3000,town:'world'},h_chest:{sp:1.4,price:6000,town:'valley'},h_bay:{sp:1.5,price:10000,town:'valley'},
+ h_dapple:{sp:1.6,price:16000,town:'frost'},h_grey:{sp:1.7,price:24000,town:'frost'},h_black:{sp:1.8,price:36000,town:'ember'},h_fire:{sp:1.9,price:50000,town:'ember'},
+ h_silver:{sp:2.0,price:70000,town:'moon'},h_moon:{sp:2.2,price:95000,town:'moon'}});
+// السرعات القديمة تحت سقف معقول
+HORSES.shorse.sp=1.5;HORSES.rhorse.sp=1.9;HORSES.whorse.sp=1.6;HORSES.mhorse.sp=2.0;
+Object.assign(STR.ar,{h_pony:'مُهر بنّيّ صغير',h_brown:'حصان بنّيّ',h_chest:'حصان كستنائيّ',h_bay:'حصان كُمَيت',h_dapple:'حصان رماديّ مرقّط',h_grey:'حصان الصقيع الرماديّ',h_black:'الحصان الأدهم',h_fire:'حصان الجمر',h_silver:'الحصان الفضّيّ',h_moon:'حصان القمر الأبيض',
+ stableTown:'خيول {0}',stableTip:'كلّ بلدة تبيع خيولها: كلّما تقدّمت في الرحلة وجدت خيولًا أسرع.',rideNow:'اركبه',horseSel:'اخترتَ {0} للركوب (H)'});
+Object.assign(STR.en,{h_pony:'Little Brown Pony',h_brown:'Brown Horse',h_chest:'Chestnut Horse',h_bay:'Bay Horse',h_dapple:'Dapple Grey Horse',h_grey:'Frost Grey Horse',h_black:'Black Stallion',h_fire:'Ember Horse',h_silver:'Silver Horse',h_moon:'White Moon Horse',
+ stableTown:'Horses of {0}',stableTip:'Each town sells its own horses: the further you travel, the faster they get.',rideNow:'Ride',horseSel:'{0} is now your riding horse (H)'});
+function openStable(town){town=town||G.scene;const list=Object.keys(HORSES).filter(k=>HORSES[k].town===town);const draw=()=>openModal(`<h2 class="h">🐎 ${tr('stableT')}</h2><p>${tr('stableP')}</p><p><small>${tr('stableTip')}</small></p><p>${tr('yourGold')} <b style="color:var(--gold)">${P.gold}</b></p>
+ <h3>${tr('stableTown',townName(town))}</h3><div class="tlist">${list.map(k=>{const own=P.horses.findIndex(h=>h.k===k);return `<div class="tcard"><div><b>${tr(k)}</b><small>${tr('spdL',HORSES[k].sp)}</small></div>${own>=0?`<button class="btn" data-sel="${own}">${tr('rideNow')}</button>`:`<button class="btn pri" data-buy="${k}" ${P.gold<HORSES[k].price?'disabled':''}>${tr('buyHorse',HORSES[k].price)}</button>`}</div>`}).join('')}</div><div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,b=>{
+ b.querySelectorAll('[data-buy]').forEach(e=>e.onclick=()=>{const k=e.dataset.buy;if(P.gold<HORSES[k].price)return;P.gold-=HORSES[k].price;P.horses.push({k});P.horseA=P.horses.length-1;sfx('neigh');toast(tr('tameHorse',tr(k)));ach_check();saveGame();draw()});
+ b.querySelectorAll('[data-sel]').forEach(e=>e.onclick=()=>{P.horseA=+e.dataset.sel;toast(tr('horseSel',tr(P.horses[P.horseA].k)));saveGame();closeModal()});
+ b.querySelector('[data-x]').onclick=closeModal});draw()}
+function bestHorse(){let bi=0,bs=-1;P.horses.forEach((h,i)=>{const sp=(HORSES[h.k]||{sp:1}).sp;if(sp>bs){bs=sp;bi=i}});return bi}
 
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
