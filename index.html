@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="woe-build" content="20261201110225">
+<meta name="woe-build" content="20261201114614">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,6 +231,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #updBar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid #ffcf4a;box-shadow:0 6px 24px rgba(0,0,0,.45);font:700 14px Tajawal,sans-serif;white-space:nowrap}
 #updBar .btn{padding:6px 12px;font-size:13px}
 @media (pointer:coarse){#updBar{top:8px;bottom:auto;font-size:12px}}
+#mAcct{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:rgba(120,160,255,.1);border:1px solid rgba(140,180,255,.3);font-size:13px;line-height:1.5}
+#mAcct:empty{display:none}#mAcct .btn{flex:none;padding:6px 12px;font-size:13px;white-space:nowrap}
+.af{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:13px}.af input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:inherit;font:16px system-ui,sans-serif;text-align:left}
+.aErr{min-height:1.2em;color:#ff9a8a;font-size:13px;margin:4px 0}.aOr{text-align:center;opacity:.7;margin:8px 0 4px;font-size:13px}.acctTabs{justify-content:center}
+.gbtn b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#4285f4;font:900 13px Arial;margin-inline-end:6px}
+#btnAcct.on{box-shadow:0 0 0 2px #7dffa0 inset}
 #partyHud .pc b{color:#ffcf4a;margin-inline-start:4px}
 @media (pointer:coarse){#partyHud{top:212px;left:auto;right:10px;transform:none;flex-direction:column;align-items:flex-end}}
 </style>
@@ -248,6 +254,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
  <div class="panel">
   <div class="ltog"><button id="mLang" data-t="langBtn"></button></div>
   <button class="btn pri big" id="mCont" style="display:none;margin-bottom:10px;width:100%"></button>
+  <div class="acct" id="mAcct"></div>
   <div class="opt"><span data-t="hero"></span><div class="seg" id="mSex"><button data-s="m" class="on" data-t="boy"></button><button data-s="f" data-t="girl"></button></div></div>
   <label class="opt"><span data-t="name"></span><input id="mName" maxlength="12"></label>
   <div class="opt"><span data-t="hair"></span><div class="sw" id="mHair"></div></div>
@@ -1740,7 +1747,7 @@ function sw(el,cols,key){el.innerHTML=cols.map(c=>`<button style="background:${c
 function menuEls(){$('#mEl').innerHTML=Object.values(ELS).map(e=>`<button data-e="${e.id}" class="${app.el===e.id?'on':''}" style="--c:${e.c}"><b>${e.icon} ${elName(e)}</b><small>${LX(e.desc)}</small></button>`).join('');$('#mEl').querySelectorAll('button').forEach(b=>b.onclick=()=>{app.el=b.dataset.e;menuEls();rebuildHero()})}
 const DEFNAMES=['كاي','ميرا','Kai','Mira'];
 function defName(){return tr(app.sex==='m'?'defBoy':'defGirl')}
-function applyLang(l,save){LANG=l;if(save)try{localStorage.setItem('woe-lang',l)}catch(e){}const h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';document.title=tr('title');try{refreshCont()}catch(e){}
+function applyLang(l,save){LANG=l;if(save)try{localStorage.setItem('woe-lang',l)}catch(e){}const h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';document.title=tr('title');try{refreshCont()}catch(e){}try{renderAcct()}catch(e){}
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));const n=$('#mName');if(!n.value||DEFNAMES.includes(n.value))n.value=defName();menuEls();menuHair();
  WLABELS.forEach(w=>w.el.textContent=tr(w.key));{const bm=document.getElementById('btnMap');if(bm)bm.textContent=tr('mapBtn');const bb=document.getElementById('btnBag');if(bb)bb.textContent=tr('bagBtn')}if(P)buildSkills()}
 $('#mLang').onclick=()=>applyLang(LANG==='ar'?'en':'ar',true);
@@ -4143,6 +4150,87 @@ function updCheck(){if(!BUILD||location.protocol==='file:'||$('#updBar'))return;
   bar.querySelector('[data-u]').onclick=()=>{try{saveGame()}catch(e){}location.replace(location.pathname+'?v='+m[1])};
   bar.querySelector('[data-l]').onclick=()=>{G.updSkip=m[1];bar.remove()}}).catch(()=>{})}
 setTimeout(updCheck,4000);setInterval(updCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
+
+/* ===== الحساب والحفظ السحابيّ (Firebase) ===== */
+Object.assign(STR.ar,{acctT:'حسابك',acctOff:'العب كضيف، أو سجّل حسابًا ليُحفظ تقدّمك على السحابة فتكمل من أيّ جهاز.',acctOn:'☁️ مسجَّل: {0}',acctBtn:'☁️ الحساب',
+ loginTab:'دخول',signupTab:'حساب جديد',userL:'اسم المستخدم (حروف إنجليزيّة وأرقام)',passL:'كلمة السرّ (٦ أحرف على الأقلّ)',pass2L:'أعد كتابة كلمة السرّ',loginB:'ادخل',signupB:'أنشئ الحساب',googleB:'الدخول بحساب جوجل',orL:'أو',
+ logoutB:'تسجيل الخروج',syncB:'احفظ على السحابة الآن',boardB:'🏆 لوحة الأبطال',boardT:'🏆 أقوى الأبطال',boardNone:'لا أحد على اللوحة بعد.',boardYou:'أنت',
+ cSaved:'☁️ حُفظ تقدّمك على السحابة.',cLoading:'جارٍ الاتّصال…',cOffline:'تعذّر الاتّصال بالخادم. تحقّق من الإنترنت.',cWelcome:'أهلًا {0}! تقدّمك يُحفظ الآن على السحابة.',cBye:'سُجّل خروجك. ستلعب كضيف.',
+ cNewer:'وُجد على حسابك حفظٌ أحدث: {0} (مستوى {1}). هل تحمّله الآن؟',cLoadB:'حمّله',cKeepB:'أبقِ الحاليّ',cLast:'آخر حفظ سحابيّ: {0}',
+ eUser:'اسم المستخدم من ٣ إلى ١٦ حرفًا إنجليزيًّا أو رقمًا أو _ فقط.',ePass:'كلمة السرّ ٦ أحرف على الأقلّ.',ePass2:'كلمتا السرّ غير متطابقتين.',eTaken:'اسم المستخدم مأخوذ، اختر غيره.',eWrong:'اسم المستخدم أو كلمة السرّ غير صحيحة.',eMany:'محاولات كثيرة. انتظر قليلًا ثمّ أعد المحاولة.',ePopup:'أُغلقت نافذة جوجل قبل إتمام الدخول.',eGen:'حدث خطأ: {0}'});
+Object.assign(STR.en,{acctT:'Your account',acctOff:'Play as a guest, or create an account to save your progress in the cloud and continue on any device.',acctOn:'☁️ Signed in: {0}',acctBtn:'☁️ Account',
+ loginTab:'Sign in',signupTab:'New account',userL:'Username (English letters and digits)',passL:'Password (at least 6 characters)',pass2L:'Repeat password',loginB:'Sign in',signupB:'Create account',googleB:'Sign in with Google',orL:'or',
+ logoutB:'Sign out',syncB:'Save to cloud now',boardB:'🏆 Hall of heroes',boardT:'🏆 Strongest heroes',boardNone:'Nobody on the board yet.',boardYou:'You',
+ cSaved:'☁️ Progress saved to the cloud.',cLoading:'Connecting…',cOffline:'Could not reach the server. Check your internet.',cWelcome:'Welcome {0}! Your progress is now saved in the cloud.',cBye:'Signed out. You are playing as a guest.',
+ cNewer:'Your account has a newer save: {0} (level {1}). Load it now?',cLoadB:'Load it',cKeepB:'Keep current',cLast:'Last cloud save: {0}',
+ eUser:'Username: 3–16 English letters, digits or _ only.',ePass:'Password must be at least 6 characters.',ePass2:'Passwords do not match.',eTaken:'That username is taken. Pick another.',eWrong:'Wrong username or password.',eMany:'Too many attempts. Wait a little and try again.',ePopup:'The Google window was closed before signing in.',eGen:'Error: {0}'});
+const FB_CFG={apiKey:'AIzaSyC9z0QZ5BFZ4P63_inPeDi8rkPVG413kJs',authDomain:'world-of-elements-4d054.firebaseapp.com',projectId:'world-of-elements-4d054',storageBucket:'world-of-elements-4d054.firebasestorage.app',messagingSenderId:'544953766133',appId:'1:544953766133:web:35e1ed71fd5d1633b075bc'};
+const FBV='13.4.0',FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`,UDOM='@players.world-of-elements.game';
+const CL={user:null,lastUp:0,lastAt:0,noSave:false};
+function fbInit(){if(CL.p)return CL.p;CL.p=(async()=>{const[A,U,F]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
+ Object.assign(CL,{U,F});CL.app=A.initializeApp(FB_CFG);CL.auth=U.getAuth(CL.app);CL.db=F.getFirestore(CL.app);
+ if(window.__FBEMU){U.connectAuthEmulator(CL.auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(CL.db,'127.0.0.1',8080)}
+ try{U.useDeviceLanguage(CL.auth)}catch(e){}
+ U.onAuthStateChanged(CL.auth,u=>{const was=CL.user;CL.user=u;renderAcct();if(u&&(!was||was.uid!==u.uid))cloudPull()});
+ U.getRedirectResult(CL.auth).catch(()=>{});return CL})();CL.p.catch(()=>{CL.p=null});return CL.p}
+const acctName=u=>u?(u.email&&u.email.endsWith(UDOM)?u.email.slice(0,-UDOM.length):(u.displayName||u.email||'')):'';
+function fbErr(e){const c=(e&&e.code)||'';if(c.includes('email-already-in-use'))return tr('eTaken');if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email'))return tr('eWrong');
+ if(c.includes('too-many-requests'))return tr('eMany');if(c.includes('popup-closed')||c.includes('cancelled-popup'))return tr('ePopup');if(c.includes('network'))return tr('cOffline');if(c.includes('weak-password'))return tr('ePass');return tr('eGen',c||String(e&&e.message||e))}
+// رفع الحفظ
+async function cloudPush(force){if(!CL.user||CL.noSave)return false;const raw=localStorage.getItem('woe-save');if(!raw)return false;
+ if(!force&&Date.now()-CL.lastUp<90000)return false;if(Date.now()-CL.lastUp<16000)return false;CL.lastUp=Date.now();
+ try{const s=JSON.parse(raw),{F}=CL,uid=CL.user.uid,lvl=Math.max(1,Math.min(1000,Math.floor(s.p.lvl)||1)),name=String(s.p.name||'?').slice(0,24)||'?';
+  await F.setDoc(F.doc(CL.db,'saves',uid),{data:raw,lvl,name,t:Math.floor(s.t||Date.now()),at:F.serverTimestamp()});
+  await F.setDoc(F.doc(CL.db,'players',uid),{name,user:CL.user.email&&CL.user.email.endsWith(UDOM)?acctName(CL.user).slice(0,40):'',lvl,el:String(s.p.el||'').slice(0,12),at:F.serverTimestamp()});
+  CL.lastAt=Date.now();CL.err=null;return true}catch(e){CL.err=e;console.warn('cloudPush',e);return false}}
+// تنزيل الحفظ ومقارنته بالمحلّيّ
+async function cloudPull(){try{const{F}=CL,snap=await F.getDoc(F.doc(CL.db,'saves',CL.user.uid)),local=loadSave(),lt=local&&local.t||0;
+ if(!snap.exists()){if(local)cloudPush(true);toast(tr('cWelcome',acctName(CL.user)));return}
+ const c=snap.data();CL.lastAt=c.at&&c.at.toMillis?c.at.toMillis():0;
+ if(c.t>lt+1000){let cs;try{cs=JSON.parse(c.data)}catch(e){return}
+  if(G.mode!=='play'||!P){localStorage.setItem('woe-save',c.data);refreshCont();toast(tr('cWelcome',acctName(CL.user)));return}
+  openModal(`<h2 class="h">☁️ ${tr('acctT')}</h2><p>${tr('cNewer',esc(cs.p.name),cs.p.lvl)}</p><div class="acts"><button class="btn pri" data-y>${tr('cLoadB')}</button><button class="btn" data-n>${tr('cKeepB')}</button></div>`,bx=>{
+   bx.querySelector('[data-y]').onclick=()=>{CL.noSave=true;localStorage.setItem('woe-save',c.data);location.reload()};
+   bx.querySelector('[data-n]').onclick=()=>{closeModal();cloudPush(true)}})}
+ else{toast(tr('cWelcome',acctName(CL.user)));if(lt>c.t+1000)cloudPush(true)}}catch(e){console.warn('cloudPull',e)}}
+// ربط الحفظ المحلّيّ بالسحابة
+const _sgCl=saveGame;saveGame=function(){if(CL.noSave)return;_sgCl();try{const r=localStorage.getItem('woe-save');if(r){const s=JSON.parse(r);s.t=Date.now();localStorage.setItem('woe-save',JSON.stringify(s))}}catch(e){}cloudPush(false)};
+setInterval(()=>{if(CL.user&&P&&G.mode==='play'&&!P.dead)saveGame()},60000);
+addEventListener('pagehide',()=>{if(CL.user&&P&&G.mode==='play'){try{saveGame()}catch(e){}cloudPush(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&CL.user&&P&&G.mode==='play'){try{_sgCl()}catch(e){}cloudPush(true)}});
+// الواجهة
+function renderAcct(){const u=CL.user;const m=$('#mAcct');if(m)m.innerHTML=u?`<span>${tr('acctOn',esc(acctName(u)))}</span><button class="btn" data-acct>${tr('acctBtn')}</button>`:`<span>${tr('acctOff')}</span><button class="btn pri" data-acct>${tr('loginTab')} / ${tr('signupTab')}</button>`;
+ if(m)m.querySelector('[data-acct]').onclick=()=>openAcct();const b=$('#btnAcct');if(b)b.classList.toggle('on',!!u)}
+function openAcct(tab){const u=CL.user;if(u){const last=CL.lastAt?new Date(CL.lastAt).toLocaleString(LANG==='en'?'en-GB':'ar-EG'):'—';
+  openModal(`<h2 class="h">☁️ ${tr('acctT')}</h2><p><b>${tr('acctOn',esc(acctName(u)))}</b></p><p><small>${tr('cLast',last)}</small></p><div class="acts" style="flex-wrap:wrap">${P&&G.mode==='play'?`<button class="btn pri" data-sync>${tr('syncB')}</button>`:''}<button class="btn" data-board>${tr('boardB')}</button><button class="btn" data-out>${tr('logoutB')}</button><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>{
+   const s=bx.querySelector('[data-sync]');if(s)s.onclick=async()=>{saveGame();CL.lastUp=0;if(await cloudPush(true))toast(tr('cSaved'));else toast(tr('cOffline'));openAcct()};
+   bx.querySelector('[data-board]').onclick=()=>openBoard();bx.querySelector('[data-x]').onclick=closeModal;
+   bx.querySelector('[data-out]').onclick=async()=>{if(P&&G.mode==='play'){saveGame();CL.lastUp=0;await cloudPush(true)}await CL.U.signOut(CL.auth);toast(tr('cBye'));closeModal()}});return}
+ tab=tab||'in';const up=tab==='up';
+ openModal(`<h2 class="h">☁️ ${tr('acctT')}</h2><p>${tr('acctOff')}</p>
+  <div class="acts acctTabs"><button class="btn ${up?'':'pri'}" data-tab="in">${tr('loginTab')}</button><button class="btn ${up?'pri':''}" data-tab="up">${tr('signupTab')}</button></div>
+  <label class="af"><span>${tr('userL')}</span><input id="aUser" dir="ltr" autocomplete="username" maxlength="16" autocapitalize="off" spellcheck="false"></label>
+  <label class="af"><span>${tr('passL')}</span><input id="aPass" type="password" dir="ltr" autocomplete="${up?'new-password':'current-password'}" maxlength="64"></label>
+  ${up?`<label class="af"><span>${tr('pass2L')}</span><input id="aPass2" type="password" dir="ltr" autocomplete="new-password" maxlength="64"></label>`:''}
+  <p class="aErr" id="aErr"></p>
+  <div class="acts"><button class="btn pri" data-go>${up?tr('signupB'):tr('loginB')}</button></div>
+  <p class="aOr">— ${tr('orL')} —</p><div class="acts"><button class="btn gbtn" data-g><b>G</b> ${tr('googleB')}</button></div>
+  <div class="acts"><button class="btn" data-board>${tr('boardB')}</button><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>{
+  const err=t=>{bx.querySelector('#aErr').textContent=t||''},busy=v=>bx.querySelectorAll('button').forEach(b=>b.disabled=v);
+  bx.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openAcct(b.dataset.tab));bx.querySelector('[data-x]').onclick=closeModal;bx.querySelector('[data-board]').onclick=()=>openBoard();
+  const go=async()=>{const un=bx.querySelector('#aUser').value.trim().toLowerCase(),pw=bx.querySelector('#aPass').value;
+   if(!/^[a-z0-9_]{3,16}$/.test(un))return err(tr('eUser'));if(pw.length<6)return err(tr('ePass'));if(up&&pw!==bx.querySelector('#aPass2').value)return err(tr('ePass2'));
+   err(tr('cLoading'));busy(true);try{await fbInit();if(up)await CL.U.createUserWithEmailAndPassword(CL.auth,un+UDOM,pw);else await CL.U.signInWithEmailAndPassword(CL.auth,un+UDOM,pw);closeModal()}catch(e){busy(false);err(e&&e.code?fbErr(e):tr('cOffline'))}};
+  bx.querySelector('[data-go]').onclick=go;bx.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()});
+  bx.querySelector('[data-g]').onclick=async()=>{err(tr('cLoading'));busy(true);try{await fbInit();const pr=new CL.U.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+   try{await CL.U.signInWithPopup(CL.auth,pr)}catch(e){if((e.code||'').includes('popup-blocked'))return CL.U.signInWithRedirect(CL.auth,pr);throw e}closeModal()}catch(e){busy(false);err(e&&e.code?fbErr(e):tr('cOffline'))}};
+  setTimeout(()=>{const i=bx.querySelector('#aUser');if(i&&!MOBILE)i.focus()},50)})}
+async function openBoard(){openModal(`<h2 class="h">${tr('boardT')}</h2><p>${tr('cLoading')}</p><div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>bx.querySelector('[data-x]').onclick=closeModal);
+ try{await fbInit();const{F}=CL,q=F.query(F.collection(CL.db,'players'),F.orderBy('lvl','desc'),F.limit(20)),r=await F.getDocs(q),me=CL.user&&CL.user.uid;const L=[];r.forEach(d=>L.push([d.id,d.data()]));
+  openModal(`<h2 class="h">${tr('boardT')}</h2>${L.length?`<div class="tlist">${L.map(([id,p],i)=>`<div class="tcard ${id===me?'here':''}"><div><b>${i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'} ${ELS[p.el]?ELS[p.el].icon:''} ${esc(p.name)}${id===me?` <small>(${tr('boardYou')})</small>`:''}</b>${p.user?`<small dir="ltr">@${esc(p.user)}</small>`:''}</div><b>${tr('lvShort',p.lvl)}</b></div>`).join('')}</div>`:`<p>${tr('boardNone')}</p>`}<div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>bx.querySelector('[data-x]').onclick=closeModal)}
+ catch(e){openModal(`<h2 class="h">${tr('boardT')}</h2><p>${tr('cOffline')}</p><div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>bx.querySelector('[data-x]').onclick=closeModal)}}
+{const tb=$('.tools2');if(tb){const bt=document.createElement('button');bt.id='btnAcct';bt.textContent='☁️';bt.title='Account';bt.onclick=()=>openAcct();tb.appendChild(bt)}}
+renderAcct();if(location.protocol!=='file:'||window.__FBEMU)setTimeout(()=>fbInit().catch(()=>{}),1500);
 
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
