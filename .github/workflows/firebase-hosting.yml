@@ -1,0 +1,26 @@
+# ينشر اللعبة ولوحة التحكّم على https://woegame.web.app مع كلّ تعديل على الفرع main
+# الدخول إلى جوجل بلا مفاتيح سرّيّة (Workload Identity Federation)، ومقصور على هذا المستودع وفرعه main
+name: Deploy to Firebase Hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: hosting
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/544953766133/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: github-deploy@world-of-elements-4d054.iam.gserviceaccount.com
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npx -y firebase-tools@15 deploy --only hosting:game --project world-of-elements-4d054 --non-interactive

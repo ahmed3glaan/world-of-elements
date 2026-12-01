@@ -7,7 +7,7 @@ const { getAuth } = require('firebase-admin/auth');
 initializeApp();
 const db = getFirestore();
 
-const ORIGINS = ['https://ahmed3glaan.github.io'];
+const ORIGINS = ['https://woegame.web.app', 'https://ahmed3glaan.github.io'];
 const UDOM = '@players.world-of-elements.game';
 const LIM = {
   maxLv: 1000,          // أعلى مستوى ممكن

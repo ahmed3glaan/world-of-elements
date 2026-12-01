@@ -1,0 +1,4 @@
+{
+  "projects": { "default": "world-of-elements-4d054" },
+  "targets": { "world-of-elements-4d054": { "hosting": { "game": ["woegame"] } } }
+}

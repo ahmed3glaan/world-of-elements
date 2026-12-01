@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "target": "game",
+    "public": ".",
+    "cleanUrls": true,
+    "ignore": ["firebase.json", ".firebaserc", "**/.*", "functions/**", "firestore.rules", "README.md", "**/node_modules/**"],
+    "headers": [
+      { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "/admin", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Robots-Tag", "value": "noindex" }] }
+    ]
+  }
+}
