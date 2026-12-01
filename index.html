@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261201133946">
+<meta name="woe-build" content="20261201144453">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,6 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .mtop{position:absolute;top:18px;right:0;left:390px;text-align:center;pointer-events:none}
 .kick{margin:0;color:#fff;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .logo{margin:0;font-size:clamp(46px,8vw,86px);line-height:1;color:#fff;text-shadow:0 4px 0 #6b3fd1,0 10px 30px rgba(255,93,143,.5)}
+.panel.hasSave .opt,.panel.hasSave #mGo{display:none}
 .panel{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:360px;max-height:calc(100vh - 40px);overflow:auto;padding:18px;border-radius:22px;background:var(--panel);border:1px solid var(--line);pointer-events:auto;touch-action:pan-y;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .ltog{display:flex;justify-content:flex-end;margin:-4px 0 8px}
 .ltog button{min-height:36px;padding:4px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:800;font-size:14px}
@@ -2142,7 +2143,7 @@ function loadSave(){try{const s=JSON.parse(localStorage.getItem('woe-save')||'nu
 function contGame(){const S=loadSave();if(!S)return;Object.assign(app,S.app||{});app.el=S.p.el;$('#mName').value=S.p.name;rebuildHero();$('#mGo').onclick();closeModal();
  Object.assign(P,S.p,{el:ELS[S.p.el]});P.pets=P.pets||[];P.horses=P.horses||[];P.stones=P.stones||{};P.tmaps=P.tmaps||[];P.ach=P.ach||{};P.st=P.st||{};P.fish=P.fish||{};P.sk=P.sk||{};if(P.petA==null)P.petA=-1;if(P.lvl<TRIAL_LV)P.lvl=TRIAL_LV;P.dash=P.ult=P.med=true;checkAwaken(true);setTimeout(petSpawn,300);P.pas=P.pas||{};P.food=FOODS.map((f,i)=>(S.p.food||[])[i]||0);Object.assign(G,{met:S.g.met||{},boss:!!S.g.boss,visitedValley:!!S.g.visitedValley,golemKills:S.g.golemKills||0,visited:S.g.visited||{},bk:S.g.bk||{},q:S.g.q||{},qDone:S.g.qDone||{},dgClear:S.g.dgClear||{},tod:S.g.tod||.12,gd:S.g.gd||{},day:S.g.day||0,orders:S.g.orders||{}});for(const k in G.visited)if(G.visited[k])G.gd[k]=true;
  if(P.gold<TRIAL_GOLD)P.gold=TRIAL_GOLD;P.hp=maxHp();P.mp=maxMp();gearRefresh();buildSkills();if(S.scene&&S.scene!=='world'&&REG[S.scene]){G.mons.forEach(removeMon);G.mons=[];G.scene=S.scene;setRegionLook(S.scene);P.x=0;P.z=REG[S.scene].cz+5;startCamps()}snapCam();toast(tr('welcomeBack',P.name))}
-function refreshCont(){const S=loadSave(),b=$('#mCont');if(!b)return;if(S){b.style.display='';b.textContent=tr('contSave',S.p.name,S.p.lvl)}else b.style.display='none'}
+function refreshCont(){const S=loadSave(),b=$('#mCont');if(!b)return;const pn=b.closest('.panel');if(S){b.style.display='';b.textContent=tr('contSave',S.p.name,S.p.lvl);pn&&pn.classList.add('hasSave');if(G.mode!=='play'&&refreshCont.k!==S.p.name+S.p.el){refreshCont.k=S.p.name+S.p.el;try{Object.assign(app,S.app||{});app.el=S.p.el;rebuildHero()}catch(e){}}}else{b.style.display='none';pn&&pn.classList.remove('hasSave')}}
 setInterval(()=>{if(G.mode==='play'&&!G.paused)saveGame()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 
 NEWR.forEach(k=>buildRegion(REG[k]));
