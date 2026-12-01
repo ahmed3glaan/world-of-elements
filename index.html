@@ -3915,13 +3915,20 @@ function makeBot(k,i){const r=rng(hash3(k)+i*977),app=botApp(r),g=buildHero(app)
  const el=document.createElement('div');el.className='botl';el.innerHTML=`<span class="bn"></span><span class="bs"></span>`;lab.appendChild(el);
  const b={k,i,g,app,x,z,yaw:a,spd:0,act:null,st:'idle',t:1+r()*4,path:[],lv,nm,el,bn:el.querySelector('.bn'),bs:el.querySelector('.bs'),sayT:0,atkT:0,tgt:null,huntT:0,tier,r,ph:r()*10};
  b.bn.textContent=LG(nm)+' · '+tr('lvShort',lv);return b}
+// نقطة خالية من البيوت والأشجار والأسوار
+function botFree(x,z,rad){for(const c of COLL())if(Math.hypot(x-c.x,z-c.z)<c.r+rad)return false;return true}
+function botSpot(cx,cz,d0,d1){for(let i=0;i<12;i++){const a=Math.random()*6.28,d=d0+Math.random()*(d1-d0),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(botFree(x,z,1.2))return{x,z}}return{x:cx+2,z:cz+2}}
+// الالتفاف حول العائق بدل الاصطدام به
+function botDetour(b,tx,tz){let bc=null,bd=1e9;for(const c of COLL()){const d=Math.hypot(b.x-c.x,b.z-c.z)-c.r;if(d<.9&&d<bd){bd=d;bc=c}}if(!bc)return null;
+ const ox=b.x-bc.x,oz=b.z-bc.z,ol=Math.hypot(ox,oz)||1,gx=tx-b.x,gz=tz-b.z,side=Math.sign(gx*oz-gz*ox)||1,px=-oz/ol*side,pz=ox/ol*side,R=bc.r+1.3,a=Math.atan2(ox,oz)+side*.9;
+ for(const k of[0,1]){const aa=k?Math.atan2(ox,oz)-side*.9:a,x=bc.x+Math.sin(aa)*R,z=bc.z+Math.cos(aa)*R;if(botFree(x,z,.6))return{x,z}}return{x:b.x+px*2.5,z:b.z+pz*2.5}}
 function botSay(b,txt){b.bs.textContent=txt;b.bs.style.display='block';b.sayT=3.2}
 function botPickNext(b){const r=Math.random,c=townC(b.k),npcs=NPCS.filter(n=>n.region===b.k);let p=r();
- if(p<.38){const a=r()*6.28,d=3+r()*15;b.path=[{x:c.x+Math.cos(a)*d,z:c.z+Math.sin(a)*d}];b.st='walk';b.next='idle';b.run=false}
- else if(p<.62&&npcs.length){const n=npcs[(r()*npcs.length)|0],a=Math.atan2(b.x-n.x,b.z-n.z);b.path=[{x:n.x+Math.sin(a)*1.8,z:n.z+Math.cos(a)*1.8}];b.shopN=n;b.st='walk';b.next='shop';b.run=false}
+ if(p<.38){b.path=[botSpot(c.x,c.z,3,18)];b.st='walk';b.next='idle';b.run=false}
+ else if(p<.62&&npcs.length){const n=npcs[(r()*npcs.length)|0],a=Math.atan2(b.x-n.x,b.z-n.z);{let q={x:n.x+Math.sin(a)*1.8,z:n.z+Math.cos(a)*1.8};if(!botFree(q.x,q.z,.5))q=botSpot(n.x,n.z,1.8,3.2);b.path=[q]}b.shopN=n;b.st='walk';b.next='shop';b.run=false}
  else{const fs=FORESTS.filter(f=>f.region===b.k);if(!fs.length){b.st='idle';b.t=3;return}const f=fs[(r()*fs.length)|0];b.forest=f;const dir=Math.sign(f.z-c.z)||1,ze=c.z+dir*46;
   b.path=[{x:roadX(c.z+dir*30),z:c.z+dir*30},{x:roadX(ze),z:ze},{x:roadX(f.z),z:f.z},{x:f.x+(r()-.5)*6,z:f.z+(r()-.5)*6}];b.st='walk';b.next='hunt';b.run=true;b.huntT=25+r()*30;if(r()<.4)botSay(b,STR[LANG==='en'?'en':'ar'].botSay[(r()*12)|0])}}
-function botGoHome(b){const c=townC(b.k),f=b.forest,dir=Math.sign(f.z-c.z)||1,ze=c.z+dir*46,a=Math.random()*6.28;b.path=[{x:roadX(f.z),z:f.z},{x:roadX(ze),z:ze},{x:roadX(c.z+dir*30),z:c.z+dir*30},{x:c.x+Math.cos(a)*8,z:c.z+Math.sin(a)*8}];b.st='walk';b.next='idle';b.run=false;b.tgt=null}
+function botGoHome(b){const c=townC(b.k),f=b.forest,dir=Math.sign(f.z-c.z)||1,ze=c.z+dir*46;b.path=[{x:roadX(f.z),z:f.z},{x:roadX(ze),z:ze},{x:roadX(c.z+dir*30),z:c.z+dir*30},botSpot(c.x,c.z,5,12)];b.st='walk';b.next='idle';b.run=false;b.tgt=null}
 // ضربة المغامر: لا تمنح اللاعب ذهبًا ولا خبرة
 function botHit(b,m,d){if(m.dead||m.capt)return;m.hp-=d;m.hitT=.15;burst(m.x,m.y+m.r,m.z,5,[b.app.accent,'#ffffff'],3.5,.3,.45);
  if(m.hp<=0){m.dead=true;G.mons=G.mons.filter(x=>x!==m);m.bar.remove();G.dying.push({m,t:0});if(m.camp)m.camp.timers.push(25);burst(m.x,m.y+m.r,m.z,14,['#ffffff',b.app.accent],6,.6,.6,2);b.tgt=null;if(Math.random()<.3)botSay(b,STR[LANG==='en'?'en':'ar'].botSay[6])}}
@@ -3936,9 +3943,12 @@ function updBot(b,dt,near){b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<
    if(b.tgt){const m=b.tgt,d=Math.hypot(m.x-b.x,m.z-b.z);tx=m.x;tz=m.z;if(d>m.r+1.3)sp=5;else{b.yaw+=angTo(b.yaw,Math.atan2(m.x-b.x,m.z-b.z))*Math.min(1,dt*10);
      if(b.atkT<=0){b.atkT=.75+Math.random()*.3;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.18}
      if(m.state!=='chase'&&!m.dead){m.yaw+=angTo(m.yaw||0,Math.atan2(b.x-m.x,b.z-m.z))*Math.min(1,dt*6);if(m.beast&&m.atkA<0&&Math.random()<dt*.8)m.atkA=0}}}
-   else if(b.t<=0){const f=b.forest;b.path=[{x:f.x+(Math.random()-.5)*f.r*1.4,z:f.z+(Math.random()-.5)*f.r*1.4}];b.st='walk';b.next='hunt';b.run=false;b.t=2+Math.random()*3}}}
+   else if(b.t<=0){const f=b.forest;b.path=[botSpot(f.x,f.z,1,f.r*.8)];b.st='walk';b.next='hunt';b.run=false;b.t=2+Math.random()*3}}}
  if(b.pend!=null){b.pend-=dt;if(b.pend<=0){b.pend=null;if(b.tgt&&!b.tgt.dead&&Math.hypot(b.tgt.x-b.x,b.tgt.z-b.z)<b.tgt.r+2)botHit(b,b.tgt,10+b.lv*3)}}
- if(sp>0&&tx!=null){const a=Math.atan2(tx-b.x,tz-b.z);b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*8);b.x+=Math.sin(b.yaw)*sp*dt;b.z+=Math.cos(b.yaw)*sp*dt;collide(b,.4)}
+ if(sp>0&&tx!=null){const a=Math.atan2(tx-b.x,tz-b.z),ox=b.x,oz=b.z;b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*8);b.x+=Math.sin(b.yaw)*sp*dt;b.z+=Math.cos(b.yaw)*sp*dt;collide(b,.4);
+  // لا يقف ملتصقًا بالحائط: إن لم يتقدّم يلتفّ حول العائق، وإن تكرّر يترك الهدف
+  const prog=((b.x-ox)*Math.sin(a)+(b.z-oz)*Math.cos(a))/(sp*dt);if(prog<.35){b.stk=(b.stk||0)+dt;if(b.stk>.45){b.stk=0;b.stkN=(b.stkN||0)+1;
+   if(b.stkN>4){b.stkN=0;if(b.st==='walk')b.path.shift();else b.tgt=null}else if(b.st==='walk'||b.tgt){const dt2=botDetour(b,tx,tz);if(dt2){if(b.st==='walk')b.path.unshift(dt2);else{b.st='walk';b.next='hunt';b.run=true;b.path=[dt2]}}}}}else{b.stk=0;if(prog>.8)b.stkN=0}}
  b.spd=lerp(b.spd,sp/5.4,Math.min(1,dt*8));if(b.act){b.act.t+=dt;if(b.act.t>=b.act.dur)b.act=null}
  const y=groundY(b.x,b.z);b.g.position.set(b.x,y,b.z);b.g.rotation.y=b.yaw;b.g.visible=near;if(near)animHero(b.g,dt,{spd:b.spd,act:b.act,t:G.t+b.ph})}
 function updBots(dt){const k=G.scene,isTown=BOT_TOWNS.includes(k)&&G.mode==='play';
@@ -3984,17 +3994,19 @@ function updParty(dt){if(!PARTY.length)return;{const pt=playerTier();for(const b
  PARTY.forEach((b,i)=>{b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
   if(P.dead){b.g.visible=false;b.el.style.display='none';return}
   const off=[[-1.6,-1.8],[1.6,-1.8],[0,-3]][i],sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),hx=P.x+off[0]*cy+off[1]*sy,hz=P.z-off[0]*sy+off[1]*cy;
-  const dP=Math.hypot(b.x-P.x,b.z-P.z);if(dP>26||b.scn!==G.scene||b.stuck>1.2){b.stuck=0;b.x=hx;b.z=hz;b.scn=G.scene;b.tgt=null;burst(b.x,1,b.z,10,[b.app.accent,'#ffffff'],3,.4,.5,2)}
+  const dP=Math.hypot(b.x-P.x,b.z-P.z);if(dP>26||b.scn!==G.scene||b.stuck>2.2){b.stuck=0;b.det=null;b.x=hx;b.z=hz;b.scn=G.scene;b.tgt=null;burst(b.x,1,b.z,10,[b.app.accent,'#ffffff'],3,.4,.5,2)}
   // اختيار هدف: الأقرب إلى اللاعب ضمن ١٤ مترًا
   if(!b.tgt||b.tgt.dead||!G.mons.includes(b.tgt)){b.tgt=null;let bd=14;for(const m of G.mons){if(m.dead||m.capt||m.guard&&!m.angry)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b.tgt=m}}}
   let sp=0,tx=hx,tz=hz;
   if(b.tgt){const m=b.tgt,d=Math.hypot(m.x-b.x,m.z-b.z);tx=m.x;tz=m.z;if(d>m.r+1.3)sp=5.6;else{b.yaw+=angTo(b.yaw,Math.atan2(m.x-b.x,m.z-b.z))*Math.min(1,dt*10);
     if(b.atkT<=0){b.atkT=.7+Math.random()*.25;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.18;if(Math.random()<.06)botSay(b,STR[LANG==='en'?'en':'ar'].pSay[(Math.random()*8)|0])}}}
   else{const d=Math.hypot(hx-b.x,hz-b.z);if(d>.8)sp=Math.min(P.mount?11:7.5,d*2.2);else b.yaw+=angTo(b.yaw,P.yaw)*Math.min(1,dt*4)}
+  if(b.det){b.detT-=dt;if(b.detT<=0||Math.hypot(b.det.x-b.x,b.det.z-b.z)<.8)b.det=null;else{tx=b.det.x;tz=b.det.z;sp=Math.max(sp,5.6)}}
   if(b.pend!=null){b.pend-=dt;if(b.pend<=0){b.pend=null;if(b.tgt&&!b.tgt.dead&&Math.hypot(b.tgt.x-b.x,b.tgt.z-b.z)<b.tgt.r+2)partyHit(b,b.tgt,(10+b.lv*3)*(b.tgt.elite||b.tgt.dgBoss?.6:1))}}
   if(sp>0){const a=Math.atan2(tx-b.x,tz-b.z),ox=b.x,oz=b.z;b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*9);b.x+=Math.sin(b.yaw)*sp*dt;b.z+=Math.cos(b.yaw)*sp*dt;collide(b,.4);
    // عالق خلف جدار؟ يُنقل بجانبك
-   if(Math.hypot(b.x-ox,b.z-oz)<sp*dt*.3&&Math.hypot(tx-b.x,tz-b.z)>3)b.stuck=(b.stuck||0)+dt;else b.stuck=0}else b.stuck=0
+   if(Math.hypot(b.x-ox,b.z-oz)<sp*dt*.3&&Math.hypot(tx-b.x,tz-b.z)>3)b.stuck=(b.stuck||0)+dt;else b.stuck=0}else b.stuck=0;
+  if(b.stuck>.3&&!b.det){const q=botDetour(b,tx,tz);if(q){b.det=q;b.detT=1.5}}
   b.spd=lerp(b.spd,sp/5.4,Math.min(1,dt*8));if(b.act){b.act.t+=dt;if(b.act.t>=b.act.dur)b.act=null}
   b.g.visible=true;b.g.position.set(b.x,groundY(b.x,b.z),b.z);b.g.rotation.y=b.yaw;animHero(b.g,dt,{spd:b.spd,act:b.act,t:G.t+b.ph});
   const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`})}
