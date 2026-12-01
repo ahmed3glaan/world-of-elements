@@ -223,6 +223,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .botl.pm .bn{color:#7dffa0;border-color:rgba(125,255,160,.7)}#partyHud{position:fixed;top:52px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:5;cursor:pointer}
 #partyHud .pc{padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--c);font-size:12px;font-weight:700;white-space:nowrap}
 #mbox .btn:disabled{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
+#pvpZone{position:fixed;left:10px;top:112px;z-index:5;padding:4px 12px;border-radius:99px;font:700 13px Tajawal,sans-serif;pointer-events:none;background:var(--panel)}
+#pvpZone.safe{color:#7dffa0;border:1px solid rgba(125,255,160,.6)}#pvpZone.war{color:#ff7a7a;border:1px solid rgba(255,90,90,.8);box-shadow:0 0 10px rgba(255,60,60,.35)}
+.mb.pvb.neu{visibility:hidden}
+@media (pointer:coarse){#pvpZone{left:auto;right:10px;top:176px;font-size:12px;padding:3px 10px}}
 #partyHud .pc b{color:#ffcf4a;margin-inline-start:4px}
 @media (pointer:coarse){#partyHud{top:212px;left:auto;right:10px;transform:none;flex-direction:column;align-items:flex-end}}
 </style>
@@ -1522,7 +1526,7 @@ function collide(e,rad){guardRing(e);const L=COLL();for(const c of L){const dx=e
 // لا أحد يمشي على الماء: الماء الأعمق من ٣٠ سم يمنع المرور (اللاعب والحصان والوحوش)
 function waterLvl(x,z){if(G.scene==='wild')return -.43;if(Math.hypot(x-40,z-792)<8)return -.1;return -.35}
 function waterBlock(e){if(G.scene==='cave'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky')return;if(groundY(e.x,e.z)<waterLvl(e.x,e.z)-.3){if(e._wx!=null){e.x=e._wx;e.z=e._wz}}else{e._wx=e.x;e._wz=e.z}}
-function nearest(range){let b=null,bd=range;for(const m of G.mons){const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b=m}}return b}
+function nearest(range){let b=null,bd=range;for(const m of G.mons){if(m.pvpN||m.guard==='pvpD'&&!G.duel)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b=m}}return b}
 
 /* ===== القتال ===== */
 function setAct(type,dur,extra){if(type==='slash1'||type==='slash2'||type==='spin'||type==='staff')sfx('swing');else if(type==='cast')sfx('cast',ELF[P.el.id]);else if(type==='power')sfx('cast',ELF[P.el.id]/2);P.act=Object.assign({type,t:0,dur,hit:false},extra||{})}
@@ -3938,14 +3942,14 @@ function botGoHome(b){const c=townC(b.k),f=b.forest,dir=Math.sign(f.z-c.z)||1,ze
 // ضربة المغامر: لا تمنح اللاعب ذهبًا ولا خبرة
 function botHit(b,m,d){if(m.dead||m.capt)return;m.hp-=d;m.hitT=.15;burst(m.x,m.y+m.r,m.z,5,[b.app.accent,'#ffffff'],3.5,.3,.45);
  if(m.hp<=0){m.dead=true;G.mons=G.mons.filter(x=>x!==m);m.bar.remove();G.dying.push({m,t:0});if(m.camp)m.camp.timers.push(25);burst(m.x,m.y+m.r,m.z,14,['#ffffff',b.app.accent],6,.6,.6,2);b.tgt=null;if(Math.random()<.3)botSay(b,STR[LANG==='en'?'en':'ar'].botSay[6])}}
-function updBot(b,dt,near){b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
+function updBot(b,dt,near){if(b.down>0){b.down-=dt;b.g.visible=false;if(b.down<=0){const c=townC(b.k);b.x=c.x+(Math.random()-.5)*12;b.z=c.z+(Math.random()-.5)*12;b.st='idle';b.t=2;b.tgt=null;b.path=[];if(b.mhp)b.hp=b.mhp}return}if(b.pvpS){updPvpBot(b,dt,near);return}b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
  let sp=0,tx=null,tz=null;
  if(b.st==='idle'){if(b.t<=0)botPickNext(b)}
  else if(b.st==='walk'){const p=b.path[0];if(!p){b.st=b.next;b.t=b.next==='shop'?3+Math.random()*3:2+Math.random()*4;if(b.next==='shop'&&b.shopN){b.yaw=Math.atan2(b.shopN.x-b.x,b.shopN.z-b.z);if(Math.random()<.5){const it=STR[LANG==='en'?'en':'ar'].botItems,k=(Math.random()*4)|0;botSay(b,tr('botBuy',it[k]));if(k<2&&b.tier<4){b.tier++;dressHero(b.g,b.tier,k===1?Math.min(SHIELDS.length-1,b.tier):0)}}}}
   else{tx=p.x;tz=p.z;if(Math.hypot(tx-b.x,tz-b.z)<.9){b.path.shift()}else sp=b.run?5.2:2.6}}
  else if(b.st==='shop'){if(b.t<=0){b.st='idle';b.t=1+Math.random()*2}}
  else if(b.st==='hunt'){b.huntT-=dt;if(b.huntT<=0&&!b.tgt){botGoHome(b)}else{
-   if(!b.tgt||b.tgt.dead||!G.mons.includes(b.tgt)){b.tgt=null;let bd=14;for(const m of G.mons){if(m.dead||m.guard||m.capt||m.elite||m.dgBoss||m.boss)continue;const d=Math.hypot(m.x-b.x,m.z-b.z);if(d<bd){bd=d;b.tgt=m}}}
+   if(!b.tgt||b.tgt.dead||!G.mons.includes(b.tgt)){b.tgt=null;let bd=14;for(const m of G.mons){if(m.pvp||m.dead||m.guard||m.capt||m.elite||m.dgBoss||m.boss)continue;const d=Math.hypot(m.x-b.x,m.z-b.z);if(d<bd){bd=d;b.tgt=m}}}
    if(b.tgt){const m=b.tgt,d=Math.hypot(m.x-b.x,m.z-b.z);tx=m.x;tz=m.z;if(d>m.r+1.3)sp=5;else{b.yaw+=angTo(b.yaw,Math.atan2(m.x-b.x,m.z-b.z))*Math.min(1,dt*10);
      if(b.atkT<=0){b.atkT=.75+Math.random()*.3;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.18}
      if(m.state!=='chase'&&!m.dead){m.yaw+=angTo(m.yaw||0,Math.atan2(b.x-m.x,b.z-m.z))*Math.min(1,dt*6);if(m.beast&&m.atkA<0&&Math.random()<dt*.8)m.atkA=0}}}
@@ -3962,7 +3966,7 @@ function updBots(dt){const k=G.scene,isTown=BOT_TOWNS.includes(k)&&G.mode==='pla
  if(BOTQ.length){const[q,i]=BOTQ.shift();BOTS[q].push(makeBot(q,i))}
  for(const key in BOTS){const on=key===k&&isTown;for(const b of BOTS[key]){if(!on){if(b.g.visible){b.g.visible=false;b.el.style.display='none'}continue}
   const d=Math.hypot(b.x-P.x,b.z-P.z),near=d<75;updBot(b,dt,near);
-  if(near&&d<28){const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`;if(d<4&&!b.hi){b.hi=1;if(Math.random()<.5)botSay(b,tr('botHi',P.name))}if(d>10)b.hi=0}else b.el.style.display='none'}}}
+  if(near&&d<28&&!(b.down>0)){const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`;if(d<4&&!b.hi){b.hi=1;if(Math.random()<.5)botSay(b,tr('botHi',P.name))}if(d>10)b.hi=0}else b.el.style.display='none'}}}
 
 /* ===== المجموعة: ادعُ المغامرين ليرافقوك ويقاتلوا معك في البرّيّة والمغارات والبرج ===== */
 Object.assign(STR.ar,{partyB:'المجموعة',partyT:'مجموعتك',partyP:'ادعُ المغامرين القريبين منك ليرافقوك. يتبعونك أينما ذهبت، حتّى داخل المغارات والبرج، ويساعدونك في القتال (فأنت البطل، وضرباتهم أخفّ من ضرباتك)، وتحصل على ذهب وخبرة كلّ وحشٍ يسقطونه. وكلّما كبرت المجموعة صعبت المغارات: الوحوش أقوى وأكثر. المجموعة ثلاثة أفراد على الأكثر بك أنت، ولا تضمّ إلّا من بلغ مرحلتك نفسها.',
@@ -3975,7 +3979,7 @@ Object.assign(STR.en,{partyB:'Party',partyT:'Your party',partyP:'Invite nearby a
  pSay:["I'm with you!","Let's go!",'Watch your back!','Nice hit!','To the cave!',"I'll cover you.",'Easy!','Keep going!']});
 STR.ar.keysD.push(['5','المجموعة']);STR.en.keysD.push(['5','Party']);
 const PARTY=[];
-function partyNearList(){const L=[];for(const k in BOTS)for(const b of BOTS[k])if(k===G.scene&&Math.hypot(b.x-P.x,b.z-P.z)<25)L.push(b);return L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,8)}
+function partyNearList(){const L=[];for(const k in BOTS)for(const b of BOTS[k])if(k===G.scene&&!b.pvpS&&!(b.down>0)&&Math.hypot(b.x-P.x,b.z-P.z)<25)L.push(b);return L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,8)}
 const PTMAX=2,townIdx=k=>Math.max(0,BOT_TOWNS.indexOf(k));
 function playerTier(){const lv=P.lvl||1;return lv>=100?4:lv>=75?3:lv>=50?2:lv>=25?1:0}
 function botTier(b){return townIdx(b.k)}
@@ -3988,9 +3992,10 @@ function partyHud(){let h=$('#partyHud');if(!h){h=document.createElement('div');
  h.style.display=PARTY.length?'flex':'none';h.innerHTML=PARTY.map(b=>`<span class="pc" style="--c:${b.app.accent}">★ ${esc(LG(b.nm))} <b>${b.lv}</b></span>`).join('')}
 function openParty(){if(!P||G.mode!=='play')return;if(G.paused&&!modal.classList.contains('on'))return;const draw=()=>{const near=partyNearList();openModal(`<h2 class="h">👥 ${tr('partyT')}</h2><p>${tr('partyP')}</p>
  <h3>${tr('partyMem',PARTY.length+1)}</h3>${PARTY.length?`<div class="tlist">${PARTY.map((b,i)=>`<div class="tcard here"><div><b>★ ${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${ELS[b.app.el]?LX(ELS[b.app.el].name):''}</small></div><button class="btn" data-kick="${i}">${tr('kickB')}</button></div>`).join('')}</div>`:`<p>${tr('partyNone')}</p>`}
- <h3>${tr('partyNear')}</h3><p><small>${tr('ptTierHint',(STR[LANG]||STR.ar).ptTiers[playerTier()])}</small></p>${near.length?`<div class="tlist">${near.map((b,i)=>`<div class="tcard"><div><b>${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${Math.round(Math.hypot(b.x-P.x,b.z-P.z))} ${LANG==='en'?'m':'م'}</small></div>${botTier(b)===playerTier()?`<button class="btn pri" data-inv="${i}" ${PARTY.length>=PTMAX?'disabled':''}>${tr('inviteB')}</button>`:`<button class="btn" disabled>${tr('ptTierT')}</button>`}</div>`).join('')}</div>`:`<p>${tr('partyNearNone')}</p>`}
+ <h3>${tr('partyNear')}</h3><p><small>${tr('ptTierHint',(STR[LANG]||STR.ar).ptTiers[playerTier()])}</small></p>${near.length?`<div class="tlist">${near.map((b,i)=>`<div class="tcard"><div><b>${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${Math.round(Math.hypot(b.x-P.x,b.z-P.z))} ${LANG==='en'?'m':'م'}</small></div>${inSafe(P.x,P.z)&&!G.duel?`<button class="btn" data-duel="${i}">${tr('duelB')}</button>`:''}${botTier(b)===playerTier()?`<button class="btn pri" data-inv="${i}" ${PARTY.length>=PTMAX?'disabled':''}>${tr('inviteB')}</button>`:`<button class="btn" disabled>${tr('ptTierT')}</button>`}</div>`).join('')}</div>`:`<p>${tr('partyNearNone')}</p>`}
  <div class="acts">${PARTY.length?`<button class="btn" data-dis>${tr('disbandB')}</button>`:''}<button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>{
   bx.querySelectorAll('[data-inv]').forEach(e=>e.onclick=()=>{partyInvite(near[+e.dataset.inv]);draw()});
+  bx.querySelectorAll('[data-duel]').forEach(e=>e.onclick=()=>{closeModal();duelChallenge(near[+e.dataset.duel])});
   bx.querySelectorAll('[data-kick]').forEach(e=>e.onclick=()=>{partyLeave(PARTY[+e.dataset.kick]);draw()});
   const d=bx.querySelector('[data-dis]');if(d)d.onclick=()=>{[...PARTY].forEach(b=>partyLeave(b,true));toast(tr('pDisband'));draw()};
   bx.querySelector('[data-x]').onclick=closeModal})};draw()}
@@ -4023,6 +4028,106 @@ function updParty(dt){if(!PARTY.length)return;{const pt=playerTier();for(const b
   const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`})}
 {const tb=$('.tools2');if(tb){const bt=document.createElement('button');bt.id='btnParty';bt.textContent='👥';bt.onclick=()=>openParty();tb.appendChild(bt)}}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||G.mode!=='play')return;if(modal.classList.contains('on')||sheet.classList.contains('on')||dState)return;if(e.code==='Digit5'||e.code==='Numpad5')openParty()});
+
+/* ===== القتال بين اللاعبين (PvP): البلدة آمنة، وخارجها ساحة قتال ===== */
+Object.assign(STR.ar,{adventurer:'مغامر',
+ pvSafe:'🛡️ منطقة آمنة',pvWar:'⚔️ منطقة قتال',pvEnterSafe:'دخلتَ البلدة: أنت في أمان، ولا يستطيع أحدٌ مهاجمتك.',pvEnterWar:'خرجتَ من البلدة: هذه منطقة قتال، قد يهاجمك المغامرون وقد تهاجمهم.',
+ pvAtk:'⚔️ هجومٌ من {0}! اهرب إلى البلدة أو قاتِل.',pvStart:'⚔️ بدأتَ قتالًا مع {0}!',pvFled:'نجوتَ من {0}: دخلتَ البلدة الآمنة.',pvLost:'ابتعدتَ عن {0} وانتهى القتال.',
+ pvWin:'🏆 هزمتَ {0} وأخذتَ {1} ذهبة!',pvWinW:'🏆 هزمتَ {0}: أخذتَ {1} ذهبة، وسلاحًا أُلقي إليك لقلّة الذهب: {2}.',
+ pvLose:'هُزمتَ أمام {0}، وذهبت {1} ذهبة إلى الفائز.',pvLoseAll:'هُزمتَ أمام {0}، وذهب كلّ ما معك ({1} ذهبة) إلى الفائز.',
+ duelB:'⚔️ تحدَّ',duelAskT:'⚔️ تحدٍّ',duelAskP:'تحدٍّ من {0} (مستوى {1}) إلى مبارزةٍ داخل البلدة. الرهان: {2} ذهبة يأخذها الفائز.',acceptB:'اقبل',refuseB:'ارفض',
+ duelYes:'قُبِل التحدّي مع {0}! الرهان {1} ذهبة. ابدأ!',duelNo:['{0}: لا، لستُ مستعدًّا الآن.','{0}: ربّما في يومٍ آخر.','{0}: لن أخاطر بذهبي!','{0}: أنا مشغول، آسف.'],
+ duelWin:'🏆 فزتَ في المبارزة على {0} وأخذتَ {1} ذهبة!',duelLose:'خسرتَ المبارزة أمام {0}.',duelDraw:'انتهى وقت المبارزة مع {0} بالتعادل.',duelFlee:'انسحبتَ من المبارزة، فاحتُسبت خسارة.',duelRefused:'رفضتَ تحدّي {0}.',duelBusy:'أنت في مبارزة الآن.',
+ pvTaunt:['الطريق لي!','سلّم ذهبك!','لن تفلت منّي!','هذه أرضي!'],pvWinSay:['هههه، كان ذلك سهلًا!','عُد حين تقوى!','شكرًا على الذهب!'],pvLoseSay:['آه… أنت قويّ!','سأنتقم!','حسنًا، خذ الذهب…'],
+ pvHelp:'داخل البلدة أنت في أمان، ويمكنك أن تتحدّى المغامرين في مبارزة (قد يرفضون). خارج البلدة منطقة قتال: قد يهاجمك المغامرون وقد تهاجمهم، والفائز يأخذ ذهب الخاسر؛ وإن لحقتَ بالبلدة انتهى القتال.'});
+Object.assign(STR.en,{adventurer:'Adventurer',
+ pvSafe:'🛡️ Safe zone',pvWar:'⚔️ PvP zone',pvEnterSafe:'You entered town: you are safe, nobody can attack you.',pvEnterWar:'You left town: this is a PvP zone. Adventurers may attack you and you may attack them.',
+ pvAtk:'⚔️ {0} is attacking you! Run to town or fight back.',pvStart:'⚔️ You started a fight with {0}!',pvFled:'You escaped {0}: you reached the safe town.',pvLost:'You got away from {0} and the fight ended.',
+ pvWin:'🏆 You defeated {0} and took {1} gold!',pvWinW:'🏆 You defeated {0}: {1} gold, plus a weapon thrown to you for lack of gold: {2}.',
+ pvLose:'{0} defeated you and took {1} gold.',pvLoseAll:'{0} defeated you and took everything you had: {1} gold.',
+ duelB:'⚔️ Duel',duelAskT:'⚔️ Challenge',duelAskP:'{0} (level {1}) challenges you to a duel in town. Stake: {2} gold to the winner.',acceptB:'Accept',refuseB:'Refuse',
+ duelYes:'{0} accepted! Stake {1} gold. Fight!',duelNo:['{0}: No, not right now.','{0}: Maybe another day.',"{0}: I won't risk my gold!","{0}: I'm busy, sorry."],
+ duelWin:'🏆 You won the duel against {0} and took {1} gold!',duelLose:'You lost the duel against {0}.',duelDraw:'The duel with {0} timed out: a draw.',duelFlee:'You left the duel — that counts as a loss.',duelRefused:'You refused {0}.',duelBusy:'You are already in a duel.',
+ pvTaunt:['This road is mine!','Hand over your gold!',"You won't escape!",'My territory!'],pvWinSay:['Ha, that was easy!','Come back when you are stronger!','Thanks for the gold!'],pvLoseSay:['Ugh… you are strong!','I will have my revenge!','Fine, take the gold…'],
+ pvHelp:'Inside town you are safe and can challenge adventurers to a duel (they may refuse). Outside town is a PvP zone: adventurers may attack you and you may attack them; the winner takes the loser\'s gold. Reach town and the fight is over.'});
+const SAFE_R=38,pvSL=()=>STR[LANG==='en'?'en':'ar'],pvPick=a=>a[(Math.random()*a.length)|0];
+function inSafe(x,z){if(!BOT_TOWNS.includes(G.scene))return true;for(const k of BOT_TOWNS)if(Math.hypot(x,z-TOWN_CZ[k])<SAFE_R)return true;return false}
+// الرهان حسب المرحلة: الأولى ١٠٠–١٢٠ … الخامسة ٢٠٠٠–٣٠٠٠
+function pvpStake(b){const L=(P.lvl+b.lv)/2,R=[[1,25,100,120],[25,50,300,500],[50,75,700,1100],[75,100,1300,1900],[100,125,2000,3000]];let r=R[0];for(const x of R)if(L>=x[0])r=x;
+ const f=clamp((L-r[0])/(r[1]-r[0]),0,1);return Math.round((r[2]+(r[3]-r[2])*f)*(.98+Math.random()*.04))}
+function botStats(b){if(b.mhp)return;const w=WEAPONS[Math.min(WEAPONS.length-1,b.tier)];b.mhp=Math.round((90+(b.lv-1)*18)*1.6);b.hp=b.mhp;b.pdmg=(10+(b.lv-1)*3+(w.atk||0))*.9}
+function pvpProxy(b){botStats(b);const bar=document.createElement('div');bar.className='mb pvb';bar.innerHTML=`<span class="mn">⚔️ ${esc(LG(b.nm))} <b>${tr('lvShort',b.lv)}</b></span><span class="hb"><i></i></span>`;bar.style.display='none';bar.classList.add('neu');lab.appendChild(bar);
+ const m={pvp:true,pvpN:true,bot:b,kind:'adventurer',boss:false,beast:false,lv:b.lv,col:b.app.accent,g:b.g,bar,hbi:bar.querySelector('i'),x:b.x,z:b.z,y:groundY(b.x,b.z),hp:b.hp,maxHp:b.mhp,dmg:b.pdmg,xp:0,gold:0,spd:5,r:1,atkT:0,hitT:0,slowT:0,stun:0,yaw:b.yaw,state:'idle',guard:'pvpN',angry:false,elite:false};
+ b.px=m;G.mons.push(m);return m}
+function pvpDrop(b){const m=b.px;if(!m)return;b.hp=Math.max(1,m.hp);G.mons=G.mons.filter(x=>x!==m);if(G.worldMons)G.worldMons=G.worldMons.filter(x=>x!==m);m.bar.remove();b.px=null;b.bn.style.display=''}
+function pvpEngage(b,who,duel){if(b.pvpS)return;const m=b.px||pvpProxy(b);m.pvpN=false;m.bar.classList.remove('neu');b.pvpS=duel?'duel':'fight';b.duel=!!duel;b.tgt=null;b.path=[];b.st='idle';b.atkT=.8;b.bn.style.display='none';
+ if(duel){m.guard='pvpD';m.angry=false;b.hp=m.hp=b.mhp}else{m.guard=null;m.angry=true}
+ if(!duel){if(who==='bot'){toast(tr('pvAtk',LG(b.nm)));botSay(b,pvPick(pvSL().pvTaunt));sfx('hurt')}else toast(tr('pvStart',LG(b.nm)));G.pvpCool=45}}
+function pvpDisengage(b,why){pvpDrop(b);const was=b.pvpS;b.pvpS=null;b.duel=false;b.act=null;b.pend=null;
+ if(why==='safe')toast(tr('pvFled',LG(b.nm)));else if(why==='lost')toast(tr('pvLost',LG(b.nm)));else if(why==='win')botSay(b,pvPick(pvSL().pvWinSay));
+ if(b.forest&&!inSafe(b.x,b.z)){b.st='hunt';b.huntT=8+Math.random()*10}else{b.st='idle';b.t=1.5}}
+function pvpWin(b,stake){const widx=Math.min(WEAPONS.length-1,b.tier);let msg;
+ if(Math.random()<.25&&widx>0&&!bagHas('w',widx)){const g=Math.round(stake*.4);P.gold+=g;bagAdd('w',widx);msg=tr('pvWinW',LG(b.nm),g,LX(WEAPONS[widx].name))}else{P.gold+=stake;msg=tr('pvWin',LG(b.nm),stake)}
+ try{gainXp(Math.round(need(Math.min(b.lv,P.lvl))*.08))}catch(e){}sfx('ach');burst(P.x,P.y+1.3,P.z,22,['#ffcf4a','#ffffff'],5,.8,.7,2);saveGame();return msg}
+function pvpLose(b,stake){const paid=Math.min(P.gold,stake);P.gold-=paid;let msg=paid>=stake?tr('pvLose',LG(b.nm),paid):tr('pvLoseAll',LG(b.nm),paid);
+ // لم يكفِ الذهب؟ يسقط من عتاده قطعة كما في الموت العاديّ
+ if(paid<stake*.5&&P.gold===0)msg+=' '+_dpP();botSay(b,pvPick(pvSL().pvWinSay));saveGame();return msg}
+function pvpBotDown(m){const b=m.bot;m.dead=true;m.hp=0;G.mons=G.mons.filter(x=>x!==m);m.bar.remove();b.px=null;b.bn.style.display='';burst(m.x,m.y+1.2,m.z,24,['#ffffff',b.app.accent],7,.8,.7,3);
+ if(b.duel){duelEnd(true);return}
+ const stake=pvpStake(b);toast(pvpWin(b,stake));botSay(b,pvPick(pvSL().pvLoseSay));b.pvpS=null;b.duel=false;b.down=50;b.g.visible=false;b.el.style.display='none'}
+// المبارزة داخل البلدة
+function duelStart(b){if(G.duel){toast(tr('duelBusy'));return}const stake=pvpStake(b);G.duel={b,t:120,stake};pvpEngage(b,'duel',true);b.yaw=Math.atan2(P.x-b.x,P.z-b.z);toast(tr('duelYes',LG(b.nm),stake));sfx('ach');ringFx(b.x,b.z,'#ffcf4a',2.4,.6)}
+function duelEnd(win,why){const D=G.duel;if(!D)return;G.duel=null;const b=D.b;
+ if(why==='draw'){toast(tr('duelDraw',LG(b.nm)))}else if(win){pvpWin(b,D.stake);toast(tr('duelWin',LG(b.nm),D.stake));botSay(b,pvPick(pvSL().pvLoseSay))}else{const m=pvpLose(b,D.stake);toast((why==='flee'?tr('duelFlee')+' ':'')+m)}
+ pvpDisengage(b,'duel');botStats(b);b.hp=b.mhp}
+function duelChallenge(b){if(G.duel){toast(tr('duelBusy'));return}let p=b.lv>=P.lvl+3?.55:b.lv<P.lvl-10?.04:b.lv<P.lvl-4?.12:.3;
+ if(Math.random()<p)duelStart(b);else{const s=pvPick(pvSL().duelNo).replace('{0}',LG(b.nm));toast(s);botSay(b,s.split(': ').pop())}}
+function duelAsk(b){const stake=pvpStake(b);G.duelAsk=b;openModal(`<h2 class="h">${tr('duelAskT')}</h2><p>${tr('duelAskP',esc(LG(b.nm)),b.lv,stake)}</p><div class="acts"><button class="btn pri" data-ok>${tr('acceptB')}</button><button class="btn" data-no>${tr('refuseB')}</button></div>`,bx=>{
+  bx.querySelector('[data-ok]').onclick=()=>{G.duelAsk=null;closeModal();if(!b.pvpS&&!(b.down>0))duelStart(b)};
+  bx.querySelector('[data-no]').onclick=()=>{G.duelAsk=null;closeModal();toast(tr('duelRefused',LG(b.nm)))}});
+ setTimeout(()=>{if(G.duelAsk===b){G.duelAsk=null;closeModal()}},15000)}
+// سلوك المغامر في القتال
+function updPvpBot(b,dt,near){const m=b.px;if(!m){b.pvpS=null;return}b.x=m.x;b.z=m.z;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
+ const d=Math.hypot(P.x-b.x,P.z-b.z);
+ if(b.duel){if(!G.duel||G.duel.b!==b){pvpDisengage(b,'duel');return}G.duel.t-=dt;if(G.duel.t<=0){duelEnd(false,'draw');return}if(d>30||P.dead){duelEnd(false,'flee');return}}
+ else{if(P.dead){pvpDisengage(b,'win');return}if(inSafe(P.x,P.z)){pvpDisengage(b,'safe');return}if(d>45){pvpDisengage(b,'lost');return}}
+ let sp=0;m.hitT-=dt;m.slowT-=dt;
+ if(m.stun>0){m.stun-=dt}else{const a=Math.atan2(P.x-b.x,P.z-b.z);
+  if(d>1.8){sp=(P.mount?7.5:5.6)*(m.slowT>0?.45:1);b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*9);b.x+=Math.sin(b.yaw)*sp*dt;b.z+=Math.cos(b.yaw)*sp*dt;collide(b,.4)}
+  else{b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*10);if(b.atkT<=0&&(m.atkT||0)<=0){b.atkT=.95+Math.random()*.35;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.2}}}
+ if(m.atkT>0)m.atkT-=dt;
+ if(b.pend!=null){b.pend-=dt;if(b.pend<=0){b.pend=null;if(!m.stun&&Math.hypot(P.x-b.x,P.z-b.z)<2.4&&!P.dead){G.pvpBy=b;hurt(b.pdmg*(.85+Math.random()*.3),m);G.pvpBy=null}}}
+ m.x=b.x;m.z=b.z;m.y=groundY(b.x,b.z);m.yaw=b.yaw;
+ b.spd=lerp(b.spd,sp/5.4,Math.min(1,dt*8));if(b.act){b.act.t+=dt;if(b.act.t>=b.act.dur)b.act=null}
+ b.g.position.set(b.x,m.y,b.z);b.g.rotation.y=b.yaw;b.g.visible=true;animHero(b.g,dt,{spd:b.spd,act:b.act,t:G.t+b.ph})}
+function pvpClear(){for(const k in BOTS)for(const b of BOTS[k]){if(b.px){if(b.duel&&G.duel)G.duel=null;b.pvpS=null;b.duel=false;pvpDrop(b)}}}
+function updPvp(dt){if(G.mode!=='play'||!P)return;const k=G.scene,town=BOT_TOWNS.includes(k);
+ // تبديل المنطقة
+ const z=$('#pvpZone');const safe=inSafe(P.x,P.z);if(!town){z.style.display='none';G.pvSafe=null}else{z.style.display='block';if(G.pvSafe!==safe){if(G.pvSafe!=null)toast(tr(safe?'pvEnterSafe':'pvEnterWar'));G.pvSafe=safe;z.className=safe?'safe':'war';z.textContent=tr(safe?'pvSafe':'pvWar')}}
+ G.pvpCool=(G.pvpCool||0)-dt;
+ for(const key in BOTS)for(const b of BOTS[key]){
+  if(b.px&&(key!==k||!town||!G.mons.includes(b.px))){if(b.duel&&G.duel&&G.duel.b===b)G.duel=null;b.pvpS=null;b.duel=false;pvpDrop(b);continue}
+  if(key!==k||!town)continue;
+  if(b.mhp&&!b.pvpS&&b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+b.mhp*.03*dt);
+  if(b.pvpS||b.down>0)continue;
+  const d=Math.hypot(b.x-P.x,b.z-P.z),out=!safe&&!inSafe(b.x,b.z)&&!P.dead;
+  // هدفٌ قابل للضرب خارج البلدة
+  if(out&&d<22){if(!b.px)pvpProxy(b);const m=b.px;m.x=b.x;m.z=b.z;m.y=groundY(b.x,b.z);m.hp=b.hp}else if(b.px)pvpDrop(b);
+  // مغامرٌ عدوانيّ يهاجمك إن ظنّ أنّه أقوى منك
+  if(b.aggr==null)b.aggr=Math.random()<.25;
+  b.pvT=(b.pvT||Math.random()*2)-dt;if(b.pvT<=0){b.pvT=2;if(out&&b.aggr&&d<15&&!G.duel&&G.pvpCool<=0&&b.lv>=P.lvl-2&&Math.random()<.35)pvpEngage(b,'bot')}}
+ // تحدٍّ من مغامرٍ داخل البلدة
+ if(town&&safe&&!G.duel&&!P.dead){G.duelReqT=(G.duelReqT==null?120+Math.random()*120:G.duelReqT)-dt;if(G.duelReqT<=0){G.duelReqT=150+Math.random()*150;
+  if(!modal.classList.contains('on')&&!dState){const L=(BOTS[k]||[]).filter(b=>!b.pvpS&&!(b.down>0)&&botTier(b)===playerTier()&&Math.hypot(b.x-P.x,b.z-P.z)<20);if(L.length){const b=pvPick(L);botStats(b);duelAsk(b)}}}}}
+// الربط بالأنظمة القائمة
+const _killPv=kill;kill=function(m){if(m&&m.pvp)return pvpBotDown(m);return _killPv(m)};
+const _hitPv=hitMon;hitMon=function(m,d,slow,o){if(m&&m.pvp){if(m.pvpN){if(o&&o.ally)return;if(inSafe(P.x,P.z)||inSafe(m.x,m.z))return;pvpEngage(m.bot,'player')}else if(m.guard==='pvpD'&&o&&o.ally)return}return _hitPv(m,d,slow,o)};
+const _updMonsPv=updMons;updMons=function(dt){if(!G.mons.some(m=>m.pvp))return _updMonsPv(dt);const px=G.mons.filter(m=>m.pvp);G.mons=G.mons.filter(m=>!m.pvp);_updMonsPv(dt);G.mons.push(...px)};
+const _dpP=deathPenalty;deathPenalty=function(){if(G.pvpBy){const b=G.pvpBy;G.pvpBy=null;return pvpLose(b,pvpStake(b))}return _dpP()};
+const _dieP=die;die=function(){if(G.duel&&!P.dead){P.hp=Math.max(1,Math.round(maxHp()*.25));P.inv=1.5;duelEnd(false);return}return _dieP()};
+{const _ed=enterDungeon;enterDungeon=function(d){pvpClear();return _ed(d)}}
+{const z=document.createElement('div');z.id='pvpZone';z.style.display='none';document.body.appendChild(z)}
+STR.ar.keysD.push(['⚔️','داخل البلدة آمن، وخارجها قتال بين اللاعبين']);STR.en.keysD.push(['⚔️','Town is safe; outside is PvP']);
 
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
@@ -4096,7 +4201,7 @@ function update(dt){G.t+=dt;timeU.value=G.t;FLAMEU.value=G.t;waterTex.offset.x=G
    if(Math.random()<dt*10){const f=VALLEY.smith.fire;emit(f.x+(Math.random()-.5)*.8,f.y,f.z+(Math.random()-.5)*.5,0,1.2+Math.random(),0,.6,.45,Math.random()<.5?'#ffcf4a':'#5fd0ff',0,1)}
    if(Math.random()<dt*(MOBILE?1.5:3)){const c=CHIMNEYS[Math.floor(Math.random()*CHIMNEYS.length)];if(Math.abs(c.z-P.z)<70)emit(c.x,c.y,c.z,.3+Math.random()*.3,1+Math.random()*.6,(Math.random()-.5)*.3,3,1.3,'#9a909a',0,.2,2)}}
  }else{$('#talk').classList.remove('on');nearNpc=null;updDungeon(dt);}
- updMons(G.slowT>0?dt*.25:dt);updProj(dt);updFx(dt);updExtra(dt);updAbil(dt);updBots(dt);updParty(dt);
+ updMons(G.slowT>0?dt*.25:dt);updProj(dt);updFx(dt);updExtra(dt);updAbil(dt);updBots(dt);updParty(dt);updPvp(dt);
  let g=goal();if(g.region&&g.region!==G.scene&&G.scene!=='cave'){};if(!INSIDE()&&g.x!=null&&!P.dead){beacon.position.set(g.x,H(g.x,g.z),g.z);bGem.rotation.y=G.t*2;bGem.position.y=3.4+Math.sin(G.t*3)*.2;const dx=g.x-P.x,dz=g.z-P.z,d=Math.hypot(dx,dz);beacon.visible=d>8;arrow.visible=d>3.5;const a=Math.atan2(dx,dz),r=1.6+Math.sin(G.t*5)*.12;arrow.position.set(P.x+Math.sin(a)*r,P.y+.3,P.z+Math.cos(a)*r);arrow.rotation.order='YXZ';arrow.rotation.set(Math.PI/2,a,0)}else{arrow.visible=false;beacon.visible=false}
  ambient(dt,hero.position);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
 function updMons(dt){for(const m of G.mons){if(m.beast){updBeast(m,dt);continue}if(m.stun>0){m.stun-=dt;m.hitT-=dt;continue}m.atkT-=dt;m.hitT-=dt;m.slowT-=dt;const slowK=m.slowT>0?.45:1;const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1,range=G.scene==='cave'?11:8;let chase=d<range&&!P.dead;
