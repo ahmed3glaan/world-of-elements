@@ -222,6 +222,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .botl .bs{display:none;max-width:180px;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.92);color:#1a1530;font:700 12px Tajawal,sans-serif;white-space:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .botl.pm .bn{color:#7dffa0;border-color:rgba(125,255,160,.7)}#partyHud{position:fixed;top:52px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:5;cursor:pointer}
 #partyHud .pc{padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--c);font-size:12px;font-weight:700;white-space:nowrap}
+#mbox .btn:disabled{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
 #partyHud .pc b{color:#ffcf4a;margin-inline-start:4px}
 @media (pointer:coarse){#partyHud{top:212px;left:auto;right:10px;transform:none;flex-direction:column;align-items:flex-end}}
 </style>
@@ -3948,18 +3949,21 @@ function updBots(dt){const k=G.scene,isTown=BOT_TOWNS.includes(k)&&G.mode==='pla
   if(near&&d<28){const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`;if(d<4&&!b.hi){b.hi=1;if(Math.random()<.5)botSay(b,tr('botHi',P.name))}if(d>10)b.hi=0}else b.el.style.display='none'}}}
 
 /* ===== المجموعة: ادعُ المغامرين ليرافقوك ويقاتلوا معك في البرّيّة والمغارات والبرج ===== */
-Object.assign(STR.ar,{partyB:'المجموعة',partyT:'مجموعتك',partyP:'ادعُ المغامرين القريبين منك ليرافقوك. يتبعونك أينما ذهبت، حتّى داخل المغارات والبرج، ويقاتلون معك، وتحصل أنت على ذهب وخبرة كلّ وحشٍ يسقطونه. الحدّ الأقصى ثلاثة رفاق.',
- partyMem:'الرفاق ({0}/3)',partyNone:'لا أحد في مجموعتك بعد.',partyNear:'مغامرون قريبون',partyNearNone:'لا مغامرين قريبين. اقترب من أحدهم في البلدة.',inviteB:'ادعُ',kickB:'أخرِج',disbandB:'حُلّ المجموعة',
- pJoin:'انضمّ {0} إلى مجموعتك!',pBusy:'{0}: آسف، أنا مشغول الآن.',pFull:'المجموعة ممتلئة (ثلاثة رفاق).',pLeft:'غادر {0} المجموعة.',pDisband:'حُلّت المجموعة.',
+Object.assign(STR.ar,{partyB:'المجموعة',partyT:'مجموعتك',partyP:'ادعُ المغامرين القريبين منك ليرافقوك. يتبعونك أينما ذهبت، حتّى داخل المغارات والبرج، ويقاتلون معك، وتحصل أنت على ذهب وخبرة كلّ وحشٍ يسقطونه. المجموعة أربعة أفراد على الأكثر بك أنت، ولا تضمّ إلّا من بلغ مرحلتك نفسها.',
+ partyMem:'أفراد المجموعة ({0}/4)',partyNone:'لا أحد في مجموعتك بعد.',partyNear:'مغامرون قريبون',partyNearNone:'لا مغامرين قريبين. اقترب من أحدهم في البلدة.',inviteB:'ادعُ',kickB:'أخرِج',disbandB:'حُلّ المجموعة',
+ pJoin:'انضمّ {0} إلى مجموعتك!',pBusy:'{0}: آسف، أنا مشغول الآن.',ptFull:'المجموعة ممتلئة: أربعة أفراد بك أنت.',ptTier:'{0} من مرحلةٍ أخرى؛ لا تجتمع إلّا مع من بلغ مرحلتك نفسها.',ptTierT:'مرحلة أخرى',ptTierHint:'تتحدّد المرحلة بآخر بلدةٍ يمكنك دخولها: الأولى (١–٢٤)، الثانية (٢٥–٤٩)، الثالثة (٥٠–٧٤)، الرابعة (٧٥–٩٩)، الخامسة (١٠٠ فما فوق). مرحلتك الآن: {0}.',ptTiers:['الأولى','الثانية','الثالثة','الرابعة','الخامسة'],pLeft:'غادر {0} المجموعة.',pDisband:'حُلّت المجموعة.',
  pSay:['أنا معك!','لنذهب!','انتبه خلفك!','ضربة رائعة!','هيّا إلى المغارة!','سأحمي ظهرك.','هذا سهل!','لنستمرّ!']});
-Object.assign(STR.en,{partyB:'Party',partyT:'Your party',partyP:'Invite nearby adventurers to travel with you. They follow you everywhere, even into caves and the tower, fight by your side, and you get the gold and XP of every monster they defeat. Up to three companions.',
- partyMem:'Companions ({0}/3)',partyNone:'Nobody in your party yet.',partyNear:'Nearby adventurers',partyNearNone:'No adventurers nearby. Walk up to one in town.',inviteB:'Invite',kickB:'Kick',disbandB:'Disband party',
- pJoin:'{0} joined your party!',pBusy:'{0}: Sorry, I am busy right now.',pFull:'Party is full (three companions).',pLeft:'{0} left the party.',pDisband:'Party disbanded.',
+Object.assign(STR.en,{partyB:'Party',partyT:'Your party',partyP:'Invite nearby adventurers to travel with you. They follow you everywhere, even into caves and the tower, fight by your side, and you get the gold and XP of every monster they defeat. At most four members including you, and only adventurers of your own stage.',
+ partyMem:'Party members ({0}/4)',partyNone:'Nobody in your party yet.',partyNear:'Nearby adventurers',partyNearNone:'No adventurers nearby. Walk up to one in town.',inviteB:'Invite',kickB:'Kick',disbandB:'Disband party',
+ pJoin:'{0} joined your party!',pBusy:'{0}: Sorry, I am busy right now.',ptFull:'Party is full: four members including you.',ptTier:'{0} is at a different stage — you can only team up with players of your own stage.',ptTierT:'Other stage',ptTierHint:'Your stage is the last town you can enter: first (1–24), second (25–49), third (50–74), fourth (75–99), fifth (100+). Your stage now: {0}.',ptTiers:['first','second','third','fourth','fifth'],pLeft:'{0} left the party.',pDisband:'Party disbanded.',
  pSay:["I'm with you!","Let's go!",'Watch your back!','Nice hit!','To the cave!',"I'll cover you.",'Easy!','Keep going!']});
 STR.ar.keysD.push(['5','المجموعة']);STR.en.keysD.push(['5','Party']);
 const PARTY=[];
 function partyNearList(){const L=[];for(const k in BOTS)for(const b of BOTS[k])if(k===G.scene&&Math.hypot(b.x-P.x,b.z-P.z)<25)L.push(b);return L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,8)}
-function partyInvite(b){if(PARTY.length>=3){toast(tr('pFull'));return false}if(Math.random()<.15&&b.st==='hunt'){toast(tr('pBusy',LG(b.nm)));return false}
+const PTMAX=3,townIdx=k=>Math.max(0,BOT_TOWNS.indexOf(k));
+function playerTier(){const lv=P.lvl||1;return lv>=100?4:lv>=75?3:lv>=50?2:lv>=25?1:0}
+function botTier(b){return townIdx(b.k)}
+function partyInvite(b){if(botTier(b)!==playerTier()){toast(tr('ptTier',LG(b.nm)));return false}if(PARTY.length>=PTMAX){toast(tr('ptFull'));return false}if(Math.random()<.15&&b.st==='hunt'){toast(tr('pBusy',LG(b.nm)));return false}
  const L=BOTS[b.k];const i=L.indexOf(b);if(i>=0)L.splice(i,1);PARTY.push(b);b.party=true;b.st='follow';b.tgt=null;b.path=[];b.el.classList.add('pm');sfx('ach');toast(tr('pJoin',LG(b.nm)));botSay(b,STR[LANG==='en'?'en':'ar'].pSay[0]);partyHud();return true}
 function partyLeave(b,quiet){const i=PARTY.indexOf(b);if(i<0)return;PARTY.splice(i,1);b.party=false;b.el.classList.remove('pm');b.tgt=null;
  // يعود إلى بلدته
@@ -3967,8 +3971,8 @@ function partyLeave(b,quiet){const i=PARTY.indexOf(b);if(i<0)return;PARTY.splice
 function partyHud(){let h=$('#partyHud');if(!h){h=document.createElement('div');h.id='partyHud';document.body.appendChild(h);h.onclick=()=>openParty()}
  h.style.display=PARTY.length?'flex':'none';h.innerHTML=PARTY.map(b=>`<span class="pc" style="--c:${b.app.accent}">★ ${esc(LG(b.nm))} <b>${b.lv}</b></span>`).join('')}
 function openParty(){if(!P||G.mode!=='play')return;if(G.paused&&!modal.classList.contains('on'))return;const draw=()=>{const near=partyNearList();openModal(`<h2 class="h">👥 ${tr('partyT')}</h2><p>${tr('partyP')}</p>
- <h3>${tr('partyMem',PARTY.length)}</h3>${PARTY.length?`<div class="tlist">${PARTY.map((b,i)=>`<div class="tcard here"><div><b>★ ${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${ELS[b.app.el]?LX(ELS[b.app.el].name):''}</small></div><button class="btn" data-kick="${i}">${tr('kickB')}</button></div>`).join('')}</div>`:`<p>${tr('partyNone')}</p>`}
- <h3>${tr('partyNear')}</h3>${near.length?`<div class="tlist">${near.map((b,i)=>`<div class="tcard"><div><b>${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${Math.round(Math.hypot(b.x-P.x,b.z-P.z))} ${LANG==='en'?'m':'م'}</small></div><button class="btn pri" data-inv="${i}" ${PARTY.length>=3?'disabled':''}>${tr('inviteB')}</button></div>`).join('')}</div>`:`<p>${tr('partyNearNone')}</p>`}
+ <h3>${tr('partyMem',PARTY.length+1)}</h3>${PARTY.length?`<div class="tlist">${PARTY.map((b,i)=>`<div class="tcard here"><div><b>★ ${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${ELS[b.app.el]?LX(ELS[b.app.el].name):''}</small></div><button class="btn" data-kick="${i}">${tr('kickB')}</button></div>`).join('')}</div>`:`<p>${tr('partyNone')}</p>`}
+ <h3>${tr('partyNear')}</h3><p><small>${tr('ptTierHint',(STR[LANG]||STR.ar).ptTiers[playerTier()])}</small></p>${near.length?`<div class="tlist">${near.map((b,i)=>`<div class="tcard"><div><b>${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${Math.round(Math.hypot(b.x-P.x,b.z-P.z))} ${LANG==='en'?'m':'م'}</small></div>${botTier(b)===playerTier()?`<button class="btn pri" data-inv="${i}" ${PARTY.length>=PTMAX?'disabled':''}>${tr('inviteB')}</button>`:`<button class="btn" disabled>${tr('ptTierT')}</button>`}</div>`).join('')}</div>`:`<p>${tr('partyNearNone')}</p>`}
  <div class="acts">${PARTY.length?`<button class="btn" data-dis>${tr('disbandB')}</button>`:''}<button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>{
   bx.querySelectorAll('[data-inv]').forEach(e=>e.onclick=()=>{partyInvite(near[+e.dataset.inv]);draw()});
   bx.querySelectorAll('[data-kick]').forEach(e=>e.onclick=()=>{partyLeave(PARTY[+e.dataset.kick]);draw()});
@@ -3976,7 +3980,7 @@ function openParty(){if(!P||G.mode!=='play')return;if(G.paused&&!modal.classList
   bx.querySelector('[data-x]').onclick=closeModal})};draw()}
 // ضربة الرفيق: تُحتسب للاعب (ذهب وخبرة)
 function partyHit(b,m,d){if(m.dead||m.capt)return;m.hp-=d;m.hitT=.15;m.angry=true;burst(m.x,m.y+m.r,m.z,6,[b.app.accent,'#ffffff'],4,.35,.5);ftext(m.x,m.y+m.r*2.3+.3,m.z,String(Math.round(d)),'#9fd8ff');if(m.hp<=0)kill(m)}
-function updParty(dt){if(!PARTY.length)return;const inside=G.scene==='cave'||G.scene==='tower';
+function updParty(dt){if(!PARTY.length)return;{const pt=playerTier();for(const b of [...PARTY])if(botTier(b)!==pt){partyLeave(b,true);toast(tr('ptTier',LG(b.nm)))}}if(!PARTY.length)return;const inside=G.scene==='cave'||G.scene==='tower';
  PARTY.forEach((b,i)=>{b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
   if(P.dead){b.g.visible=false;b.el.style.display='none';return}
   const off=[[-1.6,-1.8],[1.6,-1.8],[0,-3]][i],sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),hx=P.x+off[0]*cy+off[1]*sy,hz=P.z-off[0]*sy+off[1]*cy;
