@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="woe-build" content="20261201110225">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,6 +228,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #pvpZone.safe{color:#7dffa0;border:1px solid rgba(125,255,160,.6)}#pvpZone.war{color:#ff7a7a;border:1px solid rgba(255,90,90,.8);box-shadow:0 0 10px rgba(255,60,60,.35)}
 .mb.pvb.neu{visibility:hidden}
 @media (pointer:coarse){#pvpZone{left:auto;right:10px;top:176px;font-size:12px;padding:3px 10px}}
+#updBar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid #ffcf4a;box-shadow:0 6px 24px rgba(0,0,0,.45);font:700 14px Tajawal,sans-serif;white-space:nowrap}
+#updBar .btn{padding:6px 12px;font-size:13px}
+@media (pointer:coarse){#updBar{top:8px;bottom:auto;font-size:12px}}
 #partyHud .pc b{color:#ffcf4a;margin-inline-start:4px}
 @media (pointer:coarse){#partyHud{top:212px;left:auto;right:10px;transform:none;flex-direction:column;align-items:flex-end}}
 </style>
@@ -4128,6 +4132,17 @@ const _dieP=die;die=function(){if(G.duel&&!P.dead){P.hp=Math.max(1,Math.round(ma
 {const _ed=enterDungeon;enterDungeon=function(d){pvpClear();return _ed(d)}}
 {const z=document.createElement('div');z.id='pvpZone';z.style.display='none';document.body.appendChild(z)}
 STR.ar.keysD.push(['⚔️','داخل البلدة آمن، وخارجها قتال بين اللاعبين']);STR.en.keysD.push(['⚔️','Town is safe; outside is PvP']);
+
+/* ===== التحديث التلقائيّ: تتحقّق اللعبة من وجود نسخة أحدث على الخادم ===== */
+Object.assign(STR.ar,{updT:'تتوفّر نسخةٌ أحدث من اللعبة.',updB:'حدِّث الآن',updL:'لاحقًا'});
+Object.assign(STR.en,{updT:'A newer version of the game is available.',updB:'Update now',updL:'Later'});
+const BUILD=(document.querySelector('meta[name="woe-build"]')||{}).content||'';
+function updCheck(){if(!BUILD||location.protocol==='file:'||$('#updBar'))return;
+ fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/<meta name="woe-build" content="([^"]+)"/);if(!m||m[1]===BUILD||m[1]===G.updSkip)return;
+  const bar=document.createElement('div');bar.id='updBar';bar.innerHTML=`<span>🔄 ${tr('updT')}</span><button class="btn pri" data-u>${tr('updB')}</button><button class="btn" data-l>${tr('updL')}</button>`;document.body.appendChild(bar);
+  bar.querySelector('[data-u]').onclick=()=>{try{saveGame()}catch(e){}location.replace(location.pathname+'?v='+m[1])};
+  bar.querySelector('[data-l]').onclick=()=>{G.updSkip=m[1];bar.remove()}}).catch(()=>{})}
+setTimeout(updCheck,4000);setInterval(updCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
 
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
