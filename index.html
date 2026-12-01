@@ -220,6 +220,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .botl{position:absolute;left:0;top:0;display:none;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:transform}
 .botl .bn{font:700 12px Tajawal,sans-serif;color:#9fd8ff;text-shadow:0 0 3px #10142a,0 1px 0 #10142a;white-space:nowrap}
 .botl .bs{display:none;max-width:180px;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.92);color:#1a1530;font:700 12px Tajawal,sans-serif;white-space:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.botl.pm .bn{color:#7dffa0;border-color:rgba(125,255,160,.7)}#partyHud{position:fixed;top:52px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:5;cursor:pointer}
+#partyHud .pc{padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--c);font-size:12px;font-weight:700;white-space:nowrap}
+#partyHud .pc b{color:#ffcf4a;margin-inline-start:4px}
+@media (pointer:coarse){#partyHud{top:212px;left:auto;right:10px;transform:none;flex-direction:column;align-items:flex-end}}
 </style>
 </head>
 <body>
@@ -3943,6 +3947,56 @@ function updBots(dt){const k=G.scene,isTown=BOT_TOWNS.includes(k)&&G.mode==='pla
   const d=Math.hypot(b.x-P.x,b.z-P.z),near=d<75;updBot(b,dt,near);
   if(near&&d<28){const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`;if(d<4&&!b.hi){b.hi=1;if(Math.random()<.5)botSay(b,tr('botHi',P.name))}if(d>10)b.hi=0}else b.el.style.display='none'}}}
 
+/* ===== المجموعة: ادعُ المغامرين ليرافقوك ويقاتلوا معك في البرّيّة والمغارات والبرج ===== */
+Object.assign(STR.ar,{partyB:'المجموعة',partyT:'مجموعتك',partyP:'ادعُ المغامرين القريبين منك ليرافقوك. يتبعونك أينما ذهبت، حتّى داخل المغارات والبرج، ويقاتلون معك، وتحصل أنت على ذهب وخبرة كلّ وحشٍ يسقطونه. الحدّ الأقصى ثلاثة رفاق.',
+ partyMem:'الرفاق ({0}/3)',partyNone:'لا أحد في مجموعتك بعد.',partyNear:'مغامرون قريبون',partyNearNone:'لا مغامرين قريبين. اقترب من أحدهم في البلدة.',inviteB:'ادعُ',kickB:'أخرِج',disbandB:'حُلّ المجموعة',
+ pJoin:'انضمّ {0} إلى مجموعتك!',pBusy:'{0}: آسف، أنا مشغول الآن.',pFull:'المجموعة ممتلئة (ثلاثة رفاق).',pLeft:'غادر {0} المجموعة.',pDisband:'حُلّت المجموعة.',
+ pSay:['أنا معك!','لنذهب!','انتبه خلفك!','ضربة رائعة!','هيّا إلى المغارة!','سأحمي ظهرك.','هذا سهل!','لنستمرّ!']});
+Object.assign(STR.en,{partyB:'Party',partyT:'Your party',partyP:'Invite nearby adventurers to travel with you. They follow you everywhere, even into caves and the tower, fight by your side, and you get the gold and XP of every monster they defeat. Up to three companions.',
+ partyMem:'Companions ({0}/3)',partyNone:'Nobody in your party yet.',partyNear:'Nearby adventurers',partyNearNone:'No adventurers nearby. Walk up to one in town.',inviteB:'Invite',kickB:'Kick',disbandB:'Disband party',
+ pJoin:'{0} joined your party!',pBusy:'{0}: Sorry, I am busy right now.',pFull:'Party is full (three companions).',pLeft:'{0} left the party.',pDisband:'Party disbanded.',
+ pSay:["I'm with you!","Let's go!",'Watch your back!','Nice hit!','To the cave!',"I'll cover you.",'Easy!','Keep going!']});
+STR.ar.keysD.push(['5','المجموعة']);STR.en.keysD.push(['5','Party']);
+const PARTY=[];
+function partyNearList(){const L=[];for(const k in BOTS)for(const b of BOTS[k])if(k===G.scene&&Math.hypot(b.x-P.x,b.z-P.z)<25)L.push(b);return L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,8)}
+function partyInvite(b){if(PARTY.length>=3){toast(tr('pFull'));return false}if(Math.random()<.15&&b.st==='hunt'){toast(tr('pBusy',LG(b.nm)));return false}
+ const L=BOTS[b.k];const i=L.indexOf(b);if(i>=0)L.splice(i,1);PARTY.push(b);b.party=true;b.st='follow';b.tgt=null;b.path=[];b.el.classList.add('pm');sfx('ach');toast(tr('pJoin',LG(b.nm)));botSay(b,STR[LANG==='en'?'en':'ar'].pSay[0]);partyHud();return true}
+function partyLeave(b,quiet){const i=PARTY.indexOf(b);if(i<0)return;PARTY.splice(i,1);b.party=false;b.el.classList.remove('pm');b.tgt=null;
+ // يعود إلى بلدته
+ const c=townC(b.k);b.x=c.x+(Math.random()-.5)*10;b.z=c.z+(Math.random()-.5)*10;b.st='idle';b.t=2;(BOTS[b.k]=BOTS[b.k]||[]).push(b);if(!quiet)toast(tr('pLeft',LG(b.nm)));partyHud()}
+function partyHud(){let h=$('#partyHud');if(!h){h=document.createElement('div');h.id='partyHud';document.body.appendChild(h);h.onclick=()=>openParty()}
+ h.style.display=PARTY.length?'flex':'none';h.innerHTML=PARTY.map(b=>`<span class="pc" style="--c:${b.app.accent}">★ ${esc(LG(b.nm))} <b>${b.lv}</b></span>`).join('')}
+function openParty(){if(!P||G.mode!=='play')return;if(G.paused&&!modal.classList.contains('on'))return;const draw=()=>{const near=partyNearList();openModal(`<h2 class="h">👥 ${tr('partyT')}</h2><p>${tr('partyP')}</p>
+ <h3>${tr('partyMem',PARTY.length)}</h3>${PARTY.length?`<div class="tlist">${PARTY.map((b,i)=>`<div class="tcard here"><div><b>★ ${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${ELS[b.app.el]?LX(ELS[b.app.el].name):''}</small></div><button class="btn" data-kick="${i}">${tr('kickB')}</button></div>`).join('')}</div>`:`<p>${tr('partyNone')}</p>`}
+ <h3>${tr('partyNear')}</h3>${near.length?`<div class="tlist">${near.map((b,i)=>`<div class="tcard"><div><b>${esc(LG(b.nm))}</b><small>${tr('lvShort',b.lv)} · ${Math.round(Math.hypot(b.x-P.x,b.z-P.z))} ${LANG==='en'?'m':'م'}</small></div><button class="btn pri" data-inv="${i}" ${PARTY.length>=3?'disabled':''}>${tr('inviteB')}</button></div>`).join('')}</div>`:`<p>${tr('partyNearNone')}</p>`}
+ <div class="acts">${PARTY.length?`<button class="btn" data-dis>${tr('disbandB')}</button>`:''}<button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>{
+  bx.querySelectorAll('[data-inv]').forEach(e=>e.onclick=()=>{partyInvite(near[+e.dataset.inv]);draw()});
+  bx.querySelectorAll('[data-kick]').forEach(e=>e.onclick=()=>{partyLeave(PARTY[+e.dataset.kick]);draw()});
+  const d=bx.querySelector('[data-dis]');if(d)d.onclick=()=>{[...PARTY].forEach(b=>partyLeave(b,true));toast(tr('pDisband'));draw()};
+  bx.querySelector('[data-x]').onclick=closeModal})};draw()}
+// ضربة الرفيق: تُحتسب للاعب (ذهب وخبرة)
+function partyHit(b,m,d){if(m.dead||m.capt)return;m.hp-=d;m.hitT=.15;m.angry=true;burst(m.x,m.y+m.r,m.z,6,[b.app.accent,'#ffffff'],4,.35,.5);ftext(m.x,m.y+m.r*2.3+.3,m.z,String(Math.round(d)),'#9fd8ff');if(m.hp<=0)kill(m)}
+function updParty(dt){if(!PARTY.length)return;const inside=G.scene==='cave'||G.scene==='tower';
+ PARTY.forEach((b,i)=>{b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
+  if(P.dead){b.g.visible=false;b.el.style.display='none';return}
+  const off=[[-1.6,-1.8],[1.6,-1.8],[0,-3]][i],sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),hx=P.x+off[0]*cy+off[1]*sy,hz=P.z-off[0]*sy+off[1]*cy;
+  const dP=Math.hypot(b.x-P.x,b.z-P.z);if(dP>26||b.scn!==G.scene||b.stuck>1.2){b.stuck=0;b.x=hx;b.z=hz;b.scn=G.scene;b.tgt=null;burst(b.x,1,b.z,10,[b.app.accent,'#ffffff'],3,.4,.5,2)}
+  // اختيار هدف: الأقرب إلى اللاعب ضمن ١٤ مترًا
+  if(!b.tgt||b.tgt.dead||!G.mons.includes(b.tgt)){b.tgt=null;let bd=14;for(const m of G.mons){if(m.dead||m.capt||m.guard&&!m.angry)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b.tgt=m}}}
+  let sp=0,tx=hx,tz=hz;
+  if(b.tgt){const m=b.tgt,d=Math.hypot(m.x-b.x,m.z-b.z);tx=m.x;tz=m.z;if(d>m.r+1.3)sp=5.6;else{b.yaw+=angTo(b.yaw,Math.atan2(m.x-b.x,m.z-b.z))*Math.min(1,dt*10);
+    if(b.atkT<=0){b.atkT=.7+Math.random()*.25;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.18;if(Math.random()<.06)botSay(b,STR[LANG==='en'?'en':'ar'].pSay[(Math.random()*8)|0])}}}
+  else{const d=Math.hypot(hx-b.x,hz-b.z);if(d>.8)sp=Math.min(P.mount?11:7.5,d*2.2);else b.yaw+=angTo(b.yaw,P.yaw)*Math.min(1,dt*4)}
+  if(b.pend!=null){b.pend-=dt;if(b.pend<=0){b.pend=null;if(b.tgt&&!b.tgt.dead&&Math.hypot(b.tgt.x-b.x,b.tgt.z-b.z)<b.tgt.r+2)partyHit(b,b.tgt,(10+b.lv*3)*(b.tgt.elite||b.tgt.dgBoss?.6:1))}}
+  if(sp>0){const a=Math.atan2(tx-b.x,tz-b.z),ox=b.x,oz=b.z;b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*9);b.x+=Math.sin(b.yaw)*sp*dt;b.z+=Math.cos(b.yaw)*sp*dt;collide(b,.4);
+   // عالق خلف جدار؟ يُنقل بجانبك
+   if(Math.hypot(b.x-ox,b.z-oz)<sp*dt*.3&&Math.hypot(tx-b.x,tz-b.z)>3)b.stuck=(b.stuck||0)+dt;else b.stuck=0}else b.stuck=0
+  b.spd=lerp(b.spd,sp/5.4,Math.min(1,dt*8));if(b.act){b.act.t+=dt;if(b.act.t>=b.act.dur)b.act=null}
+  b.g.visible=true;b.g.position.set(b.x,groundY(b.x,b.z),b.z);b.g.rotation.y=b.yaw;animHero(b.g,dt,{spd:b.spd,act:b.act,t:G.t+b.ph});
+  const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`})}
+{const tb=$('.tools2');if(tb){const bt=document.createElement('button');bt.id='btnParty';bt.textContent='👥';bt.onclick=()=>openParty();tb.appendChild(bt)}}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||G.mode!=='play')return;if(modal.classList.contains('on')||sheet.classList.contains('on')||dState)return;if(e.code==='Digit5'||e.code==='Numpad5')openParty()});
+
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
@@ -4015,7 +4069,7 @@ function update(dt){G.t+=dt;timeU.value=G.t;FLAMEU.value=G.t;waterTex.offset.x=G
    if(Math.random()<dt*10){const f=VALLEY.smith.fire;emit(f.x+(Math.random()-.5)*.8,f.y,f.z+(Math.random()-.5)*.5,0,1.2+Math.random(),0,.6,.45,Math.random()<.5?'#ffcf4a':'#5fd0ff',0,1)}
    if(Math.random()<dt*(MOBILE?1.5:3)){const c=CHIMNEYS[Math.floor(Math.random()*CHIMNEYS.length)];if(Math.abs(c.z-P.z)<70)emit(c.x,c.y,c.z,.3+Math.random()*.3,1+Math.random()*.6,(Math.random()-.5)*.3,3,1.3,'#9a909a',0,.2,2)}}
  }else{$('#talk').classList.remove('on');nearNpc=null;updDungeon(dt);}
- updMons(G.slowT>0?dt*.25:dt);updProj(dt);updFx(dt);updExtra(dt);updAbil(dt);updBots(dt);
+ updMons(G.slowT>0?dt*.25:dt);updProj(dt);updFx(dt);updExtra(dt);updAbil(dt);updBots(dt);updParty(dt);
  let g=goal();if(g.region&&g.region!==G.scene&&G.scene!=='cave'){};if(!INSIDE()&&g.x!=null&&!P.dead){beacon.position.set(g.x,H(g.x,g.z),g.z);bGem.rotation.y=G.t*2;bGem.position.y=3.4+Math.sin(G.t*3)*.2;const dx=g.x-P.x,dz=g.z-P.z,d=Math.hypot(dx,dz);beacon.visible=d>8;arrow.visible=d>3.5;const a=Math.atan2(dx,dz),r=1.6+Math.sin(G.t*5)*.12;arrow.position.set(P.x+Math.sin(a)*r,P.y+.3,P.z+Math.cos(a)*r);arrow.rotation.order='YXZ';arrow.rotation.set(Math.PI/2,a,0)}else{arrow.visible=false;beacon.visible=false}
  ambient(dt,hero.position);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
 function updMons(dt){for(const m of G.mons){if(m.beast){updBeast(m,dt);continue}if(m.stun>0){m.stun-=dt;m.hitT-=dt;continue}m.atkT-=dt;m.hitT-=dt;m.slowT-=dt;const slowK=m.slowT>0?.45:1;const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1,range=G.scene==='cave'?11:8;let chase=d<range&&!P.dead;
