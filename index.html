@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261201151332">
+<meta name="woe-build" content="20261201161539">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3970,7 +3970,7 @@ function botApp(r){const sex=r()<.5?'m':'f',els=Object.keys(ELS),el=els[(r()*els
 function makeBot(k,i){const r=rng(hash3(k)+i*977),app=botApp(r),g=buildHero(app),u=g.userData,[l0,l1]=botLvRange(k),lv=l0+Math.floor(r()*(l1-l0+1));
  const tier=Math.min(4,Math.floor((lv/125)*4+r()*1.4)),wt=Math.min(WEAPONS.length-1,Math.floor(tier*.9+r()));dressHero(g,tier,r()<.45?Math.min(SHIELDS.length-1,1+((r()*tier)|0)):0);
  if(u.sword){while(u.sword.children.length)u.sword.remove(u.sword.children[0]);const sw=buildSword(wt);u.sword.add(sw);u.blade=sw.userData.blade}
- const c=townC(k),a=r()*6.28,d=4+r()*12,x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;g.position.set(x,H(x,z),z);scene.add(g);
+ const c=townC(k);let a=r()*6.28,d=4+r()*12,x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;for(let q=0;q<20&&!botFree(x,z,1);q++){a=r()*6.28;d=4+r()*12;x=c.x+Math.cos(a)*d;z=c.z+Math.sin(a)*d}g.position.set(x,H(x,z),z);scene.add(g);
  const names=STR.ar.botNames,nm=[names[(hash3(k)+i*5)%names.length],STR.en.botNames[(hash3(k)+i*5)%names.length]];
  const el=document.createElement('div');el.className='botl';el.innerHTML=`<span class="bn"></span><span class="bs"></span>`;lab.appendChild(el);
  const b={k,i,g,app,x,z,yaw:a,spd:0,act:null,st:'idle',t:1+r()*4,path:[],lv,nm,el,bn:el.querySelector('.bn'),bs:el.querySelector('.bs'),sayT:0,atkT:0,tgt:null,huntT:0,tier,r,ph:r()*10};
@@ -3992,7 +3992,7 @@ function botGoHome(b){const c=townC(b.k),f=b.forest,dir=Math.sign(f.z-c.z)||1,ze
 // ضربة المغامر: لا تمنح اللاعب ذهبًا ولا خبرة
 function botHit(b,m,d){if(m.dead||m.capt)return;m.hp-=d;m.hitT=.15;burst(m.x,m.y+m.r,m.z,5,[b.app.accent,'#ffffff'],3.5,.3,.45);
  if(m.hp<=0){m.dead=true;G.mons=G.mons.filter(x=>x!==m);m.bar.remove();G.dying.push({m,t:0});if(m.camp)m.camp.timers.push(25);burst(m.x,m.y+m.r,m.z,14,['#ffffff',b.app.accent],6,.6,.6,2);b.tgt=null;if(Math.random()<.3)botSay(b,STR[LANG==='en'?'en':'ar'].botSay[6])}}
-function updBot(b,dt,near){if(b.down>0){b.down-=dt;b.g.visible=false;if(b.down<=0){const c=townC(b.k);b.x=c.x+(Math.random()-.5)*12;b.z=c.z+(Math.random()-.5)*12;b.st='idle';b.t=2;b.tgt=null;b.path=[];if(b.mhp)b.hp=b.mhp}return}if(b.pvpS){updPvpBot(b,dt,near);return}b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
+function updBot(b,dt,near){if(b.down>0){b.down-=dt;b.g.visible=false;if(b.down<=0){const c=townC(b.k),s0=botSpot(c.x,c.z,2,8);b.x=s0.x;b.z=s0.z;b.st='idle';b.t=2;b.tgt=null;b.path=[];if(b.mhp)b.hp=b.mhp}return}if(b.pvpS){updPvpBot(b,dt,near);return}b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
  let sp=0,tx=null,tz=null;
  if(b.st==='idle'){if(b.t<=0)botPickNext(b)}
  else if(b.st==='walk'){const p=b.path[0];if(!p){b.st=b.next;b.t=b.next==='shop'?3+Math.random()*3:2+Math.random()*4;if(b.next==='shop'&&b.shopN){b.yaw=Math.atan2(b.shopN.x-b.x,b.shopN.z-b.z);if(Math.random()<.5){const it=STR[LANG==='en'?'en':'ar'].botItems,k=(Math.random()*4)|0;botSay(b,tr('botBuy',it[k]));if(k<2&&b.tier<4){b.tier++;dressHero(b.g,b.tier,k===1?Math.min(SHIELDS.length-1,b.tier):0)}}}}
@@ -4009,7 +4009,7 @@ function updBot(b,dt,near){if(b.down>0){b.down-=dt;b.g.visible=false;if(b.down<=
   // لا يقف ملتصقًا بالحائط: إن لم يتقدّم يلتفّ حول العائق، وإن تكرّر يترك الهدف
   const prog=((b.x-ox)*Math.sin(a)+(b.z-oz)*Math.cos(a))/(sp*dt);if(prog<.35){b.stk=(b.stk||0)+dt;if(b.stk>.45){b.stk=0;b.stkN=(b.stkN||0)+1;
    if(b.stkN>4){b.stkN=0;if(b.st==='walk')b.path.shift();else b.tgt=null}else if(b.st==='walk'||b.tgt){const dt2=botDetour(b,tx,tz);if(dt2){if(b.st==='walk')b.path.unshift(dt2);else{b.st='walk';b.next='hunt';b.run=true;b.path=[dt2]}}}}}else{b.stk=0;if(prog>.8)b.stkN=0}}
- b.spd=lerp(b.spd,sp/5.4,Math.min(1,dt*8));if(b.act){b.act.t+=dt;if(b.act.t>=b.act.dur)b.act=null}
+ if(sp<=0&&near)collide(b,.4);b.spd=lerp(b.spd,sp/5.4,Math.min(1,dt*8));if(b.act){b.act.t+=dt;if(b.act.t>=b.act.dur)b.act=null}
  const y=groundY(b.x,b.z);b.g.position.set(b.x,y,b.z);b.g.rotation.y=b.yaw;b.g.visible=near;if(near)animHero(b.g,dt,{spd:b.spd,act:b.act,t:G.t+b.ph})}
 function updBots(dt){const k=G.scene,isTown=BOT_TOWNS.includes(k)&&G.mode==='play';
  if(isTown&&!BOTS[k]){BOTS[k]=[];for(let i=0;i<BOT_N;i++)BOTQ.push([k,i])}
@@ -4037,7 +4037,7 @@ function partyInvite(b){if(botTier(b)!==playerTier()){toast(tr('ptTier',LG(b.nm)
  const L=BOTS[b.k];const i=L.indexOf(b);if(i>=0)L.splice(i,1);PARTY.push(b);b.party=true;b.st='follow';b.tgt=null;b.path=[];b.el.classList.add('pm');sfx('ach');toast(tr('pJoin',LG(b.nm)));botSay(b,STR[LANG==='en'?'en':'ar'].pSay[0]);partyHud();return true}
 function partyLeave(b,quiet){const i=PARTY.indexOf(b);if(i<0)return;PARTY.splice(i,1);b.party=false;b.el.classList.remove('pm');b.tgt=null;
  // يعود إلى بلدته
- const c=townC(b.k);b.x=c.x+(Math.random()-.5)*10;b.z=c.z+(Math.random()-.5)*10;b.st='idle';b.t=2;(BOTS[b.k]=BOTS[b.k]||[]).push(b);if(!quiet)toast(tr('pLeft',LG(b.nm)));partyHud()}
+ const c=townC(b.k),s0=botSpot(c.x,c.z,2,7);b.x=s0.x;b.z=s0.z;b.st='idle';b.t=2;(BOTS[b.k]=BOTS[b.k]||[]).push(b);if(!quiet)toast(tr('pLeft',LG(b.nm)));partyHud()}
 function partyHud(){let h=$('#partyHud');if(!h){h=document.createElement('div');h.id='partyHud';document.body.appendChild(h);h.onclick=()=>openParty()}
  h.style.display=PARTY.length?'flex':'none';h.innerHTML=PARTY.map(b=>`<span class="pc" style="--c:${b.app.accent}">★ ${esc(LG(b.nm))} <b>${b.lv}</b></span>`).join('')}
 function openParty(){if(!P||G.mode!=='play')return;if(G.paused&&!modal.classList.contains('on'))return;const draw=()=>{const near=partyNearList();openModal(`<h2 class="h">👥 ${tr('partyT')}</h2><p>${tr('partyP')}</p>
