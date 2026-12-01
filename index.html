@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="woe-build" content="20261201114614">
+<meta name="woe-build" content="20261201121102">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4165,6 +4165,7 @@ Object.assign(STR.en,{acctT:'Your account',acctOff:'Play as a guest, or create a
  cNewer:'Your account has a newer save: {0} (level {1}). Load it now?',cLoadB:'Load it',cKeepB:'Keep current',cLast:'Last cloud save: {0}',
  eUser:'Username: 3–16 English letters, digits or _ only.',ePass:'Password must be at least 6 characters.',ePass2:'Passwords do not match.',eTaken:'That username is taken. Pick another.',eWrong:'Wrong username or password.',eMany:'Too many attempts. Wait a little and try again.',ePopup:'The Google window was closed before signing in.',eGen:'Error: {0}'});
 const FB_CFG={apiKey:'AIzaSyC9z0QZ5BFZ4P63_inPeDi8rkPVG413kJs',authDomain:'world-of-elements-4d054.firebaseapp.com',projectId:'world-of-elements-4d054',storageBucket:'world-of-elements-4d054.firebasestorage.app',messagingSenderId:'544953766133',appId:'1:544953766133:web:35e1ed71fd5d1633b075bc'};
+const FN_SAVE='https://save-game-544953766133.europe-west1.run.app';
 const FBV='13.4.0',FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`,UDOM='@players.world-of-elements.game';
 const CL={user:null,lastUp:0,lastAt:0,noSave:false};
 function fbInit(){if(CL.p)return CL.p;CL.p=(async()=>{const[A,U,F]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
@@ -4179,10 +4180,9 @@ function fbErr(e){const c=(e&&e.code)||'';if(c.includes('email-already-in-use'))
 // رفع الحفظ
 async function cloudPush(force){if(!CL.user||CL.noSave)return false;const raw=localStorage.getItem('woe-save');if(!raw)return false;
  if(!force&&Date.now()-CL.lastUp<90000)return false;if(Date.now()-CL.lastUp<16000)return false;CL.lastUp=Date.now();
- try{const s=JSON.parse(raw),{F}=CL,uid=CL.user.uid,lvl=Math.max(1,Math.min(1000,Math.floor(s.p.lvl)||1)),name=String(s.p.name||'?').slice(0,24)||'?';
-  await F.setDoc(F.doc(CL.db,'saves',uid),{data:raw,lvl,name,t:Math.floor(s.t||Date.now()),at:F.serverTimestamp()});
-  await F.setDoc(F.doc(CL.db,'players',uid),{name,user:CL.user.email&&CL.user.email.endsWith(UDOM)?acctName(CL.user).slice(0,40):'',lvl,el:String(s.p.el||'').slice(0,12),at:F.serverTimestamp()});
-  CL.lastAt=Date.now();CL.err=null;return true}catch(e){CL.err=e;console.warn('cloudPush',e);return false}}
+ // الخادم هو الذي يتحقّق من الحفظ ويكتبه؛ اللاعب لا يكتب في قاعدة البيانات مباشرةً
+ try{const tok=await CL.user.getIdToken();const r=await fetch(FN_SAVE,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({data:raw}),keepalive:raw.length<60000});
+  if(!r.ok)throw new Error('http '+r.status);const j=await r.json();CL.flagged=!!j.flagged;CL.lastAt=Date.now();CL.err=null;return true}catch(e){CL.err=e;console.warn('cloudPush',e);return false}}
 // تنزيل الحفظ ومقارنته بالمحلّيّ
 async function cloudPull(){try{const{F}=CL,snap=await F.getDoc(F.doc(CL.db,'saves',CL.user.uid)),local=loadSave(),lt=local&&local.t||0;
  if(!snap.exists()){if(local)cloudPush(true);toast(tr('cWelcome',acctName(CL.user)));return}
