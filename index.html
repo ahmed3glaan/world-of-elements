@@ -217,6 +217,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #skPanel .act{position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;width:58px!important;height:58px!important;font-size:11px!important}
 #skPanel .act.hide{display:none!important}
 @media (max-height:500px){.act.ajump{right:246px;bottom:2px;width:56px;height:56px}.act.amore{width:54px;height:54px}#skPanel{bottom:94px;grid-template-columns:repeat(6,46px);gap:5px;padding:7px}#skPanel .act{width:46px!important;height:46px!important;font-size:10px!important}}
+.botl{position:absolute;left:0;top:0;display:none;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:transform}
+.botl .bn{font:700 12px Tajawal,sans-serif;color:#9fd8ff;text-shadow:0 0 3px #10142a,0 1px 0 #10142a;white-space:nowrap}
+.botl .bs{display:none;max-width:180px;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.92);color:#1a1530;font:700 12px Tajawal,sans-serif;white-space:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -3888,6 +3891,58 @@ function openStable(town){town=town||G.scene;const list=Object.keys(HORSES).filt
  b.querySelector('[data-x]').onclick=closeModal});draw()}
 function bestHorse(){let bi=0,bs=-1;P.horses.forEach((h,i)=>{const sp=(HORSES[h.k]||{sp:1}).sp;if(sp>bs){bs=sp;bi=i}});return bi}
 
+/* ===== المغامرون الآليّون: شخصيّات تعيش في البلدات، تتسوّق وتتجوّل وتخرج للصيد ثمّ تعود ===== */
+Object.assign(STR.ar,{botSay:['هل من رفيقٍ إلى الغابة؟','سيفي يحتاج إلى شحذ!','اشتريتُ درعًا جديدًا!','الذئاب كثيرة اليوم.','سأعود إلى البلدة لأرتاح.','من يرافقني إلى المغارة؟','يا له من صيدٍ وفير!','أحتاج إلى بعض الإكسير.','هل رأيتَ حارس البوّابة؟','الطريق آمنٌ هذا الصباح.','سأشتري سيفًا أقوى قريبًا.','هذا الوحش عنيد!'],
+ botHi:'أهلًا يا {0}!',botBuy:'اشتريتُ {0}!',botItems:['درعًا','ترسًا','سيفًا','إكسيرًا'],
+ botNames:['سليم','ليلى','عمر','نور','يوسف','سارة','زياد','هالة','طارق','ريم','كريم','دينا','آدم','مريم','حمزة','جنى','مالك','لينا','فارس','سلمى','رامي','هنا','بدر','ياسمين','معاذ','رغد','أنس','تالا']});
+Object.assign(STR.en,{botSay:['Anyone heading to the forest?','My sword needs sharpening!','Just bought new armor!','So many wolves today.','Heading back to town to rest.','Who wants to raid the cave?','What a great hunt!','I need some elixirs.','Did you see the gate guard?','The road is safe this morning.','Saving up for a stronger sword.','This beast is tough!'],
+ botHi:'Hi {0}!',botBuy:'Bought {0}!',botItems:['armor','a shield','a sword','an elixir'],
+ botNames:['Salim','Layla','Omar','Noor','Yusuf','Sara','Ziad','Hala','Tariq','Reem','Karim','Dina','Adam','Maryam','Hamza','Jana','Malik','Lina','Faris','Salma','Rami','Hana','Badr','Yasmin','Muadh','Raghad','Anas','Tala']});
+const BOT_TOWNS=['world','valley','frost','ember','moon'],BOT_N=MOBILE?9:16,BOTS={},BOTQ=[];
+const botLvRange=k=>(typeof TOWNLV!=='undefined'&&TOWNLV[k])||[1,25];
+function townC(k){return{x:0,z:k==='world'?0:REG[k].cz}}
+function botApp(r){const sex=r()<.5?'m':'f',els=Object.keys(ELS),el=els[(r()*els.length)|0];return{sex,hair:HAIRS[(r()*HAIRS.length)|0],outfit:OUTFITS[(r()*OUTFITS.length)|0],skin:['#ffe1cb','#f4c9a2','#e8b892','#d9a27a','#b98060'][(r()*5)|0],eye:['#3a7bd5','#2f855a','#5a3420','#7cf2ff','#8a5cc0','#d69e2e'][(r()*6)|0],hs:(r()*4)|0,ac:r()<.15?((r()*3)|0)+1:0,el,accent:ELS[el].c}}
+function makeBot(k,i){const r=rng(hash3(k)+i*977),app=botApp(r),g=buildHero(app),u=g.userData,[l0,l1]=botLvRange(k),lv=l0+Math.floor(r()*(l1-l0+1));
+ const tier=Math.min(4,Math.floor((lv/125)*4+r()*1.4)),wt=Math.min(WEAPONS.length-1,Math.floor(tier*.9+r()));dressHero(g,tier,r()<.45?Math.min(SHIELDS.length-1,1+((r()*tier)|0)):0);
+ if(u.sword){while(u.sword.children.length)u.sword.remove(u.sword.children[0]);const sw=buildSword(wt);u.sword.add(sw);u.blade=sw.userData.blade}
+ const c=townC(k),a=r()*6.28,d=4+r()*12,x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;g.position.set(x,H(x,z),z);scene.add(g);
+ const names=STR.ar.botNames,nm=[names[(hash3(k)+i*5)%names.length],STR.en.botNames[(hash3(k)+i*5)%names.length]];
+ const el=document.createElement('div');el.className='botl';el.innerHTML=`<span class="bn"></span><span class="bs"></span>`;lab.appendChild(el);
+ const b={k,i,g,app,x,z,yaw:a,spd:0,act:null,st:'idle',t:1+r()*4,path:[],lv,nm,el,bn:el.querySelector('.bn'),bs:el.querySelector('.bs'),sayT:0,atkT:0,tgt:null,huntT:0,tier,r,ph:r()*10};
+ b.bn.textContent=LG(nm)+' · '+tr('lvShort',lv);return b}
+function botSay(b,txt){b.bs.textContent=txt;b.bs.style.display='block';b.sayT=3.2}
+function botPickNext(b){const r=Math.random,c=townC(b.k),npcs=NPCS.filter(n=>n.region===b.k);let p=r();
+ if(p<.38){const a=r()*6.28,d=3+r()*15;b.path=[{x:c.x+Math.cos(a)*d,z:c.z+Math.sin(a)*d}];b.st='walk';b.next='idle';b.run=false}
+ else if(p<.62&&npcs.length){const n=npcs[(r()*npcs.length)|0],a=Math.atan2(b.x-n.x,b.z-n.z);b.path=[{x:n.x+Math.sin(a)*1.8,z:n.z+Math.cos(a)*1.8}];b.shopN=n;b.st='walk';b.next='shop';b.run=false}
+ else{const fs=FORESTS.filter(f=>f.region===b.k);if(!fs.length){b.st='idle';b.t=3;return}const f=fs[(r()*fs.length)|0];b.forest=f;const dir=Math.sign(f.z-c.z)||1,ze=c.z+dir*46;
+  b.path=[{x:roadX(c.z+dir*30),z:c.z+dir*30},{x:roadX(ze),z:ze},{x:roadX(f.z),z:f.z},{x:f.x+(r()-.5)*6,z:f.z+(r()-.5)*6}];b.st='walk';b.next='hunt';b.run=true;b.huntT=25+r()*30;if(r()<.4)botSay(b,STR[LANG==='en'?'en':'ar'].botSay[(r()*12)|0])}}
+function botGoHome(b){const c=townC(b.k),f=b.forest,dir=Math.sign(f.z-c.z)||1,ze=c.z+dir*46,a=Math.random()*6.28;b.path=[{x:roadX(f.z),z:f.z},{x:roadX(ze),z:ze},{x:roadX(c.z+dir*30),z:c.z+dir*30},{x:c.x+Math.cos(a)*8,z:c.z+Math.sin(a)*8}];b.st='walk';b.next='idle';b.run=false;b.tgt=null}
+// ضربة المغامر: لا تمنح اللاعب ذهبًا ولا خبرة
+function botHit(b,m,d){if(m.dead||m.capt)return;m.hp-=d;m.hitT=.15;burst(m.x,m.y+m.r,m.z,5,[b.app.accent,'#ffffff'],3.5,.3,.45);
+ if(m.hp<=0){m.dead=true;G.mons=G.mons.filter(x=>x!==m);m.bar.remove();G.dying.push({m,t:0});if(m.camp)m.camp.timers.push(25);burst(m.x,m.y+m.r,m.z,14,['#ffffff',b.app.accent],6,.6,.6,2);b.tgt=null;if(Math.random()<.3)botSay(b,STR[LANG==='en'?'en':'ar'].botSay[6])}}
+function updBot(b,dt,near){b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
+ let sp=0,tx=null,tz=null;
+ if(b.st==='idle'){if(b.t<=0)botPickNext(b)}
+ else if(b.st==='walk'){const p=b.path[0];if(!p){b.st=b.next;b.t=b.next==='shop'?3+Math.random()*3:2+Math.random()*4;if(b.next==='shop'&&b.shopN){b.yaw=Math.atan2(b.shopN.x-b.x,b.shopN.z-b.z);if(Math.random()<.5){const it=STR[LANG==='en'?'en':'ar'].botItems,k=(Math.random()*4)|0;botSay(b,tr('botBuy',it[k]));if(k<2&&b.tier<4){b.tier++;dressHero(b.g,b.tier,k===1?Math.min(SHIELDS.length-1,b.tier):0)}}}}
+  else{tx=p.x;tz=p.z;if(Math.hypot(tx-b.x,tz-b.z)<.9){b.path.shift()}else sp=b.run?5.2:2.6}}
+ else if(b.st==='shop'){if(b.t<=0){b.st='idle';b.t=1+Math.random()*2}}
+ else if(b.st==='hunt'){b.huntT-=dt;if(b.huntT<=0&&!b.tgt){botGoHome(b)}else{
+   if(!b.tgt||b.tgt.dead||!G.mons.includes(b.tgt)){b.tgt=null;let bd=14;for(const m of G.mons){if(m.dead||m.guard||m.capt||m.elite||m.dgBoss||m.boss)continue;const d=Math.hypot(m.x-b.x,m.z-b.z);if(d<bd){bd=d;b.tgt=m}}}
+   if(b.tgt){const m=b.tgt,d=Math.hypot(m.x-b.x,m.z-b.z);tx=m.x;tz=m.z;if(d>m.r+1.3)sp=5;else{b.yaw+=angTo(b.yaw,Math.atan2(m.x-b.x,m.z-b.z))*Math.min(1,dt*10);
+     if(b.atkT<=0){b.atkT=.75+Math.random()*.3;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.18}
+     if(m.state!=='chase'&&!m.dead){m.yaw+=angTo(m.yaw||0,Math.atan2(b.x-m.x,b.z-m.z))*Math.min(1,dt*6);if(m.beast&&m.atkA<0&&Math.random()<dt*.8)m.atkA=0}}}
+   else if(b.t<=0){const f=b.forest;b.path=[{x:f.x+(Math.random()-.5)*f.r*1.4,z:f.z+(Math.random()-.5)*f.r*1.4}];b.st='walk';b.next='hunt';b.run=false;b.t=2+Math.random()*3}}}
+ if(b.pend!=null){b.pend-=dt;if(b.pend<=0){b.pend=null;if(b.tgt&&!b.tgt.dead&&Math.hypot(b.tgt.x-b.x,b.tgt.z-b.z)<b.tgt.r+2)botHit(b,b.tgt,10+b.lv*3)}}
+ if(sp>0&&tx!=null){const a=Math.atan2(tx-b.x,tz-b.z);b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*8);b.x+=Math.sin(b.yaw)*sp*dt;b.z+=Math.cos(b.yaw)*sp*dt;collide(b,.4)}
+ b.spd=lerp(b.spd,sp/5.4,Math.min(1,dt*8));if(b.act){b.act.t+=dt;if(b.act.t>=b.act.dur)b.act=null}
+ const y=groundY(b.x,b.z);b.g.position.set(b.x,y,b.z);b.g.rotation.y=b.yaw;b.g.visible=near;if(near)animHero(b.g,dt,{spd:b.spd,act:b.act,t:G.t+b.ph})}
+function updBots(dt){const k=G.scene,isTown=BOT_TOWNS.includes(k)&&G.mode==='play';
+ if(isTown&&!BOTS[k]){BOTS[k]=[];for(let i=0;i<BOT_N;i++)BOTQ.push([k,i])}
+ if(BOTQ.length){const[q,i]=BOTQ.shift();BOTS[q].push(makeBot(q,i))}
+ for(const key in BOTS){const on=key===k&&isTown;for(const b of BOTS[key]){if(!on){if(b.g.visible){b.g.visible=false;b.el.style.display='none'}continue}
+  const d=Math.hypot(b.x-P.x,b.z-P.z),near=d<75;updBot(b,dt,near);
+  if(near&&d<28){const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`;if(d<4&&!b.hi){b.hi=1;if(Math.random()<.5)botSay(b,tr('botHi',P.name))}if(d>10)b.hi=0}else b.el.style.display='none'}}}
+
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
@@ -3960,7 +4015,7 @@ function update(dt){G.t+=dt;timeU.value=G.t;FLAMEU.value=G.t;waterTex.offset.x=G
    if(Math.random()<dt*10){const f=VALLEY.smith.fire;emit(f.x+(Math.random()-.5)*.8,f.y,f.z+(Math.random()-.5)*.5,0,1.2+Math.random(),0,.6,.45,Math.random()<.5?'#ffcf4a':'#5fd0ff',0,1)}
    if(Math.random()<dt*(MOBILE?1.5:3)){const c=CHIMNEYS[Math.floor(Math.random()*CHIMNEYS.length)];if(Math.abs(c.z-P.z)<70)emit(c.x,c.y,c.z,.3+Math.random()*.3,1+Math.random()*.6,(Math.random()-.5)*.3,3,1.3,'#9a909a',0,.2,2)}}
  }else{$('#talk').classList.remove('on');nearNpc=null;updDungeon(dt);}
- updMons(G.slowT>0?dt*.25:dt);updProj(dt);updFx(dt);updExtra(dt);updAbil(dt);
+ updMons(G.slowT>0?dt*.25:dt);updProj(dt);updFx(dt);updExtra(dt);updAbil(dt);updBots(dt);
  let g=goal();if(g.region&&g.region!==G.scene&&G.scene!=='cave'){};if(!INSIDE()&&g.x!=null&&!P.dead){beacon.position.set(g.x,H(g.x,g.z),g.z);bGem.rotation.y=G.t*2;bGem.position.y=3.4+Math.sin(G.t*3)*.2;const dx=g.x-P.x,dz=g.z-P.z,d=Math.hypot(dx,dz);beacon.visible=d>8;arrow.visible=d>3.5;const a=Math.atan2(dx,dz),r=1.6+Math.sin(G.t*5)*.12;arrow.position.set(P.x+Math.sin(a)*r,P.y+.3,P.z+Math.cos(a)*r);arrow.rotation.order='YXZ';arrow.rotation.set(Math.PI/2,a,0)}else{arrow.visible=false;beacon.visible=false}
  ambient(dt,hero.position);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
 function updMons(dt){for(const m of G.mons){if(m.beast){updBeast(m,dt);continue}if(m.stun>0){m.stun-=dt;m.hitT-=dt;continue}m.atkT-=dt;m.hitT-=dt;m.slowT-=dt;const slowK=m.slowT>0?.45:1;const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1,range=G.scene==='cave'?11:8;let chase=d<range&&!P.dead;
