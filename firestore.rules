@@ -4,17 +4,41 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // المشرف: حسابا جوجل الخاصّان بصاحب اللعبة فقط
+    function isAdmin() { return signedIn() && request.auth.token.email_verified == true
+      && request.auth.token.email in ['a.aglaan1981@gmail.com', 'a.aglaan27@gmail.com']; }
 
     // حفظ اللعبة: يقرؤه صاحبه فقط، ولا يكتبه إلّا الخادم بعد التحقّق منه
     match /saves/{uid} {
-      allow read: if isMe(uid);
+      allow read: if isMe(uid) || isAdmin();
       allow write: if false;
     }
 
     // لوحة الأبطال: يقرؤها الجميع، ولا يكتبها إلّا الخادم
     match /players/{uid} {
       allow read: if true;
-      allow write: if false;
+      allow delete: if isAdmin();
+      allow create, update: if false;
+    }
+
+    // المخالفون: يراهم المشرف ويرفع عنهم المخالفة أو يُبعد أحدًا يدويًّا
+    match /flags/{uid} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['reason', 'lvl', 'gold', 'at'])
+        && request.resource.data.reason == 'admin'
+        && request.resource.data.at == request.time;
+    }
+
+    // رسالة المشرف للّاعبين: يقرؤها الجميع، ولا يكتبها إلّا المشرف
+    match /config/announce {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['text', 'on', 'id', 'at'])
+        && request.resource.data.text is string && request.resource.data.text.size() <= 300
+        && request.resource.data.on is bool
+        && request.resource.data.id is int
+        && request.resource.data.at == request.time;
     }
 
     // أيّ شيءٍ آخر ممنوع

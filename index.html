@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="woe-build" content="20261201130926">
+<meta name="woe-build" content="20261201131851">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -250,6 +250,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #boardMini .mt{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:44px;height:26px;border-radius:9px;border:1px solid rgba(255,214,150,.35);background:rgba(92,62,30,.85);color:#fff;font-size:12px;cursor:pointer}
 #boardMini.shut{width:auto;padding:4px 10px 14px}#boardMini.shut .ml{display:none}#boardMini.shut .mh{position:static}#boardMini.shut .mt{transform:translateX(-50%) rotate(180deg)}
 @media (pointer:coarse){#boardMini{top:200px;width:180px;font-size:11px;padding:5px 8px 16px}#boardMini .mr{grid-template-columns:30px 1fr auto}}
+#annBar{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:40;max-width:min(560px,92vw);display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(60,40,10,.92);border:1px solid #ffcf4a;color:#fff;font:700 14px Tajawal,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:skp .25s ease-out}
+#annBar button{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}
+@media (pointer:coarse){#annBar{top:40px;font-size:12px}}
 #btnAcct.on{box-shadow:0 0 0 2px #7dffa0 inset}
 #partyHud .pc b{color:#ffcf4a;margin-inline-start:4px}
 @media (pointer:coarse){#partyHud{top:212px;left:auto;right:10px;transform:none;flex-direction:column;align-items:flex-end}}
@@ -4267,10 +4270,15 @@ async function miniLoad(){const b=$('#boardMini');if(!b||b.classList.contains('s
  b.innerHTML=`<div class="mh">🏆</div><div class="ml"></div><button class="mt" aria-label="toggle">▲</button>`;b.classList.toggle('shut',shut);document.body.appendChild(b);
  b.querySelector('.ml').onclick=()=>openBoard();b.querySelector('.mh').onclick=()=>openBoard();
  b.querySelector('.mt').onclick=e=>{e.stopPropagation();const v=!b.classList.contains('shut');b.classList.toggle('shut',v);try{localStorage.setItem('woe-bm',v?'1':'0')}catch(e){}if(!v)miniLoad()};
- setInterval(()=>{b.style.display=G.mode==='play'&&!$('#boardPanel')?'':'none'},500);setInterval(miniLoad,60000);setTimeout(miniLoad,5000)}
+ setInterval(()=>{b.style.display=G.mode==='play'&&!$('#boardPanel')?'':'none'},500);setInterval(miniLoad,60000);const w=()=>{if(G.mode==='play')miniLoad();else setTimeout(w,2000)};setTimeout(w,3000)}
 function openBoard(){if(modal.classList.contains('on'))closeModal();let b=$('#boardPanel');if(b){b.remove();clearInterval(CL.bT);return}
  b=document.createElement('div');b.id='boardPanel';b.innerHTML=`<div class="bh"><b>${tr('boardT')}</b><button data-r title="↻">↻</button><button data-x>✕</button></div><div class="bhead"><span>#</span><span>${tr('boardHero')}</span><span>${tr('boardLv')}</span></div><div class="blist"><p class="bempty">${tr('cLoading')}</p></div>`;
  document.body.appendChild(b);b.querySelector('[data-x]').onclick=()=>{b.remove();clearInterval(CL.bT)};b.querySelector('[data-r]').onclick=boardLoad;boardLoad();clearInterval(CL.bT);CL.bT=setInterval(boardLoad,60000)}
+// رسالة المشرف: تظهر مرّةً لكلّ لاعب حين يبدأ اللعب
+function annCheck(){if(G.mode!=='play'){setTimeout(annCheck,3000);return}fbInit().then(async()=>{const{F}=CL,d=await F.getDoc(F.doc(CL.db,'config','announce'));if(!d.exists())return;const a=d.data();let seen='';try{seen=localStorage.getItem('woe-ann')||''}catch(e){}
+ if(!a.on||!a.text||String(a.id)===seen||$('#annBar'))return;const b=document.createElement('div');b.id='annBar';b.innerHTML=`<span>📢 ${esc(a.text)}</span><button aria-label="close">✕</button>`;document.body.appendChild(b);
+ b.querySelector('button').onclick=()=>{try{localStorage.setItem('woe-ann',String(a.id))}catch(e){}b.remove()}}).catch(()=>{})}
+if(location.protocol!=='file:'||window.__FBEMU)setTimeout(annCheck,4000);
 {const tb=$('.tools2');if(tb){const bt=document.createElement('button');bt.id='btnAcct';bt.textContent='☁️';bt.title='Account';bt.onclick=()=>openAcct();tb.appendChild(bt)}}
 renderAcct();if(location.protocol!=='file:'||window.__FBEMU)setTimeout(()=>fbInit().catch(()=>{}),1500);
 

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكّم «عالم العناصر»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0e24;--panel:rgba(22,27,62,.92);--panel2:rgba(255,255,255,.05);--ink:#f6f3ff;--mute:#b4b9de;--gold:#ffcf4a;--line:rgba(255,255,255,.13);--red:#ff7a7a;--green:#7dffa0;--blue:#7cc4ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#26205e 0%,var(--bg) 60%);color:var(--ink);font:15px/1.6 Tajawal,system-ui,sans-serif}
+h1,h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+header h1{font-size:30px;flex:1;color:var(--gold);text-shadow:0 2px 0 #0006}
+.who{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.btn{padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);font-weight:700}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.pri{background:linear-gradient(180deg,#ffd970,#f0b52a);color:#2a1a00;border-color:#ffd970}
+.btn.red{border-color:rgba(255,122,122,.5);color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+nav button{padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;color:var(--mute)}
+nav button.on{background:var(--panel);color:var(--gold);border-color:rgba(255,207,74,.5)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat small{display:block;color:var(--mute);font-size:13px}
+.stat b{display:block;font-size:30px;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.3}
+.stat i{font-style:normal;font-size:12px;color:var(--mute)}
+.stat.warn b{color:var(--red)}.stat.ok b{color:var(--green)}.stat.gold b{color:var(--gold)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select,textarea{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;color:inherit;padding:8px 12px;font:inherit}
+.tools input{min-width:220px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:700;font-size:13px;cursor:pointer;user-select:none;white-space:nowrap}
+th.s::after{content:' ▾'}th.s.up::after{content:' ▴'}
+tr:hover td{background:rgba(255,255,255,.03)}
+td .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700}
+.tag.bad{background:rgba(255,122,122,.16);color:var(--red)}.tag.good{background:rgba(125,255,160,.12);color:var(--green)}.tag.mute{background:var(--panel2);color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;text-align:end}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:860px){.split{grid-template-columns:1fr}.hide-sm{display:none}}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bars div{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.bars i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#7c5cff,#ffcf4a)}
+.login{max-width:440px;margin:12vh auto;text-align:center}
+.login h1{font-size:34px;color:var(--gold);margin-bottom:6px}
+.login p{color:var(--mute)}
+.gbtn b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#4285f4;font:900 14px Arial;margin-inline-end:8px;vertical-align:middle}
+.err{color:var(--red);min-height:1.4em;margin:8px 0}
+.drawer{position:fixed;inset:0 auto 0 0;width:min(460px,100%);background:#141838;border-inline-end:1px solid var(--line);box-shadow:10px 0 40px rgba(0,0,0,.5);padding:18px;overflow:auto;transform:translateX(-105%);transition:transform .2s;z-index:20}
+[dir=rtl] .drawer{inset:0 0 0 auto;transform:translateX(105%);border-inline-end:0;border-inline-start:1px solid var(--line)}
+.drawer.on{transform:none}
+.drawer h2{font-size:24px;color:var(--gold)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;margin:12px 0;font-size:14px}.kv span{color:var(--mute)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2350;border:1px solid var(--line);padding:10px 18px;border-radius:12px;box-shadow:0 8px 24px #0008;display:none;z-index:30}
+.toast.on{display:block}
+textarea{width:100%;min-height:90px;resize:vertical}
+label.chk{display:flex;gap:8px;align-items:center;margin:10px 0}
+.note{color:var(--mute);font-size:13px}
+.prev{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(255,207,74,.12);border:1px solid rgba(255,207,74,.45);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="login card"><h1>لوحة التحكّم</h1><p>جارٍ التحميل…</p></div></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+const FBV='13.4.0',U=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
+const CFG={apiKey:'AIzaSyC9z0QZ5BFZ4P63_inPeDi8rkPVG413kJs',authDomain:'world-of-elements-4d054.firebaseapp.com',projectId:window.__FBEMU?'demo-woe':'world-of-elements-4d054',storageBucket:'world-of-elements-4d054.firebasestorage.app',messagingSenderId:'544953766133',appId:'1:544953766133:web:35e1ed71fd5d1633b075bc'};
+const [A,Au,F]=await Promise.all([import(U('app')),import(U('auth')),import(U('firestore'))]);
+const app=A.initializeApp(CFG),auth=Au.getAuth(app),db=F.getFirestore(app);
+if(window.__FBEMU){Au.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(db,'127.0.0.1',8080);window.__adm={Au,auth}}
+const UDOM='@players.world-of-elements.game';
+const ELS={fire:'🔥 النار',ice:'❄️ الجليد',water:'💧 الماء',earth:'🪨 الأرض',wind:'🌪️ الرياح',light:'✨ النور والظلّ'};
+const REASONS={'lvl-range':'مستوى خارج الحدود','gold-range':'ذهب خارج الحدود','lvl-jump':'قفزة مفاجئة في المستوى','gold-jump':'قفزة مفاجئة في الذهب','first-save':'أوّل حفظ أعلى من المعقول','admin':'أُبعد يدويًّا من لوحة التحكّم'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ar-EG');
+const ago=ms=>{if(!ms)return '—';const s=(Date.now()-ms)/1000;if(s<60)return 'الآن';if(s<3600)return `منذ ${Math.floor(s/60)} دقيقة`;if(s<86400)return `منذ ${Math.floor(s/3600)} ساعة`;return `منذ ${Math.floor(s/86400)} يوم`};
+const tms=t=>t&&t.toMillis?t.toMillis():0;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+const S={tab:'home',saves:[],flags:{},board:{},sort:{k:'at',up:false},q:''};
+
+function loginView(msg){$('#app').innerHTML=`<div class="login card"><h1>لوحة التحكّم</h1><p>«عالم العناصر» — للمشرف فقط.</p>
+ <button class="btn pri gbtn" id="g"><b>G</b> الدخول بحساب جوجل</button><p class="err">${esc(msg||'')}</p>
+ <p class="note"><a href="./" style="color:var(--blue)">العودة إلى اللعبة</a></p></div>`;
+ $('#g').onclick=async()=>{try{const p=new Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await Au.signInWithPopup(auth,p)}catch(e){if((e.code||'').includes('popup-blocked'))return Au.signInWithRedirect(auth,new Au.GoogleAuthProvider());loginView('تعذّر الدخول: '+(e.code||e.message))}}}
+
+async function loadAll(){
+ const [sv,fl,bd]=await Promise.all([F.getDocs(F.collection(db,'saves')),F.getDocs(F.collection(db,'flags')),F.getDocs(F.collection(db,'players'))]);
+ S.saves=[];sv.forEach(d=>{const x=d.data();let el='',pets=0,weapon=null,user='';try{const j=JSON.parse(x.data||'{}');el=j.p&&j.p.el||'';pets=(j.p&&j.p.pets||[]).length;weapon=j.p&&j.p.weapon}catch(e){}S.saves.push({uid:d.id,name:x.name,lvl:x.lvl||0,gold:x.gold||0,at:tms(x.at),el,pets,weapon,size:(x.data||'').length})});
+ S.flags={};fl.forEach(d=>S.flags[d.id]={...d.data(),at:tms(d.data().at)});
+ S.board={};bd.forEach(d=>S.board[d.id]=d.data());
+ for(const s of S.saves){const b=S.board[s.uid];s.user=b&&b.user||''}
+}
+function shell(){const u=auth.currentUser;$('#app').innerHTML=`<header><h1>لوحة تحكّم «عالم العناصر»</h1><div class="who"><span class="ltr">${esc(u.email)}</span><button class="btn sm" id="rf">↻ تحديث</button><a class="btn sm" href="./" target="_blank" style="text-decoration:none">فتح اللعبة</a><button class="btn sm" id="out">خروج</button></div></header>
+ <nav>${[['home','نظرة عامّة'],['players','اللاعبون'],['flags','المخالفون'],['board','لوحة الأبطال'],['news','رسالة للاعبين']].map(([k,t])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${t}${k==='flags'&&Object.keys(S.flags).length?` (${Object.keys(S.flags).length})`:''}</button>`).join('')}</nav><main id="main"></main>`;
+ $('#out').onclick=()=>Au.signOut(auth);$('#rf').onclick=refresh;
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;shell()});
+ ({home,players,flags,board,news})[S.tab]()}
+async function refresh(){try{await loadAll();shell();toast('حُدّثت البيانات')}catch(e){toast('تعذّر التحميل: '+(e.code||e.message))}}
+
+function home(){const now=Date.now(),n=S.saves.length,d1=S.saves.filter(s=>now-s.at<864e5).length,d7=S.saves.filter(s=>now-s.at<7*864e5).length,h1=S.saves.filter(s=>now-s.at<36e5).length,fl=Object.keys(S.flags).length;
+ const top=[...S.saves].sort((a,b)=>b.lvl-a.lvl)[0],gold=S.saves.reduce((a,s)=>a+s.gold,0);
+ const els={};S.saves.forEach(s=>els[s.el]=(els[s.el]||0)+1);const mx=Math.max(1,...Object.values(els));
+ const lv=[[1,24],[25,49],[50,74],[75,99],[100,299],[300,399],[400,1000]].map(([a,b])=>[a===b?a:`${a}–${b}`,S.saves.filter(s=>s.lvl>=a&&s.lvl<=b).length]);const lmx=Math.max(1,...lv.map(x=>x[1]));
+ const recent=[...S.saves].sort((a,b)=>b.at-a.at).slice(0,8);
+ $('#main').innerHTML=`<div class="grid">
+  <div class="stat gold"><small>كلّ اللاعبين المسجّلين</small><b>${fmt(n)}</b><i>لهم حفظ على السحابة</i></div>
+  <div class="stat ok"><small>نشِطون الآن</small><b>${fmt(h1)}</b><i>حفظوا خلال آخر ساعة</i></div>
+  <div class="stat"><small>نشِطون اليوم</small><b>${fmt(d1)}</b><i>آخر ٢٤ ساعة · الأسبوع: ${fmt(d7)}</i></div>
+  <div class="stat ${fl?'warn':''}"><small>مخالفون (خارج لوحة الأبطال)</small><b>${fmt(fl)}</b><i>${fl?'راجِعهم في تبويب «المخالفون»':'لا أحد'}</i></div>
+  <div class="stat"><small>أعلى مستوى</small><b>${top?fmt(top.lvl):'—'}</b><i>${top?esc(top.name):''}</i></div>
+  <div class="stat"><small>مجموع الذهب مع اللاعبين</small><b>${fmt(gold)}</b><i>المتوسّط: ${fmt(n?Math.round(gold/n):0)}</i></div></div>
+ <div class="split"><div class="card"><h2 style="font-size:20px;margin-bottom:10px">آخر من لعب</h2>${recent.length?`<table><tr><th>البطل</th><th>المستوى</th><th>آخر ظهور</th></tr>${recent.map(s=>`<tr><td>${ELS[s.el]?ELS[s.el].split(' ')[0]:''} <b>${esc(s.name)}</b> ${s.user?`<span class="ltr note">@${esc(s.user)}</span>`:''} ${S.flags[s.uid]?'<span class="tag bad">مخالف</span>':''}</td><td class="num">${fmt(s.lvl)}</td><td>${ago(s.at)}</td></tr>`).join('')}</table>`:'<p class="empty">لا لاعبين بعد.</p>'}</div>
+ <div class="card"><h2 style="font-size:20px;margin-bottom:10px">العناصر المختارة</h2><div class="bars">${Object.entries(els).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(ELS[k]||k||'—')}</span><i style="width:${v/mx*100}%"></i><b class="num">${v}</b></div>`).join('')||'<p class="note">—</p>'}</div>
+ <h2 style="font-size:20px;margin:18px 0 10px">توزيع المستويات</h2><div class="bars">${lv.map(([k,v])=>`<div><span class="ltr">${k}</span><i style="width:${v/lmx*100}%"></i><b class="num">${v}</b></div>`).join('')}</div></div></div>`;
+ document.querySelectorAll('#main table tr').forEach((tr,i)=>{if(i)tr.style.cursor='pointer',tr.onclick=()=>detail(recent[i-1].uid)})}
+
+function players(){const k=S.sort.k,up=S.sort.up?1:-1,q=S.q.trim().toLowerCase();
+ let L=S.saves.filter(s=>!q||String(s.name).toLowerCase().includes(q)||String(s.user).toLowerCase().includes(q)||s.uid.toLowerCase().startsWith(q));
+ L.sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*up);
+ const th=(key,t,c='')=>`<th data-k="${key}" class="${c} ${k===key?'s'+(S.sort.up?' up':''):''}">${t}</th>`;
+ $('#main').innerHTML=`<div class="card"><div class="tools"><input id="q" placeholder="ابحث بالاسم أو اسم المستخدم…" value="${esc(S.q)}"><span class="note">${fmt(L.length)} لاعب</span></div>
+ ${L.length?`<table><tr>${th('name','البطل')}${th('user','الحساب','hide-sm')}${th('el','العنصر','hide-sm')}${th('lvl','المستوى')}${th('gold','الذهب')}${th('at','آخر ظهور')}<th>الحالة</th></tr>
+ ${L.map(s=>`<tr data-u="${s.uid}" style="cursor:pointer"><td><b>${esc(s.name)}</b></td><td class="hide-sm ltr">${s.user?'@'+esc(s.user):'<span class="note">جوجل</span>'}</td><td class="hide-sm">${esc(ELS[s.el]||s.el)}</td><td class="num">${fmt(s.lvl)}</td><td class="num">${fmt(s.gold)}</td><td>${ago(s.at)}</td><td>${S.flags[s.uid]?'<span class="tag bad">مخالف</span>':S.board[s.uid]?'<span class="tag good">على اللوحة</span>':'<span class="tag mute">—</span>'}</td></tr>`).join('')}</table>`:'<p class="empty">لا نتائج.</p>'}</div>`;
+ const qi=$('#q');qi.oninput=()=>{S.q=qi.value;const p=qi.selectionStart;players();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll('th[data-k]').forEach(t=>t.onclick=()=>{if(S.sort.k===t.dataset.k)S.sort.up=!S.sort.up;else S.sort={k:t.dataset.k,up:false};players()});
+ document.querySelectorAll('tr[data-u]').forEach(tr=>tr.onclick=()=>detail(tr.dataset.u))}
+
+function flags(){const L=Object.entries(S.flags).sort((a,b)=>b[1].at-a[1].at);
+ $('#main').innerHTML=`<div class="card"><p class="note" style="margin-top:0">المخالف يُكمل لعبه وحفظه عاديًّا، لكنّه لا يظهر في لوحة الأبطال. إن رفعتَ عنه المخالفة يعود إلى اللوحة مع حفظه التالي.</p>
+ ${L.length?`<table><tr><th>البطل</th><th>السبب</th><th>المستوى/الذهب وقتها</th><th>منذ</th><th></th></tr>${L.map(([uid,f])=>{const s=S.saves.find(x=>x.uid===uid)||{};return `<tr><td><b>${esc(s.name||uid.slice(0,8))}</b> ${s.user?`<span class="ltr note">@${esc(s.user)}</span>`:''}</td><td><span class="tag bad">${esc(REASONS[f.reason]||f.reason)}</span></td><td class="num">${fmt(f.lvl)} / ${fmt(f.gold)}</td><td>${ago(f.at)}</td><td><button class="btn sm" data-d="${uid}">التفاصيل</button> <button class="btn sm" data-un="${uid}">ارفع المخالفة</button></td></tr>`}).join('')}</table>`:'<p class="empty">لا مخالفين. 👍</p>'}</div>`;
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detail(b.dataset.d));
+ document.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>unflag(b.dataset.un))}
+
+function board(){const L=Object.entries(S.board).sort((a,b)=>b[1].lvl-a[1].lvl);
+ $('#main').innerHTML=`<div class="card"><p class="note" style="margin-top:0">هذا ما يراه اللاعبون في اللعبة. «أبعِد» يحذفه من اللوحة ويعلّمه مخالفًا حتّى ترفع عنه المخالفة.</p>
+ ${L.length?`<table><tr><th>#</th><th>البطل</th><th>الحساب</th><th>العنصر</th><th>المستوى</th><th></th></tr>${L.map(([uid,p],i)=>`<tr><td class="num">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td><b>${esc(p.name)}</b></td><td class="ltr">${p.user?'@'+esc(p.user):'<span class="note">جوجل</span>'}</td><td>${esc(ELS[p.el]||p.el)}</td><td class="num">${fmt(p.lvl)}</td><td><button class="btn sm" data-d="${uid}">التفاصيل</button> <button class="btn sm red" data-kick="${uid}">أبعِد</button></td></tr>`).join('')}</table>`:'<p class="empty">اللوحة فارغة.</p>'}</div>`;
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detail(b.dataset.d));
+ document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kick(b.dataset.kick))}
+
+async function news(){let a={};try{const d=await F.getDoc(F.doc(db,'config','announce'));if(d.exists())a=d.data()}catch(e){}
+ $('#main').innerHTML=`<div class="card" style="max-width:720px"><h2 style="font-size:22px">رسالة تظهر لكلّ اللاعبين</h2><p class="note">تظهر في أعلى الشاشة مرّةً لكلّ لاعب حين يفتح اللعبة، ثمّ لا تعود حتّى تنشر رسالةً جديدة. اكتبها بالفصحى (٣٠٠ حرف على الأكثر).</p>
+ <textarea id="ta" maxlength="300" placeholder="مثال: أُضيفت مغارةٌ جديدة في البلدة الخامسة، جرّبها!">${esc(a.text||'')}</textarea>
+ <label class="chk"><input type="checkbox" id="on" ${a.on?'checked':''}> الرسالة مفعّلة</label>
+ <div class="tools"><button class="btn pri" id="pub">انشر</button><span class="note">${a.at?'آخر نشر: '+ago(tms(a.at)):'لم تُنشر رسالة بعد'}</span></div>
+ <div class="prev" id="pv">📢 ${esc(a.text||'…')}</div></div>`;
+ const ta=$('#ta');ta.oninput=()=>$('#pv').textContent='📢 '+(ta.value||'…');
+ $('#pub').onclick=async()=>{const text=ta.value.trim().slice(0,300),on=$('#on').checked;if(on&&!text)return toast('اكتب الرسالة أوّلًا');
+  try{await F.setDoc(F.doc(db,'config','announce'),{text,on,id:Date.now(),at:F.serverTimestamp()});toast(on?'نُشرت الرسالة للّاعبين':'أُوقفت الرسالة');news()}catch(e){toast('تعذّر النشر: '+(e.code||e.message))}}}
+
+async function detail(uid){const s=S.saves.find(x=>x.uid===uid)||{uid},f=S.flags[uid],b=S.board[uid],dr=$('#drawer');
+ let p={};try{const d=await F.getDoc(F.doc(db,'saves',uid));p=JSON.parse(d.data().data||'{}').p||{}}catch(e){}
+ const rank=b?Object.values(S.board).filter(x=>x.lvl>b.lvl).length+1:null;
+ dr.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">${esc(s.name||'—')}</h2><button class="btn sm" id="dx">✕</button></div>
+ <div class="kv"><span>الحساب</span><b class="ltr">${s.user?'@'+esc(s.user):'حساب جوجل'}</b><span>المعرّف</span><b class="ltr note" style="font-size:12px">${esc(uid)}</b>
+ <span>العنصر</span><b>${esc(ELS[p.el||s.el]||'—')}</b><span>المستوى</span><b>${fmt(p.lvl||s.lvl)}</b><span>الذهب</span><b>${fmt(p.gold||s.gold)}</b><span>الخبرة</span><b>${fmt(p.xp)}</b>
+ <span>الوحوش المهزومة</span><b>${fmt(p.kills)}</b><span>الحيوانات الأليفة</span><b>${fmt((p.pets||[]).length)}</b><span>الخيول</span><b>${fmt((p.horses||[]).length)}</b><span>أفضل طابق في البرج</span><b>${fmt(p.towerBest)}</b>
+ <span>آخر ظهور</span><b>${ago(s.at)}</b><span>لوحة الأبطال</span><b>${f?'<span class="tag bad">مخالف: '+esc(REASONS[f.reason]||f.reason)+'</span>':b?`المركز ${fmt(rank)}`:'—'}</b></div>
+ <div class="tools">${f?`<button class="btn" id="dun">ارفع المخالفة</button>`:`<button class="btn red" id="dk">أبعِده عن اللوحة</button>`}</div>
+ <p class="note">ملاحظة: التعديل على حفظ اللاعب نفسه غير متاح من هنا عمدًا، حتّى لا يضيع تقدّمه بالخطأ.</p>`;
+ dr.classList.add('on');$('#dx').onclick=()=>dr.classList.remove('on');
+ const un=$('#dun');if(un)un.onclick=()=>unflag(uid);const k=$('#dk');if(k)k.onclick=()=>kick(uid)}
+
+async function unflag(uid){try{await F.deleteDoc(F.doc(db,'flags',uid));delete S.flags[uid];$('#drawer').classList.remove('on');toast('رُفعت المخالفة؛ سيعود إلى اللوحة مع حفظه التالي');shell()}catch(e){toast('تعذّر: '+(e.code||e.message))}}
+async function kick(uid){const s=S.saves.find(x=>x.uid===uid)||S.board[uid]||{};if(!confirm(`إبعاد «${s.name||uid}» عن لوحة الأبطال؟`))return;
+ try{await F.setDoc(F.doc(db,'flags',uid),{reason:'admin',lvl:s.lvl||0,gold:s.gold||0,at:F.serverTimestamp()});await F.deleteDoc(F.doc(db,'players',uid));S.flags[uid]={reason:'admin',lvl:s.lvl,gold:s.gold,at:Date.now()};delete S.board[uid];$('#drawer').classList.remove('on');toast('أُبعد عن اللوحة');shell()}catch(e){toast('تعذّر: '+(e.code||e.message))}}
+
+Au.onAuthStateChanged(auth,async u=>{if(!u)return loginView();
+ try{await loadAll();shell()}catch(e){await Au.signOut(auth);loginView(e.code==='permission-denied'?'هذا الحساب ليس حساب المشرف.':'تعذّر التحميل: '+(e.code||e.message))}});
+Au.getRedirectResult(auth).catch(()=>{});
+setInterval(()=>{if(auth.currentUser&&S.tab==='home'&&!document.hidden)loadAll().then(()=>{if(S.tab==='home'&&!$('#drawer').classList.contains('on'))shell()}).catch(()=>{})},120000);
+</script>
+</body>
+</html>
