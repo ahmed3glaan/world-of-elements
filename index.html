@@ -2112,6 +2112,9 @@ Object.assign(BSC,{bearLord:1.9,grizzlyLord:2,ancientGolem:1.8,glacierLord:1.9,h
 const QUESTS=[];const TIERLV={world:12,valley:37,frost:62,ember:87,moon:112};
 ['world','valley','frost','ember','moon'].forEach(t=>{const L=TIERLV[t];QUESTS.push({id:t+'_herb',town:t,type:'herb',need:5,gold:Math.round(10*L+20),xp:Math.round(need(L)*.35)},{id:t+'_hunt',town:t,type:'hunt',need:6,gold:Math.round(14*L+30),xp:Math.round(need(L)*.5)});
  DUNGEONS.filter(d=>d.town===t).forEach(d=>QUESTS.push({id:t+'_'+d.id,town:t,type:'clear',dg:d.id,need:1,gold:Math.round(22*d.lv[1]+60),xp:Math.round(need(d.lv[1])*1.1)}))});
+// مكافآت المهامّ: أعلى مغارة في اللعبة = ١٥٬٠٠٠ ذهبة، وما دونها يتدرّج مع المستوى
+{const TOP=Math.max(...DUNGEONS.map(d=>d.lv[1])),R50=v=>Math.max(50,Math.round(v/50)*50),curve=l=>15000*Math.pow(l/TOP,1.6);
+ for(const q of QUESTS){if(q.type==='clear'){const d=DUNGEONS.find(x=>x.id===q.dg);q.gold=Math.max(q.gold,R50(curve(d.lv[1])))}else{const L=TIERLV[q.town];q.gold=Math.max(q.gold,R50(curve(L)*(q.type==='herb'?.2:.3)))}}}
 const QBY=Object.fromEntries(QUESTS.map(q=>[q.id,q]));const DGBY=Object.fromEntries(DUNGEONS.map(d=>[d.id,d]));
 function townName(t){return tr(t==='world'?'town':REG[t].nameK)}
 function qTitle(q){return q.type==='herb'?tr('q_herb',tr('herb_'+q.town)):q.type==='hunt'?tr('q_hunt'):tr('q_clear',tr('dg_'+q.dg))}
@@ -2330,7 +2333,10 @@ function dgBossDown(){DG.locked=false;DG.bossDead=true;DG.exitB.visible=true;toa
 function dgGoalText(){const d=G.dg;if(!d)return '';return DG.bossDead?tr('dgGoal3'):DG.locked?tr('dgGoal2',tr(d.boss==='king'?'king':d.boss)):tr('dgGoal1')}
 function leaveDungeon(){const d=G.dg||DGBY.slime;G.mons.forEach(removeMon);G.mons=G.worldMons||[];G.mons.forEach(m=>m.g.visible=true);G.scene=d.town;updTorchLights(false);setCaveLook(false);setRegionLook(d.town);G.dg=null;DG.on=false;DG.locked=false;DGCUR=null;dgResetLight();return d}
 // عقوبة السقوط: ١٠٠ ذهبة، فإن لم تكفِ تلفت قطعة عتاد
-function deathPenalty(){if(P.gold>=100){P.gold-=100;return tr('penGold',100)}const had=P.gold;P.gold=0;const L=[['weapon',WEAPONS],['armor',ARMORS],['shield',SHIELDS]].filter(([k])=>P[k]>0).sort((a,b)=>((b[1][P[b[0]]].price||b[1][P[b[0]]].atk*10||0)-(a[1][P[a[0]]].price||a[1][P[a[0]]].atk*10||0)));if(!L.length)return had?tr('penGold',had):tr('penNone');
+// خسارة الموت تتناسب مع خطورة المكان: ١٠٠ ذهبة في البداية وحتّى ٣٠٠٠ في أخطر الأماكن
+function zoneLv(){let lv=0;for(const m of G.mons)if(!m.dead&&Math.hypot(m.x-P.x,m.z-P.z)<35)lv=Math.max(lv,m.lv);if(G.scene==='cave'&&G.dg)lv=Math.max(lv,G.dg.bossLv);if(!lv){const t=BOT_TOWNS.includes(G.scene)?G.scene:safeTown(P.z);lv=(TOWNLV[t]||[1,25])[0]}return lv}
+function deathCost(){return clamp(Math.round(zoneLv()*15/50)*50,100,3000)}
+function deathPenalty(){const pen=deathCost();if(P.gold>=pen){P.gold-=pen;return tr('penGold',pen)}if(P.gold>0){const g=P.gold;P.gold=0;return tr('penGold',g)}const had=P.gold;P.gold=0;const L=[['weapon',WEAPONS],['armor',ARMORS],['shield',SHIELDS]].filter(([k])=>P[k]>0).sort((a,b)=>((b[1][P[b[0]]].price||b[1][P[b[0]]].atk*10||0)-(a[1][P[a[0]]].price||a[1][P[a[0]]].atk*10||0)));if(!L.length)return had?tr('penGold',had):tr('penNone');
  const[k,list]=L[0],t={weapon:'w',armor:'a',shield:'s'}[k],from=LX(list[P[k]].name);bagInit();P.bag=P.bag.filter(b=>!(b.t===t&&b.i===P[k]));let best=0,bv=-1;for(const b of P.bag)if(b.t===t){const v=list[b.i].atk||list[b.i].def||0;if(v>bv){bv=v;best=b.i}}P[k]=best;if(t==='w')bagAdd('w',best);gearRefresh();return tr('penGear',had,from,LX(list[P[k]].name))}
 
 buildDungeon();DUNGEONS.forEach(buildMouth);buildHerbs();
@@ -3959,18 +3965,18 @@ function updBots(dt){const k=G.scene,isTown=BOT_TOWNS.includes(k)&&G.mode==='pla
   if(near&&d<28){const[x,y,ok]=scr(b.x,b.g.position.y+2.55,b.z);b.el.style.display=ok?'flex':'none';if(ok)b.el.style.transform=`translate(-50%,-100%) translate(${x}px,${y}px)`;if(d<4&&!b.hi){b.hi=1;if(Math.random()<.5)botSay(b,tr('botHi',P.name))}if(d>10)b.hi=0}else b.el.style.display='none'}}}
 
 /* ===== المجموعة: ادعُ المغامرين ليرافقوك ويقاتلوا معك في البرّيّة والمغارات والبرج ===== */
-Object.assign(STR.ar,{partyB:'المجموعة',partyT:'مجموعتك',partyP:'ادعُ المغامرين القريبين منك ليرافقوك. يتبعونك أينما ذهبت، حتّى داخل المغارات والبرج، ويقاتلون معك، وتحصل أنت على ذهب وخبرة كلّ وحشٍ يسقطونه. المجموعة أربعة أفراد على الأكثر بك أنت، ولا تضمّ إلّا من بلغ مرحلتك نفسها.',
- partyMem:'أفراد المجموعة ({0}/4)',partyNone:'لا أحد في مجموعتك بعد.',partyNear:'مغامرون قريبون',partyNearNone:'لا مغامرين قريبين. اقترب من أحدهم في البلدة.',inviteB:'ادعُ',kickB:'أخرِج',disbandB:'حُلّ المجموعة',
- pJoin:'انضمّ {0} إلى مجموعتك!',pBusy:'{0}: آسف، أنا مشغول الآن.',ptFull:'المجموعة ممتلئة: أربعة أفراد بك أنت.',ptTier:'{0} من مرحلةٍ أخرى؛ لا تجتمع إلّا مع من بلغ مرحلتك نفسها.',ptTierT:'مرحلة أخرى',ptTierHint:'تتحدّد المرحلة بآخر بلدةٍ يمكنك دخولها: الأولى (١–٢٤)، الثانية (٢٥–٤٩)، الثالثة (٥٠–٧٤)، الرابعة (٧٥–٩٩)، الخامسة (١٠٠ فما فوق). مرحلتك الآن: {0}.',ptTiers:['الأولى','الثانية','الثالثة','الرابعة','الخامسة'],pLeft:'غادر {0} المجموعة.',pDisband:'حُلّت المجموعة.',
+Object.assign(STR.ar,{partyB:'المجموعة',partyT:'مجموعتك',partyP:'ادعُ المغامرين القريبين منك ليرافقوك. يتبعونك أينما ذهبت، حتّى داخل المغارات والبرج، ويساعدونك في القتال (فأنت البطل، وضرباتهم أخفّ من ضرباتك)، وتحصل على ذهب وخبرة كلّ وحشٍ يسقطونه. وكلّما كبرت المجموعة صعبت المغارات: الوحوش أقوى وأكثر. المجموعة ثلاثة أفراد على الأكثر بك أنت، ولا تضمّ إلّا من بلغ مرحلتك نفسها.',
+ partyMem:'أفراد المجموعة ({0}/3)',partyNone:'لا أحد في مجموعتك بعد.',partyNear:'مغامرون قريبون',partyNearNone:'لا مغامرين قريبين. اقترب من أحدهم في البلدة.',inviteB:'ادعُ',kickB:'أخرِج',disbandB:'حُلّ المجموعة',
+ pJoin:'انضمّ {0} إلى مجموعتك!',pBusy:'{0}: آسف، أنا مشغول الآن.',ptFull:'المجموعة ممتلئة: ثلاثة أفراد بك أنت.',ptTier:'{0} من مرحلةٍ أخرى؛ لا تجتمع إلّا مع من بلغ مرحلتك نفسها.',ptTierT:'مرحلة أخرى',ptTierHint:'تتحدّد المرحلة بآخر بلدةٍ يمكنك دخولها: الأولى (١–٢٤)، الثانية (٢٥–٤٩)، الثالثة (٥٠–٧٤)، الرابعة (٧٥–٩٩)، الخامسة (١٠٠ فما فوق). مرحلتك الآن: {0}.',ptHard:'صعوبة المغارة ×{0} لأنّكم {0} في المجموعة: الوحوش أقوى وأكثر.',ptTiers:['الأولى','الثانية','الثالثة','الرابعة','الخامسة'],pLeft:'غادر {0} المجموعة.',pDisband:'حُلّت المجموعة.',
  pSay:['أنا معك!','لنذهب!','انتبه خلفك!','ضربة رائعة!','هيّا إلى المغارة!','سأحمي ظهرك.','هذا سهل!','لنستمرّ!']});
-Object.assign(STR.en,{partyB:'Party',partyT:'Your party',partyP:'Invite nearby adventurers to travel with you. They follow you everywhere, even into caves and the tower, fight by your side, and you get the gold and XP of every monster they defeat. At most four members including you, and only adventurers of your own stage.',
- partyMem:'Party members ({0}/4)',partyNone:'Nobody in your party yet.',partyNear:'Nearby adventurers',partyNearNone:'No adventurers nearby. Walk up to one in town.',inviteB:'Invite',kickB:'Kick',disbandB:'Disband party',
- pJoin:'{0} joined your party!',pBusy:'{0}: Sorry, I am busy right now.',ptFull:'Party is full: four members including you.',ptTier:'{0} is at a different stage — you can only team up with players of your own stage.',ptTierT:'Other stage',ptTierHint:'Your stage is the last town you can enter: first (1–24), second (25–49), third (50–74), fourth (75–99), fifth (100+). Your stage now: {0}.',ptTiers:['first','second','third','fourth','fifth'],pLeft:'{0} left the party.',pDisband:'Party disbanded.',
+Object.assign(STR.en,{partyB:'Party',partyT:'Your party',partyP:'Invite nearby adventurers to travel with you. They follow you everywhere, even into caves and the tower, help you fight (you are the hero — their hits are lighter than yours), and you get the gold and XP of every monster they defeat. The bigger the party, the harder caves get: monsters are stronger and more numerous. At most three members including you, and only adventurers of your own stage.',
+ partyMem:'Party members ({0}/3)',partyNone:'Nobody in your party yet.',partyNear:'Nearby adventurers',partyNearNone:'No adventurers nearby. Walk up to one in town.',inviteB:'Invite',kickB:'Kick',disbandB:'Disband party',
+ pJoin:'{0} joined your party!',pBusy:'{0}: Sorry, I am busy right now.',ptFull:'Party is full: three members including you.',ptTier:'{0} is at a different stage — you can only team up with players of your own stage.',ptTierT:'Other stage',ptTierHint:'Your stage is the last town you can enter: first (1–24), second (25–49), third (50–74), fourth (75–99), fifth (100+). Your stage now: {0}.',ptHard:'Cave difficulty ×{0} — your party has {0} members: monsters are stronger and more numerous.',ptTiers:['first','second','third','fourth','fifth'],pLeft:'{0} left the party.',pDisband:'Party disbanded.',
  pSay:["I'm with you!","Let's go!",'Watch your back!','Nice hit!','To the cave!',"I'll cover you.",'Easy!','Keep going!']});
 STR.ar.keysD.push(['5','المجموعة']);STR.en.keysD.push(['5','Party']);
 const PARTY=[];
 function partyNearList(){const L=[];for(const k in BOTS)for(const b of BOTS[k])if(k===G.scene&&Math.hypot(b.x-P.x,b.z-P.z)<25)L.push(b);return L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,8)}
-const PTMAX=3,townIdx=k=>Math.max(0,BOT_TOWNS.indexOf(k));
+const PTMAX=2,townIdx=k=>Math.max(0,BOT_TOWNS.indexOf(k));
 function playerTier(){const lv=P.lvl||1;return lv>=100?4:lv>=75?3:lv>=50?2:lv>=25?1:0}
 function botTier(b){return townIdx(b.k)}
 function partyInvite(b){if(botTier(b)!==playerTier()){toast(tr('ptTier',LG(b.nm)));return false}if(PARTY.length>=PTMAX){toast(tr('ptFull'));return false}if(Math.random()<.15&&b.st==='hunt'){toast(tr('pBusy',LG(b.nm)));return false}
@@ -3990,6 +3996,11 @@ function openParty(){if(!P||G.mode!=='play')return;if(G.paused&&!modal.classList
   bx.querySelector('[data-x]').onclick=closeModal})};draw()}
 // ضربة الرفيق: تُحتسب للاعب (ذهب وخبرة)
 function partyHit(b,m,d){if(m.dead||m.capt)return;m.hp-=d;m.hitT=.15;m.angry=true;burst(m.x,m.y+m.r,m.z,6,[b.app.accent,'#ffffff'],4,.35,.5);ftext(m.x,m.y+m.r*2.3+.3,m.z,String(Math.round(d)),'#9fd8ff');if(m.hp<=0)kill(m)}
+// صعوبة المغارة حسب حجم المجموعة: وحدك ×١، اثنان ×٢، ثلاثة ×٣
+const HARDSC=['cave','mine','tower','sky','wild'];const partyN=()=>PARTY.length+1;
+const _spawnMonP=spawnMon;spawnMon=function(kind,x,z,lv){const m=_spawnMonP(kind,x,z,lv);const n=partyN();if(n>1&&HARDSC.includes(G.scene)){m.hp=m.maxHp=Math.round(m.maxHp*n);m.dmg*=1+.35*(n-1);m.pMul=n}return m};
+const _spawnWaveP=spawnWave;spawnWave=function(r){const n=partyN();if(n<2)return _spawnWaveP(r);const o=r.mobs;r.mobs=o+(n-1)*2;try{return _spawnWaveP(r)}finally{r.mobs=o}};
+const _enterDgP=enterDungeon;enterDungeon=function(d){_enterDgP(d);const n=partyN();if(n>1)setTimeout(()=>toast(tr('ptHard',n)),900)};
 function updParty(dt){if(!PARTY.length)return;{const pt=playerTier();for(const b of [...PARTY])if(botTier(b)!==pt){partyLeave(b,true);toast(tr('ptTier',LG(b.nm)))}}if(!PARTY.length)return;const inside=G.scene==='cave'||G.scene==='tower';
  PARTY.forEach((b,i)=>{b.t-=dt;b.atkT-=dt;if(b.sayT>0){b.sayT-=dt;if(b.sayT<=0)b.bs.style.display='none'}
   if(P.dead){b.g.visible=false;b.el.style.display='none';return}
@@ -3999,10 +4010,10 @@ function updParty(dt){if(!PARTY.length)return;{const pt=playerTier();for(const b
   if(!b.tgt||b.tgt.dead||!G.mons.includes(b.tgt)){b.tgt=null;let bd=14;for(const m of G.mons){if(m.dead||m.capt||m.guard&&!m.angry)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b.tgt=m}}}
   let sp=0,tx=hx,tz=hz;
   if(b.tgt){const m=b.tgt,d=Math.hypot(m.x-b.x,m.z-b.z);tx=m.x;tz=m.z;if(d>m.r+1.3)sp=5.6;else{b.yaw+=angTo(b.yaw,Math.atan2(m.x-b.x,m.z-b.z))*Math.min(1,dt*10);
-    if(b.atkT<=0){b.atkT=.7+Math.random()*.25;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.18;if(Math.random()<.06)botSay(b,STR[LANG==='en'?'en':'ar'].pSay[(Math.random()*8)|0])}}}
+    if(b.atkT<=0){b.atkT=1.15+Math.random()*.4;b.act={type:Math.random()<.2?'spin':Math.random()<.5?'slash1':'slash2',t:0,dur:.42};b.pend=.18;if(Math.random()<.06)botSay(b,STR[LANG==='en'?'en':'ar'].pSay[(Math.random()*8)|0])}}}
   else{const d=Math.hypot(hx-b.x,hz-b.z);if(d>.8)sp=Math.min(P.mount?11:7.5,d*2.2);else b.yaw+=angTo(b.yaw,P.yaw)*Math.min(1,dt*4)}
   if(b.det){b.detT-=dt;if(b.detT<=0||Math.hypot(b.det.x-b.x,b.det.z-b.z)<.8)b.det=null;else{tx=b.det.x;tz=b.det.z;sp=Math.max(sp,5.6)}}
-  if(b.pend!=null){b.pend-=dt;if(b.pend<=0){b.pend=null;if(b.tgt&&!b.tgt.dead&&Math.hypot(b.tgt.x-b.x,b.tgt.z-b.z)<b.tgt.r+2)partyHit(b,b.tgt,(10+b.lv*3)*(b.tgt.elite||b.tgt.dgBoss?.6:1))}}
+  if(b.pend!=null){b.pend-=dt;if(b.pend<=0){b.pend=null;if(b.tgt&&!b.tgt.dead&&Math.hypot(b.tgt.x-b.x,b.tgt.z-b.z)<b.tgt.r+2)partyHit(b,b.tgt,(6+b.lv*1.6)*(b.tgt.elite||b.tgt.dgBoss||b.tgt.boss?.35:1))}}
   if(sp>0){const a=Math.atan2(tx-b.x,tz-b.z),ox=b.x,oz=b.z;b.yaw+=angTo(b.yaw,a)*Math.min(1,dt*9);b.x+=Math.sin(b.yaw)*sp*dt;b.z+=Math.cos(b.yaw)*sp*dt;collide(b,.4);
    // عالق خلف جدار؟ يُنقل بجانبك
    if(Math.hypot(b.x-ox,b.z-oz)<sp*dt*.3&&Math.hypot(tx-b.x,tz-b.z)>3)b.stuck=(b.stuck||0)+dt;else b.stuck=0}else b.stuck=0;
