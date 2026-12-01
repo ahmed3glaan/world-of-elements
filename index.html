@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="woe-build" content="20261201121102">
+<meta name="woe-build" content="20261201130926">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -236,9 +236,34 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .af{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:13px}.af input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:inherit;font:16px system-ui,sans-serif;text-align:left}
 .aErr{min-height:1.2em;color:#ff9a8a;font-size:13px;margin:4px 0}.aOr{text-align:center;opacity:.7;margin:8px 0 4px;font-size:13px}.acctTabs{justify-content:center}
 .gbtn b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#4285f4;font:900 13px Arial;margin-inline-end:6px}
+#boardPanel{position:fixed;right:10px;top:190px;width:250px;max-height:calc(100vh - 300px);display:flex;flex-direction:column;z-index:6;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.4);overflow:hidden;font-size:13px}
+#boardPanel .bh{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}#boardPanel .bh b{flex:1;font-size:14px}
+#boardPanel .bh button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
+#boardPanel .bhead,#boardPanel .br{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;padding:5px 10px}#boardPanel .bhead{opacity:.6;font-size:11px}
+#boardPanel .blist{overflow:auto}#boardPanel .br:nth-child(odd){background:rgba(255,255,255,.04)}#boardPanel .br.me{background:rgba(255,207,74,.15);outline:1px solid rgba(255,207,74,.5)}
+#boardPanel .bnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#boardPanel .bnm small{display:block;opacity:.6;font-size:10px}#boardPanel .br b{color:#ffcf4a}#boardPanel .bempty{padding:10px;opacity:.7;margin:0}
+@media (pointer:coarse){#boardPanel{top:176px;width:220px;max-height:calc(100vh - 190px)}}
+#boardMini{position:fixed;right:10px;top:205px;width:250px;z-index:5;border-radius:14px;background:rgba(92,62,30,.72);border:1px solid rgba(255,214,150,.35);color:#fff;font:700 13px Tajawal,sans-serif;backdrop-filter:blur(3px);padding:6px 10px 18px;cursor:pointer;text-shadow:0 1px 2px #0008}
+#boardMini .mh{position:absolute;top:-10px;inset-inline-start:10px;font-size:16px}
+#boardMini .mr{display:grid;grid-template-columns:42px 1fr auto;gap:6px;align-items:center;padding:2px 0}#boardMini .mr span:first-child{opacity:.9}
+#boardMini .mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#boardMini .mr.me{color:#ffd54a}
+#boardMini .mt{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:44px;height:26px;border-radius:9px;border:1px solid rgba(255,214,150,.35);background:rgba(92,62,30,.85);color:#fff;font-size:12px;cursor:pointer}
+#boardMini.shut{width:auto;padding:4px 10px 14px}#boardMini.shut .ml{display:none}#boardMini.shut .mh{position:static}#boardMini.shut .mt{transform:translateX(-50%) rotate(180deg)}
+@media (pointer:coarse){#boardMini{top:200px;width:180px;font-size:11px;padding:5px 8px 16px}#boardMini .mr{grid-template-columns:30px 1fr auto}}
 #btnAcct.on{box-shadow:0 0 0 2px #7dffa0 inset}
 #partyHud .pc b{color:#ffcf4a;margin-inline-start:4px}
 @media (pointer:coarse){#partyHud{top:212px;left:auto;right:10px;transform:none;flex-direction:column;align-items:flex-end}}
+/* شاشة الموبايل: عناصر أصغر ومساحة أكبر للعب */
+@media (pointer:coarse){
+ .pcard,.tools,.tools2,.qtrack,.food,.pad,.stick,#pvpZone,#boardMini,#partyHud,#boardPanel{zoom:.78}
+ #hTitle{display:none!important}
+ .goal{font-size:12px;line-height:1.35;padding:4px 10px;max-width:300px}
+ #toasts{zoom:.85}
+ .botl .bn{font-size:11px}
+}
+@media (pointer:coarse) and (max-height:420px){
+ .pcard,.tools,.tools2,.qtrack,.food,.pad,.stick,#pvpZone,#boardMini,#partyHud,#boardPanel{zoom:.74}
+}
 </style>
 </head>
 <body>
@@ -4154,13 +4179,13 @@ setTimeout(updCheck,4000);setInterval(updCheck,5*60*1000);document.addEventListe
 /* ===== الحساب والحفظ السحابيّ (Firebase) ===== */
 Object.assign(STR.ar,{acctT:'حسابك',acctOff:'العب كضيف، أو سجّل حسابًا ليُحفظ تقدّمك على السحابة فتكمل من أيّ جهاز.',acctOn:'☁️ مسجَّل: {0}',acctBtn:'☁️ الحساب',
  loginTab:'دخول',signupTab:'حساب جديد',userL:'اسم المستخدم (حروف إنجليزيّة وأرقام)',passL:'كلمة السرّ (٦ أحرف على الأقلّ)',pass2L:'أعد كتابة كلمة السرّ',loginB:'ادخل',signupB:'أنشئ الحساب',googleB:'الدخول بحساب جوجل',orL:'أو',
- logoutB:'تسجيل الخروج',syncB:'احفظ على السحابة الآن',boardB:'🏆 لوحة الأبطال',boardT:'🏆 أقوى الأبطال',boardNone:'لا أحد على اللوحة بعد.',boardYou:'أنت',
+ logoutB:'تسجيل الخروج',syncB:'احفظ على السحابة الآن',boardB:'🏆 لوحة الأبطال',boardT:'🏆 أقوى الأبطال',boardNone:'لا أحد على اللوحة بعد.',boardYou:'أنت',boardHero:'البطل',boardLv:'المستوى',
  cSaved:'☁️ حُفظ تقدّمك على السحابة.',cLoading:'جارٍ الاتّصال…',cOffline:'تعذّر الاتّصال بالخادم. تحقّق من الإنترنت.',cWelcome:'أهلًا {0}! تقدّمك يُحفظ الآن على السحابة.',cBye:'سُجّل خروجك. ستلعب كضيف.',
  cNewer:'وُجد على حسابك حفظٌ أحدث: {0} (مستوى {1}). هل تحمّله الآن؟',cLoadB:'حمّله',cKeepB:'أبقِ الحاليّ',cLast:'آخر حفظ سحابيّ: {0}',
  eUser:'اسم المستخدم من ٣ إلى ١٦ حرفًا إنجليزيًّا أو رقمًا أو _ فقط.',ePass:'كلمة السرّ ٦ أحرف على الأقلّ.',ePass2:'كلمتا السرّ غير متطابقتين.',eTaken:'اسم المستخدم مأخوذ، اختر غيره.',eWrong:'اسم المستخدم أو كلمة السرّ غير صحيحة.',eMany:'محاولات كثيرة. انتظر قليلًا ثمّ أعد المحاولة.',ePopup:'أُغلقت نافذة جوجل قبل إتمام الدخول.',eGen:'حدث خطأ: {0}'});
 Object.assign(STR.en,{acctT:'Your account',acctOff:'Play as a guest, or create an account to save your progress in the cloud and continue on any device.',acctOn:'☁️ Signed in: {0}',acctBtn:'☁️ Account',
  loginTab:'Sign in',signupTab:'New account',userL:'Username (English letters and digits)',passL:'Password (at least 6 characters)',pass2L:'Repeat password',loginB:'Sign in',signupB:'Create account',googleB:'Sign in with Google',orL:'or',
- logoutB:'Sign out',syncB:'Save to cloud now',boardB:'🏆 Hall of heroes',boardT:'🏆 Strongest heroes',boardNone:'Nobody on the board yet.',boardYou:'You',
+ logoutB:'Sign out',syncB:'Save to cloud now',boardB:'🏆 Hall of heroes',boardT:'🏆 Strongest heroes',boardNone:'Nobody on the board yet.',boardYou:'You',boardHero:'Hero',boardLv:'Level',
  cSaved:'☁️ Progress saved to the cloud.',cLoading:'Connecting…',cOffline:'Could not reach the server. Check your internet.',cWelcome:'Welcome {0}! Your progress is now saved in the cloud.',cBye:'Signed out. You are playing as a guest.',
  cNewer:'Your account has a newer save: {0} (level {1}). Load it now?',cLoadB:'Load it',cKeepB:'Keep current',cLast:'Last cloud save: {0}',
  eUser:'Username: 3–16 English letters, digits or _ only.',ePass:'Password must be at least 6 characters.',ePass2:'Passwords do not match.',eTaken:'That username is taken. Pick another.',eWrong:'Wrong username or password.',eMany:'Too many attempts. Wait a little and try again.',ePopup:'The Google window was closed before signing in.',eGen:'Error: {0}'});
@@ -4172,7 +4197,7 @@ function fbInit(){if(CL.p)return CL.p;CL.p=(async()=>{const[A,U,F]=await Promise
  Object.assign(CL,{U,F});CL.app=A.initializeApp(FB_CFG);CL.auth=U.getAuth(CL.app);CL.db=F.getFirestore(CL.app);
  if(window.__FBEMU){U.connectAuthEmulator(CL.auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(CL.db,'127.0.0.1',8080)}
  try{U.useDeviceLanguage(CL.auth)}catch(e){}
- U.onAuthStateChanged(CL.auth,u=>{const was=CL.user;CL.user=u;renderAcct();if(u&&(!was||was.uid!==u.uid))cloudPull()});
+ U.onAuthStateChanged(CL.auth,u=>{const was=CL.user;CL.user=u;renderAcct();setTimeout(()=>{try{miniLoad()}catch(e){}},1500);if(u&&(!was||was.uid!==u.uid))cloudPull()});
  U.getRedirectResult(CL.auth).catch(()=>{});return CL})();CL.p.catch(()=>{CL.p=null});return CL.p}
 const acctName=u=>u?(u.email&&u.email.endsWith(UDOM)?u.email.slice(0,-UDOM.length):(u.displayName||u.email||'')):'';
 function fbErr(e){const c=(e&&e.code)||'';if(c.includes('email-already-in-use'))return tr('eTaken');if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email'))return tr('eWrong');
@@ -4225,10 +4250,27 @@ function openAcct(tab){const u=CL.user;if(u){const last=CL.lastAt?new Date(CL.la
   bx.querySelector('[data-g]').onclick=async()=>{err(tr('cLoading'));busy(true);try{await fbInit();const pr=new CL.U.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
    try{await CL.U.signInWithPopup(CL.auth,pr)}catch(e){if((e.code||'').includes('popup-blocked'))return CL.U.signInWithRedirect(CL.auth,pr);throw e}closeModal()}catch(e){busy(false);err(e&&e.code?fbErr(e):tr('cOffline'))}};
   setTimeout(()=>{const i=bx.querySelector('#aUser');if(i&&!MOBILE)i.focus()},50)})}
-async function openBoard(){openModal(`<h2 class="h">${tr('boardT')}</h2><p>${tr('cLoading')}</p><div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>bx.querySelector('[data-x]').onclick=closeModal);
- try{await fbInit();const{F}=CL,q=F.query(F.collection(CL.db,'players'),F.orderBy('lvl','desc'),F.limit(20)),r=await F.getDocs(q),me=CL.user&&CL.user.uid;const L=[];r.forEach(d=>L.push([d.id,d.data()]));
-  openModal(`<h2 class="h">${tr('boardT')}</h2>${L.length?`<div class="tlist">${L.map(([id,p],i)=>`<div class="tcard ${id===me?'here':''}"><div><b>${i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'} ${ELS[p.el]?ELS[p.el].icon:''} ${esc(p.name)}${id===me?` <small>(${tr('boardYou')})</small>`:''}</b>${p.user?`<small dir="ltr">@${esc(p.user)}</small>`:''}</div><b>${tr('lvShort',p.lvl)}</b></div>`).join('')}</div>`:`<p>${tr('boardNone')}</p>`}<div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>bx.querySelector('[data-x]').onclick=closeModal)}
- catch(e){openModal(`<h2 class="h">${tr('boardT')}</h2><p>${tr('cOffline')}</p><div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>bx.querySelector('[data-x]').onclick=closeModal)}}
+// لوحة الأبطال: لوحة جانبيّة على اليمين لا توقف اللعب، وتتحدّث كلّ دقيقة ما دامت مفتوحة
+function boardRows(L,me){return L.length?L.map(([id,p],i)=>`<div class="br ${id===me?'me':''}"><span class="bn">${i<3?['🥇','🥈','🥉'][i]:(i+1)}</span><span class="bnm">${ELS[p.el]?ELS[p.el].icon:''} ${esc(p.name)}${p.user?`<small dir="ltr">@${esc(p.user)}</small>`:''}</span><b>${p.lvl}</b></div>`).join(''):`<p class="bempty">${tr('boardNone')}</p>`}
+async function boardLoad(){const b=$('#boardPanel');if(!b)return;const box=b.querySelector('.blist');
+ try{await fbInit();const{F}=CL,r=await F.getDocs(F.query(F.collection(CL.db,'players'),F.orderBy('lvl','desc'),F.limit(20))),L=[];r.forEach(d=>L.push([d.id,d.data()]));if($('#boardPanel'))box.innerHTML=boardRows(L,CL.user&&CL.user.uid)}
+ catch(e){box.innerHTML=`<p class="bempty">${tr('cOffline')}</p>`}}
+// لوحة الأبطال المصغّرة على اليمين: أوّل أربعة ثمّ ترتيبك أنت، وتُطوى بالسهم
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,'')+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'K':String(n);
+function miniRow(r,name,lv,me){return `<div class="mr ${me?'me':''}"><span>#${r}</span><span class="mn">${esc(name)}</span><b>${fmtN(lv)}</b></div>`}
+async function miniLoad(){const b=$('#boardMini');if(!b||b.classList.contains('shut')||G.mode!=='play')return;
+ try{await fbInit();const{F}=CL,col=F.collection(CL.db,'players'),r=await F.getDocs(F.query(col,F.orderBy('lvl','desc'),F.limit(4))),L=[],me=CL.user&&CL.user.uid;r.forEach(d=>L.push([d.id,d.data()]));
+  let h=L.map(([id,p],i)=>miniRow(i+1,p.name,p.lvl,id===me)).join('');
+  if(me&&!L.some(([id])=>id===me)){const md=await F.getDoc(F.doc(CL.db,'players',me));if(md.exists()){const p=md.data(),c=await F.getCountFromServer(F.query(col,F.where('lvl','>',p.lvl)));h+=miniRow(c.data().count+1,p.name,p.lvl,true)}}
+  b.querySelector('.ml').innerHTML=h||`<div class="mr"><span></span><span class="mn">${tr('boardNone')}</span><b></b></div>`}catch(e){}}
+{const b=document.createElement('div');b.id='boardMini';let shut=MOBILE;try{const v=localStorage.getItem('woe-bm');if(v!=null)shut=v==='1'}catch(e){}
+ b.innerHTML=`<div class="mh">🏆</div><div class="ml"></div><button class="mt" aria-label="toggle">▲</button>`;b.classList.toggle('shut',shut);document.body.appendChild(b);
+ b.querySelector('.ml').onclick=()=>openBoard();b.querySelector('.mh').onclick=()=>openBoard();
+ b.querySelector('.mt').onclick=e=>{e.stopPropagation();const v=!b.classList.contains('shut');b.classList.toggle('shut',v);try{localStorage.setItem('woe-bm',v?'1':'0')}catch(e){}if(!v)miniLoad()};
+ setInterval(()=>{b.style.display=G.mode==='play'&&!$('#boardPanel')?'':'none'},500);setInterval(miniLoad,60000);setTimeout(miniLoad,5000)}
+function openBoard(){if(modal.classList.contains('on'))closeModal();let b=$('#boardPanel');if(b){b.remove();clearInterval(CL.bT);return}
+ b=document.createElement('div');b.id='boardPanel';b.innerHTML=`<div class="bh"><b>${tr('boardT')}</b><button data-r title="↻">↻</button><button data-x>✕</button></div><div class="bhead"><span>#</span><span>${tr('boardHero')}</span><span>${tr('boardLv')}</span></div><div class="blist"><p class="bempty">${tr('cLoading')}</p></div>`;
+ document.body.appendChild(b);b.querySelector('[data-x]').onclick=()=>{b.remove();clearInterval(CL.bT)};b.querySelector('[data-r]').onclick=boardLoad;boardLoad();clearInterval(CL.bT);CL.bT=setInterval(boardLoad,60000)}
 {const tb=$('.tools2');if(tb){const bt=document.createElement('button');bt.id='btnAcct';bt.textContent='☁️';bt.title='Account';bt.onclick=()=>openAcct();tb.appendChild(bt)}}
 renderAcct();if(location.protocol!=='file:'||window.__FBEMU)setTimeout(()=>fbInit().catch(()=>{}),1500);
 
