@@ -5,7 +5,7 @@
 <script>
 /* الانتقال إلى الرابط الجديد woegame.web.app مع نقل الحفظ والإعدادات */
 (function(){var NEW='https://woegame.web.app',K=['woe-save','woe-lang','woe-snd','woe-skp','woe-bm','woe-ann'];
- try{if(false&&/github\.io$/.test(location.hostname)){var o={};K.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o[k]=v});
+ try{if(/github\.io$/.test(location.hostname)){var o={};K.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o[k]=v});
    location.replace(NEW+(location.pathname.indexOf('admin')>=0?'/admin':'/')+(Object.keys(o).length?'#mig='+encodeURIComponent(JSON.stringify(o)):''));return}
   var m=location.hash.match(/^#mig=(.+)$/);if(m){var d=JSON.parse(decodeURIComponent(m[1])),cur=localStorage.getItem('woe-save'),ct=0,nt=0;
    try{ct=cur?JSON.parse(cur).t||0:0}catch(e){}try{nt=d['woe-save']?JSON.parse(d['woe-save']).t||1:0}catch(e){}
