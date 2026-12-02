@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261202180907">
+<meta name="woe-build" content="20261202182526">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -1155,7 +1155,9 @@ function buildRoads(){const rm=new T.MeshLambertMaterial({map:MAT.cobble.map,col
 // ألوان السماء والضوء: تمتزج بين البلاد، ويتبدّل النهار والليل
 const NIGHT={top:new T.Color('#0a0e2a'),bot:new T.Color('#1c2350'),fog:new T.Color('#151b3c')},_l1=new T.Color(),_l2=new T.Color();let STARSG=null;
 function lookMix(A,B,w,k){return _l1.set(A[k]).lerp(_l2.set(B[k]),w)}
-function updateLook(dt){if(INSIDE()||!P)return;{const nt=(G.tod==null?.12:G.tod)+dt/600;if(nt>=1)G.day=(G.day||0)+1;G.tod=nt%1}const hr=(6+G.tod*24)%24,el=Math.sin((hr-6)/12*Math.PI),dl=clamp(el*1.8+.2,0,1);G.dl=dl;G.hr=hr;
+// يومٌ كامل كلّ ١٠ دقائق، محسوبٌ من الساعة نفسها عند كلّ اللاعبين
+function worldTod(){return(((Date.now()+(window.__TOFF||0))/600000)+.12)%1}
+function updateLook(dt){if(INSIDE()||!P)return;{const nt=worldTod();if(G.tod!=null&&nt<G.tod-.5)G.day=(G.day||0)+1;G.tod=nt}const hr=(6+G.tod*24)%24,el=Math.sin((hr-6)/12*Math.PI),dl=clamp(el*1.8+.2,0,1);G.dl=dl;G.hr=hr;
  const LS=[WLOOK,REG.valley.look,REG.frost.look,REG.ember.look,REG.moon.look],i=tileIdx(P.z),t=(P.z-i*400)/400,j=clamp(i+(t>0?1:-1),0,4),w=i===j?0:sstep(Math.abs(t),.25,.5)*.5,A=LS[i],B=LS[j];
  skyMat.uniforms.top.value.copy(lookMix(A,B,w,'top')).lerp(NIGHT.top,1-dl);skyMat.uniforms.bot.value.copy(lookMix(A,B,w,'bot')).lerp(NIGHT.bot,1-dl);
  const fog=lookMix(A,B,w,'fog').lerp(NIGHT.fog,(1-dl)*.9);scene.fog.color.copy(fog);scene.background.copy(fog);
@@ -4373,6 +4375,11 @@ Object.assign(STR.en,{chatT:'Global chat',chatPh:'Type a message…',chatSend:'S
 #chatBox form button{border:0;border-radius:9px;padding:6px 12px;background:linear-gradient(180deg,#ffd970,#f0b52a);color:#2a1a00;font:700 13px Tajawal,sans-serif;cursor:pointer}
 #chatBox .cn{padding:10px;text-align:center;color:#b4b9de}
 #chatBox .cn button{margin-top:8px;border:0;border-radius:9px;padding:6px 14px;background:linear-gradient(180deg,#ffd970,#f0b52a);color:#2a1a00;font:700 13px Tajawal,sans-serif;cursor:pointer}
+#chatPop{position:fixed;left:10px;top:150px;width:330px;z-index:6;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+#chatPop div{padding:6px 11px;border-radius:12px;background:rgba(16,20,48,.82);border:1px solid rgba(255,255,255,.16);color:#f6f3ff;font:500 13px Tajawal,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);word-break:break-word;transition:opacity .5s,transform .5s}
+#chatPop div b{color:#9fd8ff;margin-inline-end:5px}
+#chatPop div.out{opacity:0;transform:translateY(-6px)}
+@media (pointer:coarse){#chatPop{top:62px;width:250px;zoom:.86}}
 #btnChat{position:relative}#btnChat i{position:absolute;top:-4px;inset-inline-end:-4px;min-width:16px;height:16px;border-radius:8px;background:#ff5d8f;color:#fff;font:700 10px/16px Tajawal,sans-serif;font-style:normal;display:none;padding:0 3px}
 .botl.net .bn{color:#ffe27a}
 .botl.net .bn::before{content:'👤 '}
@@ -4391,7 +4398,7 @@ function chatClean(m){const F=NET.filter||{on:true,words:BAD_DEF.join(',')};if(F
  return m.split(/(\s+|[.,!?؟،؛:"'()\-_*]+)/).map(t=>{const n=nNorm(t).replace(/[^\p{L}\p{N}]/gu,'');if(!n)return t;const st=[n];for(const p of ['وال','بال','فال','لل','ال','يا','و','ف','ب','ل'])if(n.startsWith(p)&&n.length>p.length+1)st.push(n.slice(p.length));return st.some(x=>one.has(x))?'*'.repeat(Math.max(3,Math.min(6,t.length))):t}).join('')}
 async function netInit(){if(NET.p)return NET.p;NET.p=(async()=>{await fbInit();const D=await import(FBU('database'));NET.D=D;
  if(window.__FBEMU){NET.db=D.getDatabase(CL.app,'https://demo-woe-default-rtdb.firebaseio.com');D.connectDatabaseEmulator(NET.db,'127.0.0.1',9000)}else NET.db=D.getDatabase(CL.app,RTDB_URL);
- D.onValue(D.ref(NET.db,'cfg/filter'),s=>{NET.filter=s.val()||null;chatRender()},()=>{});return NET})();NET.p.catch(()=>{NET.p=null});return NET.p}
+ D.onValue(D.ref(NET.db,'cfg/filter'),s=>{NET.filter=s.val()||null;chatRender()},()=>{});D.onValue(D.ref(NET.db,'.info/serverTimeOffset'),s=>{window.__TOFF=Number(s.val())||0},()=>{});return NET})();NET.p.catch(()=>{NET.p=null});return NET.p}
 function netZone(){if(G.mode!=='play'||!P||!CL.user||!NET.db)return null;if(INSIDE()||G.dg)return null;return BOT_TOWNS.includes(G.scene)?G.scene:null}
 function netInfo(){return{n:String(P.name||'?').slice(0,24),l:P.lvl,e:P.el.id,ap:JSON.stringify({...app}).slice(0,580),w:P.weapon,ar:P.armor,sh:P.shield,tr:playerTier(),mh:maxHp()}}
 function netJoin(z){const D=NET.D,uid=CL.user.uid;NET.uid=uid;NET.zone=z;NET.ref=D.ref(NET.db,`p/${z}/${uid}`);NET.last=null;NET.lastSend=0;
@@ -4425,15 +4432,17 @@ function netUpsert(uid,d,added){if(!d||uid===NET.uid)return;let r=NET.rp[uid];
  r.bn.textContent=(d.n||'?')+' · '+tr('lvShort',d.l||1);r.m.bar.querySelector('.mn').innerHTML=`⚔️ ${esc(d.n||'?')} <b>${tr('lvShort',d.l||1)}</b>`;
  r.m.lv=d.l||1;r.m.maxHp=d.mh||1;r.m.hp=Math.max(0,d.hp||0);r.m.dead=!!d.d;
  if(d.as!==r.las){r.las=d.as;if(d.a)r.act={type:d.a,t:0,dur:.42}}
- if(!d.d&&!G.mons.includes(r.m))G.mons.push(r.m);if(d.d)G.mons=G.mons.filter(x=>x!==r.m)}
+ if(d.d)G.mons=G.mons.filter(x=>x!==r.m)}
 function netRemove(uid){const r=NET.rp[uid];if(!r)return;if(r.g)scene.remove(r.g);r.el.remove();r.m.bar.remove();G.mons=G.mons.filter(x=>x!==r.m);delete NET.rp[uid]}
 function netUpdate(dt){for(const k in NET.rp){const r=NET.rp[k],d=r.d;if(!r.g)continue;
   const k2=Math.min(1,dt*10);r.x+=(d.x-r.x)*k2;r.z+=(d.z-r.z)*k2;if(Math.hypot(d.x-r.x,d.z-r.z)>12){r.x=d.x;r.z=d.z}r.yaw+=angTo(r.yaw,d.y||0)*k2;r.spd=lerp(r.spd,d.s||0,Math.min(1,dt*8));
   if(r.act){r.act.t+=dt;if(r.act.t>=r.act.dur)r.act=null}
   const y=groundY(r.x,r.z),dist=Math.hypot(r.x-P.x,r.z-P.z),near=dist<80&&!d.d;r.g.position.set(r.x,y,r.z);r.g.rotation.y=r.yaw;r.g.visible=near;if(near)animHero(r.g,dt,{spd:r.spd,act:r.act,t:G.t+r.ph});
   const m=r.m;m.x=r.x;m.z=r.z;m.y=y;m.yaw=r.yaw;
+  const fight=!d.d&&!d.sf&&!P.dead&&!inSafe(P.x,P.z)&&(d.tr|0)===playerTier()&&dist<40,inM=G.mons.includes(m);
+  if(fight&&!inM)G.mons.push(m);else if(!fight&&inM){G.mons=G.mons.filter(x=>x!==m);m.hp=Math.max(0,d.hp||0)}
   if(r.sayT>0){r.sayT-=dt;if(r.sayT<=0)r.bs.style.display='none'}
-  const showBar=near&&dist<28&&!d.sf&&m.hp<m.maxHp;
+  const showBar=fight&&dist<28&&m.hp<m.maxHp;
   if(near&&dist<30){const[x,yy,ok]=scr(r.x,y+2.55,r.z);r.el.style.display=ok&&!showBar?'flex':'none';if(ok)r.el.style.transform=`translate(-50%,-100%) translate(${x}px,${yy}px)`;
    m.bar.style.display=ok&&showBar?'flex':'none';if(ok&&showBar){m.bar.style.transform=`translate(-50%,-100%) translate(${x}px,${yy}px)`;m.hbi.style.width=Math.max(0,m.hp/m.maxHp*100)+'%'}}
   else{r.el.style.display='none';m.bar.style.display='none'}}}
@@ -4464,12 +4473,15 @@ function netLose(r){const stake=netStake(r.d.l||1),paid=Math.min(P.gold,stake);P
 const CHAT=[];
 function chatUI(){let b=$('#chatBox');if(b)return b;b=document.createElement('div');b.id='chatBox';document.body.appendChild(b);
  const tb=$('.tools2');if(tb&&!$('#btnChat')){const bt=document.createElement('button');bt.id='btnChat';bt.innerHTML='💬<i></i>';bt.title='Chat';bt.onclick=()=>chatToggle();tb.appendChild(bt)}return b}
-function chatToggle(on){NET.chatOpen=on==null?!NET.chatOpen:on;if(NET.chatOpen){NET.chatUnread=0;netInit().then(chatListen).catch(()=>{})}chatRender();if(NET.chatOpen){const i=$('#chatIn');if(i&&!matchMedia('(pointer:coarse)').matches)i.focus()}}
+function chatToggle(on){NET.chatOpen=on==null?!NET.chatOpen:on;{const cp=$('#chatPop');if(cp&&NET.chatOpen)cp.innerHTML=''}if(NET.chatOpen){NET.chatUnread=0;netInit().then(chatListen).catch(()=>{})}chatRender();if(NET.chatOpen){const i=$('#chatIn');if(i&&!matchMedia('(pointer:coarse)').matches)i.focus()}}
 function chatListen(){if(NET.chatOffs.length||!CL.user||!NET.db)return;const D=NET.D,q=D.query(D.ref(NET.db,'chat'),D.limitToLast(40));
  NET.chatOffs.push(D.onChildAdded(q,s=>{const v=s.val()||{};CHAT.push({id:s.key,...v});if(CHAT.length>60)CHAT.shift();
-   if(!NET.chatOpen&&v.u!==NET.uid&&Date.now()-(v.t||0)<60000)NET.chatUnread++;const r=NET.rp[v.u];if(r&&Date.now()-(v.t||0)<15000){r.bs.textContent=chatClean(String(v.m||'')).slice(0,80);r.bs.style.display='block';r.sayT=5}chatRender()}),
+   if(!NET.chatOpen&&v.u!==NET.uid&&Date.now()-(v.t||0)<60000)NET.chatUnread++;if(!NET.chatOpen&&v.u!==NET.uid&&Date.now()-(v.t||0)<20000)chatPop(v);const r=NET.rp[v.u];if(r&&Date.now()-(v.t||0)<15000){r.bs.textContent=chatClean(String(v.m||'')).slice(0,80);r.bs.style.display='block';r.sayT=5}chatRender()}),
   D.onChildRemoved(q,s=>{const i=CHAT.findIndex(c=>c.id===s.key);if(i>=0)CHAT.splice(i,1);chatRender()}));
  NET.chatOffs.push(D.onValue(D.ref(NET.db,'mute/'+CL.user.uid),s=>{NET.muted=!!s.val();chatRender()},()=>{}))}
+function chatPop(v){if(G.mode!=='play')return;let b=$('#chatPop');if(!b){b=document.createElement('div');b.id='chatPop';document.body.appendChild(b)}
+ const e=document.createElement('div');e.innerHTML=`<b>${esc(String(v.n||'?'))}:</b>${esc(chatClean(String(v.m||'')))}`;b.appendChild(e);while(b.children.length>3)b.firstChild.remove();
+ setTimeout(()=>e.classList.add('out'),6000);setTimeout(()=>e.remove(),6600)}
 function chatStop(){NET.chatOffs.forEach(f=>{try{f()}catch(e){}});NET.chatOffs=[];CHAT.length=0}
 function chatRender(){const b=chatUI(),bt=$('#btnChat');if(bt){const i=bt.querySelector('i');i.textContent=NET.chatUnread>9?'9+':NET.chatUnread;i.style.display=NET.chatUnread&&!NET.chatOpen?'block':'none';bt.style.display=G.mode==='play'?'':'none'}
  b.classList.toggle('on',NET.chatOpen&&G.mode==='play');if(!NET.chatOpen)return;
