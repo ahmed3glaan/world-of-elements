@@ -129,10 +129,10 @@ async function loadAll(){
  for(const s of S.saves){const b=S.board[s.uid];s.user=b&&b.user||''}
 }
 function shell(){const u=auth.currentUser;$('#app').innerHTML=`<header><h1>لوحة تحكّم «عالم العناصر»</h1><div class="who"><span class="ltr">${esc(u.email)}</span><button class="btn sm" id="rf">↻ تحديث</button><a class="btn sm" href="./" target="_blank" style="text-decoration:none">فتح اللعبة</a><button class="btn sm" id="out">خروج</button></div></header>
- <nav>${[['home','نظرة عامّة'],['players','اللاعبون'],['flags','المخالفون'],['board','لوحة الأبطال'],['gifts','🎁 الهدايا والباقات'],['news','رسالة للاعبين']].map(([k,t])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${t}${k==='flags'&&Object.keys(S.flags).length?` (${Object.keys(S.flags).length})`:''}</button>`).join('')}</nav><main id="main"></main>`;
+ <nav>${[['home','نظرة عامّة'],['players','اللاعبون'],['flags','المخالفون'],['board','لوحة الأبطال'],['gifts','🎁 الهدايا والباقات'],['chat','💬 الدردشة'],['news','رسالة للاعبين']].map(([k,t])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${t}${k==='flags'&&Object.keys(S.flags).length?` (${Object.keys(S.flags).length})`:''}</button>`).join('')}</nav><main id="main"></main>`;
  $('#out').onclick=()=>Au.signOut(auth);$('#rf').onclick=refresh;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;shell()});
- ({home,players,flags,board,gifts,news})[S.tab]()}
+ chatOff();({home,players,flags,board,gifts,chat,news})[S.tab]()}
 async function refresh(){try{await loadAll();shell();toast('حُدّثت البيانات')}catch(e){toast('تعذّر التحميل: '+(e.code||e.message))}}
 
 function home(){const now=Date.now(),n=S.saves.length,d1=S.saves.filter(s=>now-s.at<864e5).length,d7=S.saves.filter(s=>now-s.at<7*864e5).length,h1=S.saves.filter(s=>now-s.at<36e5).length,fl=Object.keys(S.flags).length;
@@ -286,6 +286,43 @@ async function sendGift(){const g=S.gift,to=g.all?S.saves.map(s=>s.uid):g.to;if(
    await b.commit()}
   toast(`مُنحت الهديّة إلى ${fmt(to.length)} لاعب 🎁`);S.gift={to:[],all:false,items:{},note:'',pack:''};gifts()}
  catch(e){toast('تعذّر المنح: '+(e.code||e.message));btn.disabled=false;btn.textContent='🎁 امنح الآن'}}
+
+/* ===== الدردشة واللاعبون المتّصلون ===== */
+const RTDB_URL='https://world-of-elements-4d054-default-rtdb.europe-west1.firebasedatabase.app';
+const BAD_DEF=['كلب','حمار','حيوان','غبي','اهبل','عبيط','زفت','تافه','حقير','وسخ','قذر','خرا','زبالة','يلعن','لعنة','منيوك','شرموط','شرموطة','عرص','متناك','كس','طيز','زب','نيك','قحبة','fuck','shit','bitch','dick','pussy','asshole','bastard','slut','idiot','stupid'];
+const ZN={world:'بلدة الفجر',valley:'بلدة الوادي',frost:'بلدة الصقيع',ember:'بلدة الجمر',moon:'بلدة القمر'};
+let RD=null,RDB=null,COFF=[];
+async function rtdb(){if(RDB)return RDB;RD=await import(U('database'));if(window.__FBEMU){RDB=RD.getDatabase(app,'https://demo-woe-default-rtdb.firebaseio.com');RD.connectDatabaseEmulator(RDB,'127.0.0.1',9000)}else RDB=RD.getDatabase(app,RTDB_URL);return RDB}
+function chatOff(){COFF.forEach(f=>{try{f()}catch(e){}});COFF=[]}
+async function chat(){$('#main').innerHTML='<div class="card"><p class="empty">جارٍ التحميل…</p></div>';let db;
+ try{db=await rtdb()}catch(e){$('#main').innerHTML=`<div class="card"><p class="err">تعذّر الاتّصال بقاعدة الدردشة: ${esc(e.code||e.message)}</p></div>`;return}
+ let F={on:true,words:BAD_DEF.join('، ')},on={},mute={};
+ try{const [f,p,mu]=await Promise.all([RD.get(RD.ref(db,'cfg/filter')),RD.get(RD.ref(db,'p')),RD.get(RD.ref(db,'mute'))]);if(f.exists())F=f.val();on=p.val()||{};mute=mu.val()||{}}catch(e){toast('تعذّر التحميل: '+(e.code||e.message))}
+ const nOn=Object.values(on).reduce((a,z)=>a+Object.keys(z||{}).length,0);
+ $('#main').innerHTML=`<div class="split"><div class="card"><h3 class="sec">💬 الرسائل <span class="note" style="font-family:Tajawal">(تظهر هنا كما كتبها اللاعب، قبل الفلتر)</span></h3>
+  <div class="tools"><button class="btn red sm" id="cclr">امسح كلّ الدردشة</button><span class="note" id="ccount"></span></div><div id="cmsgs" style="max-height:560px;overflow:auto"></div></div>
+ <div><div class="card" style="margin-bottom:16px"><h3 class="sec">🚫 فلتر الألفاظ</h3>
+  <label class="chk"><input type="checkbox" id="fon" ${F.on!==false?'checked':''}> الفلتر مفعّل</label>
+  <p class="note" style="margin:0 0 6px">اكتب الكلمات الممنوعة مفصولةً بفاصلة أو بسطر جديد. تُستبدل الكلمة بنجوم (***) عند كلّ اللاعبين. وإن كتبتَ عبارةً من أكثر من كلمة تُخفى الرسالة كلّها.</p>
+  <textarea id="fw" style="min-height:150px">${esc(F.words||'')}</textarea>
+  <div class="tools" style="margin-top:8px"><button class="btn pri" id="fsv">احفظ الفلتر</button><button class="btn sm" id="fdef">استرجع القائمة الافتراضيّة</button></div></div>
+ <div class="card" style="margin-bottom:16px"><h3 class="sec">🟢 المتّصلون الآن (${fmt(nOn)})</h3>${nOn?Object.entries(on).map(([z,L])=>`<p style="margin:4px 0"><b>${esc(ZN[z]||z)}</b>: ${Object.values(L||{}).map(x=>`${esc(x.n||'?')} <span class="note">(${fmt(x.l)})</span>`).join('، ')}</p>`).join(''):'<p class="empty" style="padding:10px">لا أحد متّصل الآن.</p>'}</div>
+ <div class="card"><h3 class="sec">🔇 المكتومون</h3><div id="cmute"></div></div></div></div>`;
+ const drawMute=()=>{const L=Object.keys(mute);$('#cmute').innerHTML=L.length?`<table>${L.map(u=>{const s=S.saves.find(x=>x.uid===u)||{};return `<tr><td><b>${esc(s.name||mute[u].n||u.slice(0,8))}</b></td><td><button class="btn sm" data-um="${u}">ارفع الكتم</button></td></tr>`}).join('')}</table>`:'<p class="note">لا أحد مكتوم.</p>';
+  document.querySelectorAll('[data-um]').forEach(b=>b.onclick=async()=>{try{await RD.remove(RD.ref(db,'mute/'+b.dataset.um));delete mute[b.dataset.um];drawMute();drawMsgs();toast('رُفع الكتم')}catch(e){toast('تعذّر: '+(e.code||e.message))}})};
+ const M=[];const drawMsgs=()=>{const box=$('#cmsgs');if(!box)return;const atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-30;
+  $('#ccount').textContent=fmt(M.length)+' رسالة (آخر ١٥٠)';
+  box.innerHTML=M.length?`<table>${M.map(m=>`<tr><td style="white-space:nowrap"><b>${esc(m.n||'?')}</b>${mute[m.u]?' <span class="tag bad">مكتوم</span>':''}<div class="note">${ago(m.t)}</div></td><td style="word-break:break-word">${esc(m.m||'')}</td><td style="white-space:nowrap"><button class="btn sm red" data-cd="${m.id}">احذف</button> ${mute[m.u]?'':`<button class="btn sm" data-cm="${m.u}" data-cn="${esc(m.n||'')}">اكتمه</button>`}</td></tr>`).join('')}</table>`:'<p class="empty">لا رسائل.</p>';
+  if(atEnd)box.scrollTop=box.scrollHeight;
+  box.querySelectorAll('[data-cd]').forEach(b=>b.onclick=async()=>{try{await RD.remove(RD.ref(db,'chat/'+b.dataset.cd))}catch(e){toast('تعذّر: '+(e.code||e.message))}});
+  box.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{if(!confirm(`كتم «${b.dataset.cn}»؟ لن يستطيع الكتابة في الدردشة حتّى ترفع الكتم.`))return;try{await RD.set(RD.ref(db,'mute/'+b.dataset.cm),{n:b.dataset.cn.slice(0,24),at:RD.serverTimestamp()});mute[b.dataset.cm]={n:b.dataset.cn};drawMute();drawMsgs();toast('كُتم')}catch(e){toast('تعذّر: '+(e.code||e.message))}})};
+ drawMute();drawMsgs();
+ const q=RD.query(RD.ref(db,'chat'),RD.limitToLast(150));
+ COFF.push(RD.onChildAdded(q,s=>{M.push({id:s.key,...s.val()});if(M.length>150)M.shift();drawMsgs()}),RD.onChildRemoved(q,s=>{const i=M.findIndex(x=>x.id===s.key);if(i>=0)M.splice(i,1);drawMsgs()}));
+ $('#cclr').onclick=async()=>{if(!confirm('مسح كلّ رسائل الدردشة نهائيًّا؟'))return;try{await RD.remove(RD.ref(db,'chat'));M.length=0;drawMsgs();toast('مُسحت الدردشة')}catch(e){toast('تعذّر: '+(e.code||e.message))}};
+ $('#fdef').onclick=()=>{$('#fw').value=BAD_DEF.join('، ')};
+ $('#fsv').onclick=async()=>{const words=$('#fw').value.split(/[,\n،]+/).map(w=>w.trim()).filter(Boolean).join('، ').slice(0,8000);
+  try{await RD.set(RD.ref(db,'cfg/filter'),{on:$('#fon').checked,words});toast('حُفظ الفلتر؛ يسري فورًا عند كلّ اللاعبين')}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message))}}}
 
 Au.onAuthStateChanged(auth,async u=>{if(!u)return loginView();
  try{await loadAll();shell()}catch(e){await Au.signOut(auth);loginView(e.code==='permission-denied'?'هذا الحساب ليس حساب المشرف.':'تعذّر التحميل: '+(e.code||e.message))}});

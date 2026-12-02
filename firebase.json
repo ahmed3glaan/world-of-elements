@@ -10,7 +10,8 @@
       "functions/**",
       "firestore.rules",
       "README.md",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "database.rules.json"
     ],
     "headers": [
       {

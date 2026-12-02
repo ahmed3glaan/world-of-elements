@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261202174406">
+<meta name="woe-build" content="20261202180640">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4349,6 +4349,152 @@ if(location.protocol!=='file:'||window.__FBEMU)setTimeout(annCheck,4000);
 {const tb=$('.tools2');if(tb){const bt=document.createElement('button');bt.id='btnAcct';bt.textContent='☁️';bt.title='Account';bt.onclick=()=>openAcct();tb.appendChild(bt)}}
 renderAcct();if(location.protocol!=='file:'||window.__FBEMU)setTimeout(()=>fbInit().catch(()=>{}),1500);
 
+
+/* ===== اللعب الجماعيّ المباشر: يرى اللاعبون بعضهم في البلدة نفسها، ويتحدّثون، ويتقاتلون خارج المنطقة الآمنة ===== */
+Object.assign(STR.ar,{chatT:'الدردشة العامّة',chatPh:'اكتب رسالة…',chatSend:'أرسل',chatLogin:'سجّل الدخول بحسابك لترى اللاعبين الآخرين وتتحدّث معهم.',chatLoginB:'تسجيل الدخول',chatMuted:'أوقف المشرف كتابتك في الدردشة مؤقّتًا.',chatFast:'تمهّل قليلًا قبل الرسالة التالية.',chatErr:'تعذّر إرسال الرسالة.',chatEmpty:'لا رسائل بعد. ابدأ الحديث!',chatHere:'🟢 {0} في هذه البلدة',chatAway:'خارج البلدات لا ترى اللاعبين الآخرين',
+ netYou:'أنت',netJoin:'{0} دخل البلدة',netAtk:'⚔️ {0} يهاجمك!',netSafe:'لا قتال داخل البلدة؛ اخرج إلى المنطقة الخارجيّة',netTier:'لا يمكنك قتال لاعبٍ من مرحلةٍ أخرى',netWin:'هزمت {0}! ربحت {1} ذهبة',netLose:'هزمك {0} وأخذ منك {1} ذهبة.',netLoseAll:'هزمك {0} وأخذ كلّ ذهبك ({1}).',netFar:'ابتعد كثيرًا'});
+Object.assign(STR.en,{chatT:'Global chat',chatPh:'Type a message…',chatSend:'Send',chatLogin:'Sign in to see other players and chat with them.',chatLoginB:'Sign in',chatMuted:'A moderator has muted you for now.',chatFast:'Slow down a little.',chatErr:'Could not send the message.',chatEmpty:'No messages yet. Say hi!',chatHere:'🟢 {0} in this town',chatAway:'Other players are visible in towns only',
+ netYou:'You',netJoin:'{0} entered the town',netAtk:'⚔️ {0} is attacking you!',netSafe:'No fighting inside town; go to the outer area',netTier:'You cannot fight a player from another stage',netWin:'You beat {0}! You won {1} gold',netLose:'{0} defeated you and took {1} gold.',netLoseAll:'{0} defeated you and took all your gold ({1}).',netFar:'Too far'});
+{const st=document.createElement('style');st.textContent=`
+#chatBox{position:fixed;left:10px;top:150px;width:330px;max-height:300px;display:none;flex-direction:column;z-index:6;border-radius:14px;background:rgba(16,20,48,.86);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.4);font:500 13px Tajawal,sans-serif;color:#f6f3ff;backdrop-filter:blur(3px)}
+#chatBox.on{display:flex}
+#chatBox .ch{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
+#chatBox .ch b{font:400 17px Lalezar,Tajawal,sans-serif;color:#ffcf4a;flex:1}
+#chatBox .ch small{color:#9fe3b0;font-size:11px}
+#chatBox .ch button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer;padding:0 4px}
+#chatBox .cl{flex:1;overflow-y:auto;padding:6px 10px;display:flex;flex-direction:column;gap:3px;min-height:90px;max-height:200px}
+#chatBox .cl div{line-height:1.45;word-break:break-word}
+#chatBox .cl b{color:#9fd8ff;margin-inline-end:5px;cursor:default}
+#chatBox .cl .me b{color:#7dffa0}
+#chatBox .cl .e{color:#b4b9de;text-align:center;padding:12px 0}
+#chatBox form{display:flex;gap:6px;padding:7px 8px;border-top:1px solid rgba(255,255,255,.12)}
+#chatBox input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:9px;color:#fff;padding:6px 9px;font:inherit}
+#chatBox form button{border:0;border-radius:9px;padding:6px 12px;background:linear-gradient(180deg,#ffd970,#f0b52a);color:#2a1a00;font:700 13px Tajawal,sans-serif;cursor:pointer}
+#chatBox .cn{padding:10px;text-align:center;color:#b4b9de}
+#chatBox .cn button{margin-top:8px;border:0;border-radius:9px;padding:6px 14px;background:linear-gradient(180deg,#ffd970,#f0b52a);color:#2a1a00;font:700 13px Tajawal,sans-serif;cursor:pointer}
+#btnChat{position:relative}#btnChat i{position:absolute;top:-4px;inset-inline-end:-4px;min-width:16px;height:16px;border-radius:8px;background:#ff5d8f;color:#fff;font:700 10px/16px Tajawal,sans-serif;font-style:normal;display:none;padding:0 3px}
+.botl.net .bn{color:#ffe27a}
+.botl.net .bn::before{content:'👤 '}
+.mb.netb{display:none}
+@media (pointer:coarse){#chatBox{top:62px;width:250px;max-height:230px;zoom:.86}#chatBox .cl{max-height:130px}}
+`;document.head.appendChild(st)}
+const RTDB_URL='https://world-of-elements-4d054-default-rtdb.europe-west1.firebasedatabase.app';
+const NET={D:null,db:null,p:null,zone:null,ref:null,rp:{},offs:[],last:null,lastSend:0,as:0,actRef:null,chatOffs:[],chatUnread:0,chatOpen:false,filter:null,muted:false,uid:null,lastBy:null,hitIn:{},hitOut:0,warnT:0,atkMsg:{}};
+// فلتر الألفاظ: يضبطه المشرف من لوحة التحكّم
+const BAD_DEF=['كلب','حمار','حيوان','غبي','اهبل','عبيط','زفت','تافه','حقير','وسخ','قذر','خرا','زبالة','يلعن','لعنة','منيوك','شرموط','شرموطة','عرص','متناك','كس','طيز','زب','نيك','قحبة','fuck','shit','bitch','dick','pussy','asshole','bastard','slut','idiot','stupid'];
+const nNorm=s=>String(s||'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/(.)\1{2,}/g,'$1$1');
+function chatClean(m){const F=NET.filter||{on:true,words:BAD_DEF.join(',')};if(F.on===false)return m;
+ const W=String(F.words||'').split(/[,\n،]+/).map(w=>nNorm(w).trim()).filter(Boolean);if(!W.length)return m;
+ const one=new Set(W.filter(w=>!/\s/.test(w))),phr=W.filter(w=>/\s/.test(w));
+ const nm=nNorm(m);if(phr.some(p=>nm.includes(p)))return '****';
+ return m.split(/(\s+|[.,!?؟،؛:"'()\-_*]+)/).map(t=>{const n=nNorm(t).replace(/[^\p{L}\p{N}]/gu,'');if(!n)return t;const st=[n];for(const p of ['وال','بال','فال','لل','ال','يا','و','ف','ب','ل'])if(n.startsWith(p)&&n.length>p.length+1)st.push(n.slice(p.length));return st.some(x=>one.has(x))?'*'.repeat(Math.max(3,Math.min(6,t.length))):t}).join('')}
+async function netInit(){if(NET.p)return NET.p;NET.p=(async()=>{await fbInit();const D=await import(FBU('database'));NET.D=D;
+ if(window.__FBEMU){NET.db=D.getDatabase(CL.app,'https://demo-woe-default-rtdb.firebaseio.com');D.connectDatabaseEmulator(NET.db,'127.0.0.1',9000)}else NET.db=D.getDatabase(CL.app,RTDB_URL);
+ D.onValue(D.ref(NET.db,'cfg/filter'),s=>{NET.filter=s.val()||null;chatRender()},()=>{});return NET})();NET.p.catch(()=>{NET.p=null});return NET.p}
+function netZone(){if(G.mode!=='play'||!P||!CL.user||!NET.db)return null;if(INSIDE()||G.dg)return null;return BOT_TOWNS.includes(G.scene)?G.scene:null}
+function netInfo(){return{n:String(P.name||'?').slice(0,24),l:P.lvl,e:P.el.id,ap:JSON.stringify({...app}).slice(0,580),w:P.weapon,ar:P.armor,sh:P.shield,tr:playerTier(),mh:maxHp()}}
+function netJoin(z){const D=NET.D,uid=CL.user.uid;NET.uid=uid;NET.zone=z;NET.ref=D.ref(NET.db,`p/${z}/${uid}`);NET.last=null;NET.lastSend=0;
+ D.onDisconnect(NET.ref).remove().catch(()=>{});netSend(true);
+ const zr=D.ref(NET.db,'p/'+z);
+ NET.offs.push(D.onChildAdded(zr,s=>netUpsert(s.key,s.val(),true)),D.onChildChanged(zr,s=>netUpsert(s.key,s.val(),false)),D.onChildRemoved(zr,s=>netRemove(s.key)));
+ const hr=D.ref(NET.db,'h/'+uid);NET.offs.push(D.onChildAdded(hr,s=>{netEvent(s.val());D.remove(s.ref).catch(()=>{})}))}
+function netLeave(){const D=NET.D;NET.offs.forEach(f=>{try{f()}catch(e){}});NET.offs=[];
+ if(NET.ref){D.onDisconnect(NET.ref).cancel().catch(()=>{});D.remove(NET.ref).catch(()=>{})}NET.ref=null;NET.zone=null;
+ for(const k in NET.rp)netRemove(k)}
+function netSend(force){if(!NET.ref)return;const now=performance.now();
+ if(P.act&&P.act!==NET.actRef){NET.actRef=P.act;NET.as++}
+ const dyn={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round((P.yaw||0)*100)/100,s:Math.round((P.spd||0)*10)/10,a:P.act?String(P.act.type||'').slice(0,12):'',as:NET.as,hp:Math.max(0,Math.round(P.hp)),d:P.dead?1:0,sf:inSafe(P.x,P.z)?1:0};
+ const inf=netInfo(),sig=JSON.stringify(inf),L=NET.last;
+ const moved=!L||Math.abs(L.x-dyn.x)>.05||Math.abs(L.z-dyn.z)>.05||Math.abs(L.y-dyn.y)>.05||L.as!==dyn.as||L.hp!==dyn.hp||L.d!==dyn.d||L.sf!==dyn.sf||Math.abs(L.s-dyn.s)>.15;
+ if(!force&&!(moved&&now-NET.lastSend>200)&&now-NET.lastSend<4000&&L&&L.sig===sig)return;
+ NET.lastSend=now;const up={...dyn,t:NET.D.serverTimestamp()};if(!L||L.sig!==sig)Object.assign(up,inf);NET.last={...dyn,sig};
+ NET.D.update(NET.ref,up).catch(e=>console.warn('net',e))}
+function netUpsert(uid,d,added){if(!d||uid===NET.uid)return;let r=NET.rp[uid];
+ const sig=[d.ap,d.w,d.ar,d.sh,d.e].join('|');
+ if(!r){r=NET.rp[uid]={uid,d,x:d.x,z:d.z,yaw:d.y||0,spd:0,act:null,las:d.as,sig:null,g:null,ph:Math.random()*10};
+  const el=document.createElement('div');el.className='botl net';el.innerHTML='<span class="bn"></span><span class="bs"></span>';lab.appendChild(el);r.el=el;r.bn=el.querySelector('.bn');r.bs=el.querySelector('.bs');
+  const bar=document.createElement('div');bar.className='mb pvb netb';bar.innerHTML='<span class="mn"></span><span class="hb"><i></i></span>';lab.appendChild(bar);
+  r.m={pvp:true,net:true,rp:r,kind:'adventurer',boss:false,beast:false,lv:d.l||1,col:'#ffcf4a',g:null,bar,hbi:bar.querySelector('i'),x:d.x,z:d.z,y:groundY(d.x,d.z),hp:d.hp||1,maxHp:d.mh||1,dmg:0,xp:0,gold:0,spd:5,r:1,atkT:0,hitT:0,slowT:0,stun:0,yaw:d.y||0,state:'idle',guard:'pvpN',angry:false,elite:false};
+  if(!added||Date.now()-(d.t||0)<8000)toast(tr('netJoin',d.n||'?'))}
+ r.d=d;
+ if(r.sig!==sig){r.sig=sig;if(r.g){scene.remove(r.g)}let ap={};try{ap=JSON.parse(d.ap||'{}')}catch(e){}const el=ELS[d.e]||ELS.fire;
+  const g=buildHero({...app,...ap,el:d.e||'fire',accent:el.c});try{dressHero(g,d.ar|0,d.sh|0)}catch(e){}
+  const u=g.userData;if(u.sword){while(u.sword.children.length)u.sword.remove(u.sword.children[0]);const sw=buildSword(Math.max(0,Math.min(WEAPONS.length-1,d.w|0)));u.sword.add(sw);u.blade=sw.userData.blade}
+  g.position.set(r.x,groundY(r.x,r.z),r.z);scene.add(g);r.g=g;r.m.g=g;r.m.col=el.c}
+ r.bn.textContent=(d.n||'?')+' · '+tr('lvShort',d.l||1);r.m.bar.querySelector('.mn').innerHTML=`⚔️ ${esc(d.n||'?')} <b>${tr('lvShort',d.l||1)}</b>`;
+ r.m.lv=d.l||1;r.m.maxHp=d.mh||1;r.m.hp=Math.max(0,d.hp||0);r.m.dead=!!d.d;
+ if(d.as!==r.las){r.las=d.as;if(d.a)r.act={type:d.a,t:0,dur:.42}}
+ if(!d.d&&!G.mons.includes(r.m))G.mons.push(r.m);if(d.d)G.mons=G.mons.filter(x=>x!==r.m)}
+function netRemove(uid){const r=NET.rp[uid];if(!r)return;if(r.g)scene.remove(r.g);r.el.remove();r.m.bar.remove();G.mons=G.mons.filter(x=>x!==r.m);delete NET.rp[uid]}
+function netUpdate(dt){for(const k in NET.rp){const r=NET.rp[k],d=r.d;if(!r.g)continue;
+  const k2=Math.min(1,dt*10);r.x+=(d.x-r.x)*k2;r.z+=(d.z-r.z)*k2;if(Math.hypot(d.x-r.x,d.z-r.z)>12){r.x=d.x;r.z=d.z}r.yaw+=angTo(r.yaw,d.y||0)*k2;r.spd=lerp(r.spd,d.s||0,Math.min(1,dt*8));
+  if(r.act){r.act.t+=dt;if(r.act.t>=r.act.dur)r.act=null}
+  const y=groundY(r.x,r.z),dist=Math.hypot(r.x-P.x,r.z-P.z),near=dist<80&&!d.d;r.g.position.set(r.x,y,r.z);r.g.rotation.y=r.yaw;r.g.visible=near;if(near)animHero(r.g,dt,{spd:r.spd,act:r.act,t:G.t+r.ph});
+  const m=r.m;m.x=r.x;m.z=r.z;m.y=y;m.yaw=r.yaw;
+  if(r.sayT>0){r.sayT-=dt;if(r.sayT<=0)r.bs.style.display='none'}
+  const showBar=near&&dist<28&&!d.sf&&m.hp<m.maxHp;
+  if(near&&dist<30){const[x,yy,ok]=scr(r.x,y+2.55,r.z);r.el.style.display=ok&&!showBar?'flex':'none';if(ok)r.el.style.transform=`translate(-50%,-100%) translate(${x}px,${yy}px)`;
+   m.bar.style.display=ok&&showBar?'flex':'none';if(ok&&showBar){m.bar.style.transform=`translate(-50%,-100%) translate(${x}px,${yy}px)`;m.hbi.style.width=Math.max(0,m.hp/m.maxHp*100)+'%'}}
+  else{r.el.style.display='none';m.bar.style.display='none'}}}
+// الرهان بين لاعبَين حقيقيَّين بالقاعدة نفسها: المرحلة الأولى ١٠٠–١٢٠ … الخامسة ٢٠٠٠–٣٠٠٠
+function netStake(lv){const L=(P.lvl+lv)/2,R=[[1,25,100,120],[25,50,300,500],[50,75,700,1100],[75,100,1300,1900],[100,125,2000,3000]];let r=R[0];for(const x of R)if(L>=x[0])r=x;const f=clamp((L-r[0])/(r[1]-r[0]),0,1);return Math.round(r[2]+(r[3]-r[2])*f)}
+function netHit(m,d,o){if(o&&o.ally)return;const r=m.rp,rd=r.d;if(!NET.ref||P.dead||rd.d)return;const now=performance.now();
+ if(inSafe(P.x,P.z)||rd.sf){if(now-NET.warnT>3000){NET.warnT=now;toast(tr('netSafe'))}return}
+ if((rd.tr|0)!==playerTier()){if(now-NET.warnT>3000){NET.warnT=now;toast(tr('netTier'))}return}
+ if(Math.hypot(m.x-P.x,m.z-P.z)>7||now-NET.hitOut<120)return;NET.hitOut=now;
+ const dmg=Math.max(1,Math.min(5000,Math.round(d*.6)));
+ NET.D.push(NET.D.ref(NET.db,'h/'+r.uid),{f:NET.uid,n:String(P.name||'?').slice(0,24),d:dmg,t:NET.D.serverTimestamp()}).catch(()=>{});
+ m.hitT=.15;ftext(m.x,m.y+2.4,m.z,String(dmg),'#ffffff');burst(m.x,m.y+1.2,m.z,6,[m.col,'#ffffff'],3.5,.3,.45)}
+function netEvent(ev){if(!ev||!P)return;if(ev.t&&Date.now()-ev.t>15000)return;
+ if(ev.k){const g=Math.max(0,Math.min(3000,Math.floor(ev.g||0)));P.gold+=g;try{gainXp(Math.round(need(P.lvl)*.08))}catch(e){}sfx('ach');burst(P.x,P.y+1.3,P.z,22,['#ffcf4a','#ffffff'],5,.8,.7,2);toast(tr('netWin',ev.n||'?',g));saveGame();return}
+ const r=NET.rp[ev.f];if(!r||P.dead||G.mode!=='play')return;const now=performance.now();
+ if(inSafe(P.x,P.z)||r.d.sf||(r.d.tr|0)!==playerTier()||Math.hypot(r.x-P.x,r.z-P.z)>8)return;
+ if(now-(NET.hitIn[ev.f]||0)<110)return;NET.hitIn[ev.f]=now;
+ if(!NET.atkMsg[ev.f]||now-NET.atkMsg[ev.f]>20000){toast(tr('netAtk',r.d.n||'?'));sfx('hurt')}NET.atkMsg[ev.f]=now;
+ NET.lastBy={r,t:Date.now()};hurt(Math.max(1,Math.min(5000,ev.d|0)),r.m)}
+function netLose(r){const stake=netStake(r.d.l||1),paid=Math.min(P.gold,stake);P.gold-=paid;let msg=paid>=stake?tr('netLose',r.d.n||'?',paid):tr('netLoseAll',r.d.n||'?',paid);
+ if(paid<stake*.5&&P.gold===0)msg+=' '+_dpP();
+ if(NET.D)NET.D.push(NET.D.ref(NET.db,'h/'+r.uid),{f:NET.uid,n:String(P.name||'?').slice(0,24),k:1,g:paid,t:NET.D.serverTimestamp()}).catch(()=>{});
+ saveGame();return msg}
+{const _hitNet=hitMon;hitMon=function(m,d,slow,o){if(m&&m.net){netHit(m,d,o);return}return _hitNet(m,d,slow,o)}}
+{const _killNet=kill;kill=function(m){if(m&&m.net)return;return _killNet(m)}}
+{const _dpNet=deathPenalty;deathPenalty=function(){const lb=NET.lastBy;if(lb&&Date.now()-lb.t<5000){NET.lastBy=null;return netLose(lb.r)}return _dpNet()}}
+// الدردشة
+const CHAT=[];
+function chatUI(){let b=$('#chatBox');if(b)return b;b=document.createElement('div');b.id='chatBox';document.body.appendChild(b);
+ const tb=$('.tools2');if(tb&&!$('#btnChat')){const bt=document.createElement('button');bt.id='btnChat';bt.innerHTML='💬<i></i>';bt.title='Chat';bt.onclick=()=>chatToggle();tb.appendChild(bt)}return b}
+function chatToggle(on){NET.chatOpen=on==null?!NET.chatOpen:on;if(NET.chatOpen){NET.chatUnread=0;netInit().then(chatListen).catch(()=>{})}chatRender();if(NET.chatOpen){const i=$('#chatIn');if(i&&!matchMedia('(pointer:coarse)').matches)i.focus()}}
+function chatListen(){if(NET.chatOffs.length||!CL.user||!NET.db)return;const D=NET.D,q=D.query(D.ref(NET.db,'chat'),D.limitToLast(40));
+ NET.chatOffs.push(D.onChildAdded(q,s=>{const v=s.val()||{};CHAT.push({id:s.key,...v});if(CHAT.length>60)CHAT.shift();
+   if(!NET.chatOpen&&v.u!==NET.uid&&Date.now()-(v.t||0)<60000)NET.chatUnread++;const r=NET.rp[v.u];if(r&&Date.now()-(v.t||0)<15000){r.bs.textContent=chatClean(String(v.m||'')).slice(0,80);r.bs.style.display='block';r.sayT=5}chatRender()}),
+  D.onChildRemoved(q,s=>{const i=CHAT.findIndex(c=>c.id===s.key);if(i>=0)CHAT.splice(i,1);chatRender()}));
+ NET.chatOffs.push(D.onValue(D.ref(NET.db,'mute/'+CL.user.uid),s=>{NET.muted=!!s.val();chatRender()},()=>{}))}
+function chatStop(){NET.chatOffs.forEach(f=>{try{f()}catch(e){}});NET.chatOffs=[];CHAT.length=0}
+function chatRender(){const b=chatUI(),bt=$('#btnChat');if(bt){const i=bt.querySelector('i');i.textContent=NET.chatUnread>9?'9+':NET.chatUnread;i.style.display=NET.chatUnread&&!NET.chatOpen?'block':'none';bt.style.display=G.mode==='play'?'':'none'}
+ b.classList.toggle('on',NET.chatOpen&&G.mode==='play');if(!NET.chatOpen)return;
+ const n=Object.keys(NET.rp).length+1,head=`<div class="ch"><b>💬 ${tr('chatT')}</b><small>${NET.zone?tr('chatHere',n):tr('chatAway')}</small><button data-cx title="✕">✕</button></div>`;
+ if(!CL.user){b.innerHTML=head+`<div class="cn">${tr('chatLogin')}<br><button data-lg>${tr('chatLoginB')}</button></div>`;b.querySelector('[data-lg]').onclick=()=>openAcct()}
+ else{const keep=$('#chatIn')?$('#chatIn').value:'';const foc=document.activeElement&&document.activeElement.id==='chatIn';
+  b.innerHTML=head+`<div class="cl">${CHAT.length?CHAT.map(c=>`<div class="${c.u===NET.uid?'me':''}"><b>${esc(c.u===NET.uid?tr('netYou'):String(c.n||'?'))}:</b>${esc(chatClean(String(c.m||'')))}</div>`).join(''):`<div class="e">${tr('chatEmpty')}</div>`}</div>`+
+   (NET.muted?`<div class="cn">${tr('chatMuted')}</div>`:`<form><input id="chatIn" maxlength="200" autocomplete="off" placeholder="${tr('chatPh')}"><button>${tr('chatSend')}</button></form>`);
+  const cl=b.querySelector('.cl');cl.scrollTop=cl.scrollHeight;const f=b.querySelector('form');
+  if(f){const i=f.querySelector('input');i.value=keep;if(foc){i.focus();i.setSelectionRange(keep.length,keep.length)}f.onsubmit=e=>{e.preventDefault();chatSend(i.value)};i.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){i.blur();chatToggle(false)}};i.onkeyup=e=>e.stopPropagation()}}
+ b.querySelector('[data-cx]').onclick=()=>chatToggle(false)}
+async function chatSend(txt){txt=String(txt||'').replace(/\s+/g,' ').trim().slice(0,200);if(!txt||!CL.user||NET.muted)return;
+ if(performance.now()-(NET.chatT||0)<1600){toast(tr('chatFast'));return}NET.chatT=performance.now();
+ const D=NET.D,m=chatClean(txt),key=D.push(D.ref(NET.db,'chat')).key,uid=CL.user.uid;
+ try{await D.update(D.ref(NET.db),{[`chat/${key}`]:{u:uid,n:String(P&&P.name||acctName(CL.user)||'?').slice(0,24),m,t:D.serverTimestamp()},[`ct/${uid}`]:D.serverTimestamp()});const i=$('#chatIn');if(i)i.value=''}
+ catch(e){toast(NET.muted?tr('chatMuted'):tr('chatErr'))}}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||G.mode!=='play')return;if(e.code==='Enter'&&!modal.classList.contains('on')){e.preventDefault();chatToggle(true);setTimeout(()=>{const i=$('#chatIn');if(i)i.focus()},30)}});
+// الحلقة: الانضمام إلى البلدة ومغادرتها، وإرسال الحركة، ورسم الآخرين
+{const _uPvN=updPvp;updPvp=function(dt){_uPvN(dt);try{
+ if(CL.user&&!NET.p)netInit().catch(()=>{});
+ if(NET.uid&&(!CL.user||CL.user.uid!==NET.uid)){netLeave();chatStop();NET.uid=null}
+ const z=netZone();if(z!==NET.zone){if(NET.zone)netLeave();if(z)netJoin(z)}
+ if(NET.zone){netSend(false);netUpdate(dt)}
+ if(CL.user&&NET.db&&!NET.chatOffs.length)chatListen();
+ const sg=[NET.chatOpen,G.mode,!!CL.user,NET.zone,Object.keys(NET.rp).length].join('|');if(sg!==NET.csig){NET.csig=sg;chatRender()}}catch(e){console.warn('net',e)}}}
+setTimeout(()=>{chatUI();chatRender()},1500);
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});

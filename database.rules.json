@@ -1,0 +1,55 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "p": {
+      ".read": "auth != null",
+      "$zone": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && $zone.matches(/^(world|valley|frost|ember|moon)$/)",
+          ".validate": "newData.hasChildren(['x', 'z']) && newData.child('x').isNumber() && newData.child('z').isNumber()",
+          "n": { ".validate": "newData.isString() && newData.val().length <= 24" },
+          "ap": { ".validate": "newData.isString() && newData.val().length <= 600" },
+          "l": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000" },
+          "hp": { ".validate": "newData.isNumber()" },
+          "mh": { ".validate": "newData.isNumber()" },
+          "a": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "e": { ".validate": "newData.isString() && newData.val().length <= 12" }
+        }
+      }
+    },
+    "h": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.child('f').val() == auth.uid) || (auth.uid == $uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['f', 't']) && (!newData.child('d').exists() || (newData.child('d').isNumber() && newData.child('d').val() >= 0 && newData.child('d').val() <= 5000)) && (!newData.child('g').exists() || (newData.child('g').isNumber() && newData.child('g').val() >= 0 && newData.child('g').val() <= 3000))"
+        }
+      }
+    },
+    "chat": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'a.aglaan1981@gmail.com' || auth.token.email == 'a.aglaan27@gmail.com')",
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('u').val() == auth.uid && !root.child('mute/' + auth.uid).exists() && (!root.child('ct/' + auth.uid).exists() || root.child('ct/' + auth.uid).val() <= now - 1500)",
+        ".validate": "newData.hasChildren(['u', 'n', 'm', 't']) && newData.child('m').isString() && newData.child('m').val().length >= 1 && newData.child('m').val().length <= 200 && newData.child('n').isString() && newData.child('n').val().length <= 24 && newData.child('t').val() == now"
+      }
+    },
+    "ct": {
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.val() == now"
+      }
+    },
+    "mute": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'a.aglaan1981@gmail.com' || auth.token.email == 'a.aglaan27@gmail.com')"
+      }
+    },
+    "cfg": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'a.aglaan1981@gmail.com' || auth.token.email == 'a.aglaan27@gmail.com')"
+    }
+  }
+}
