@@ -78,6 +78,19 @@ textarea{width:100%;min-height:90px;resize:vertical}
 label.chk{display:flex;gap:8px;align-items:center;margin:10px 0}
 .note{color:var(--mute);font-size:13px}
 .prev{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(255,207,74,.12);border:1px solid rgba(255,207,74,.45);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:rgba(255,207,74,.12);border:1px solid rgba(255,207,74,.35);font-size:13px;font-weight:700}
+.chip button{background:none;border:0;padding:0;color:var(--red);font-weight:900}
+.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.ed .box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ed .box h4{margin:0 0 6px;font-size:14px;color:var(--gold)}
+.ed .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ed select,.ed input,.gf input,.gf select{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;color:inherit;padding:6px 10px;font:inherit;max-width:100%}
+.ed select{flex:1;min-width:140px}.ed input[type=number]{width:90px}
+.plist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.plist label{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.plist label:hover{background:rgba(255,255,255,.04)}
+h3.sec{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:20px;color:var(--gold);margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -99,7 +112,9 @@ const ago=ms=>{if(!ms)return '—';const s=(Date.now()-ms)/1000;if(s<60)return '
 const tms=t=>t&&t.toMillis?t.toMillis():0;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 
-const S={tab:'home',saves:[],flags:{},board:{},sort:{k:'at',up:false},q:''};
+const S={tab:'home',saves:[],flags:{},board:{},sort:{k:'at',up:false},q:'',gift:{to:[],all:false,items:{},note:'',pack:''},packs:{},grants:[],pq:'',pk:null};
+// كتالوج أشياء اللعبة (مستخرَج من اللعبة نفسها)
+const CAT={"w":["سيف فولاذيّ قصير","سيف الحديد الطويل","سيف الفارس","ناب التنّين","سيف ضوء القمر","نصل الصقيع","حدّ الجحيم","حاصد الكسوف","خنجر العفريت الصدئ","فأس الأورك","هراوة الغول","سيف العظام","نصل الفارس الأسود","ساطور غول الثلج","سيف الشيطان","نصل الفراغ","عصا المتدرّب","عصا البلّور","عصا اللهب القديمة","عصا ضوء القمر","صولجان الصقيع","عصا الجحيم","صولجان الكسوف","نصل السمّ","نصل الحطّاب","عصا البلّوط","سيف الدمار","كاتانا الساكورا","عصا الزنبق","مخلب الصقيع","سيف العاصفة الثلجيّة","صولجان الزنبقة البيضاء","حدّ البركان","ساطور السبَج","عصا زهرة النار","نصل الكسوف الأعظم","سيف الظلّ السامّ","صولجان القمر الأعظم","سيف الفضّة الزرقاء","كاتانا الميثريل","عصا الفضّة","سيف الشمس الذهبيّة","ساطور السبج الملكيّ","صولجان الذهب","نصل الياقوت الدامي","كاتانا القمر الخرافيّة","عصا النجمة الحمراء","سيف قلب النجم","نصل الأدامنتيوم الأوّل","عصا الخلق"],"a":["ثياب السفر","درع جلديّ","درع الزَّرَد","درع الفارس","درع حراشف التنّين","درع حارس الصقيع","درع الصهارة","وشاح القمر"],"s":["بلا ترس","ترس خشبيّ","ترس حديديّ","ترس الفارس","ترس التنّين","ترس الجليد","ترس السبَج","ترس الكسوف"],"food":["رغيف خبز","شاي الأعشاب","كرة الأرز","شاي الساكورا","حساء الشمال الساخن","حليب الزنجبيل","لحم مشويّ على الجمر","شاي اللهب","كعكة القمر","شاي النجوم","إكسير الشفاء الكامل","إكسير الريح","إكسير الحياة","إكسير القوّة","إكسير الحماية","إكسير التجدّد","إكسير الصفاء","إكسير البرق","إكسير الجبابرة","إكسير الصخر","إكسير الشفاء الأعظم","إكسير البعث"],"mats":{"iron":"حديد خام","oak":"خشب البلّوط","shade":"عشب الظلّ السامّ","silver":"فضّة خام","sakuraW":"خشب الساكورا","venom":"زنبق السمّ","frostIron":"حديد الصقيع","pineW":"لبّ الصنوبر","frostLily":"زنبقة الثلج","obsidian":"حجر السبَج","charW":"خشب الفحم","fireBloom":"زهرة النار","moonstone":"حجر القمر","crystalW":"خشب البلّور","orchid":"سحلبيّة الظلّ","copper":"نحاس","mithril":"ميثريل","gold":"ذهب خام","ruby":"ياقوت أحمر","adamant":"أدامنتيوم","starCore":"قلب النجم"},"stones":{"c":"حجر الترويض","s":"الحجر الفضّيّ","g":"الحجر الذهبيّ","d":"حجر التنين"},"horses":{"shorse":"حصان بنّيّ","rhorse":"الحصان الملكيّ الأبيض","whorse":"حصان برّيّ","mhorse":"الحصان الفضّيّ","h_pony":"مُهر بنّيّ صغير","h_brown":"حصان بنّيّ","h_chest":"حصان كستنائيّ","h_bay":"حصان كُمَيت","h_dapple":"حصان رماديّ مرقّط","h_grey":"حصان الصقيع الرماديّ","h_black":"الحصان الأدهم","h_fire":"حصان الجمر","h_silver":"الحصان الفضّيّ","h_moon":"حصان القمر الأبيض"},"pets":{"wolf":"ذئب","boar":"خنزير برّيّ","bear":"دبّ الغابة","dwolf":"ذئب الظلام","aboar":"خنزير مدرّع","gbear":"الدبّ الأشيب","iwolf":"ذئب الجليد","ibear":"دبّ الثلج","frostKing":"ملك الصقيع","hound":"كلب الجحيم","lboar":"خنزير الحمم","swolf":"ذئب الظلّ","vbear":"دبّ الفراغ","eclipse":"ذئب الكسوف","bearLord":"سيّد الدببة","grizzlyLord":"الدبّ الأشيب العظيم","hellAlpha":"زعيم كلاب الجحيم","voidKing":"ملك الفراغ","horse":"horse","pup":"جرو الذئب","mwolf":"ذئب القمر","mboar":"خنزير البلّور","whorse":"حصان برّيّ","mbear":"دبّ الأرواح","mhorse":"الحصان الفضّيّ","tbear":"ملك الدببة القديم","awolf":"ألفا الذئاب","shorse":"حصان بنّيّ","rhorse":"الحصان الملكيّ الأبيض","skyDrake":"تنين الغيم","stormDragon":"تنين العاصفة","fireDragon":"تنين النار","goldDragon":"التنين الذهبيّ","h_pony":"مُهر بنّيّ صغير","h_brown":"حصان بنّيّ","h_chest":"حصان كستنائيّ","h_bay":"حصان كُمَيت","h_dapple":"حصان رماديّ مرقّط","h_grey":"حصان الصقيع الرماديّ","h_black":"الحصان الأدهم","h_fire":"حصان الجمر","h_silver":"الحصان الفضّيّ","h_moon":"حصان القمر الأبيض"},"herbs":{"world":"عشبة الشفاء","valley":"زهرة الساكورا","frost":"زهرة الثلج","ember":"جذر الجمر","moon":"زهرة القمر"}};
 
 function loginView(msg){$('#app').innerHTML=`<div class="login card"><h1>لوحة التحكّم</h1><p>«عالم العناصر» — للمشرف فقط.</p>
  <button class="btn pri gbtn" id="g"><b>G</b> الدخول بحساب جوجل</button><p class="err">${esc(msg||'')}</p>
@@ -114,10 +129,10 @@ async function loadAll(){
  for(const s of S.saves){const b=S.board[s.uid];s.user=b&&b.user||''}
 }
 function shell(){const u=auth.currentUser;$('#app').innerHTML=`<header><h1>لوحة تحكّم «عالم العناصر»</h1><div class="who"><span class="ltr">${esc(u.email)}</span><button class="btn sm" id="rf">↻ تحديث</button><a class="btn sm" href="./" target="_blank" style="text-decoration:none">فتح اللعبة</a><button class="btn sm" id="out">خروج</button></div></header>
- <nav>${[['home','نظرة عامّة'],['players','اللاعبون'],['flags','المخالفون'],['board','لوحة الأبطال'],['news','رسالة للاعبين']].map(([k,t])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${t}${k==='flags'&&Object.keys(S.flags).length?` (${Object.keys(S.flags).length})`:''}</button>`).join('')}</nav><main id="main"></main>`;
+ <nav>${[['home','نظرة عامّة'],['players','اللاعبون'],['flags','المخالفون'],['board','لوحة الأبطال'],['gifts','🎁 الهدايا والباقات'],['news','رسالة للاعبين']].map(([k,t])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${t}${k==='flags'&&Object.keys(S.flags).length?` (${Object.keys(S.flags).length})`:''}</button>`).join('')}</nav><main id="main"></main>`;
  $('#out').onclick=()=>Au.signOut(auth);$('#rf').onclick=refresh;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;shell()});
- ({home,players,flags,board,news})[S.tab]()}
+ ({home,players,flags,board,gifts,news})[S.tab]()}
 async function refresh(){try{await loadAll();shell();toast('حُدّثت البيانات')}catch(e){toast('تعذّر التحميل: '+(e.code||e.message))}}
 
 function home(){const now=Date.now(),n=S.saves.length,d1=S.saves.filter(s=>now-s.at<864e5).length,d7=S.saves.filter(s=>now-s.at<7*864e5).length,h1=S.saves.filter(s=>now-s.at<36e5).length,fl=Object.keys(S.flags).length;
@@ -178,14 +193,99 @@ async function detail(uid){const s=S.saves.find(x=>x.uid===uid)||{uid},f=S.flags
  <span>العنصر</span><b>${esc(ELS[p.el||s.el]||'—')}</b><span>المستوى</span><b>${fmt(p.lvl||s.lvl)}</b><span>الذهب</span><b>${fmt(p.gold||s.gold)}</b><span>الخبرة</span><b>${fmt(p.xp)}</b>
  <span>الوحوش المهزومة</span><b>${fmt(p.kills)}</b><span>الحيوانات الأليفة</span><b>${fmt((p.pets||[]).length)}</b><span>الخيول</span><b>${fmt((p.horses||[]).length)}</b><span>أفضل طابق في البرج</span><b>${fmt(p.towerBest)}</b>
  <span>آخر ظهور</span><b>${ago(s.at)}</b><span>لوحة الأبطال</span><b>${f?'<span class="tag bad">مخالف: '+esc(REASONS[f.reason]||f.reason)+'</span>':b?`المركز ${fmt(rank)}`:'—'}</b></div>
- <div class="tools">${f?`<button class="btn" id="dun">ارفع المخالفة</button>`:`<button class="btn red" id="dk">أبعِده عن اللوحة</button>`}</div>
+ <div class="tools"><button class="btn pri" id="dg">🎁 امنحه هديّة</button>${f?`<button class="btn" id="dun">ارفع المخالفة</button>`:`<button class="btn red" id="dk">أبعِده عن اللوحة</button>`}</div>
  <p class="note">ملاحظة: التعديل على حفظ اللاعب نفسه غير متاح من هنا عمدًا، حتّى لا يضيع تقدّمه بالخطأ.</p>`;
  dr.classList.add('on');$('#dx').onclick=()=>dr.classList.remove('on');
- const un=$('#dun');if(un)un.onclick=()=>unflag(uid);const k=$('#dk');if(k)k.onclick=()=>kick(uid)}
+ $('#dg').onclick=()=>{S.gift.to=[uid];S.gift.all=false;S.tab='gifts';dr.classList.remove('on');shell()};const un=$('#dun');if(un)un.onclick=()=>unflag(uid);const k=$('#dk');if(k)k.onclick=()=>kick(uid)}
 
 async function unflag(uid){try{await F.deleteDoc(F.doc(db,'flags',uid));delete S.flags[uid];$('#drawer').classList.remove('on');toast('رُفعت المخالفة؛ سيعود إلى اللوحة مع حفظه التالي');shell()}catch(e){toast('تعذّر: '+(e.code||e.message))}}
 async function kick(uid){const s=S.saves.find(x=>x.uid===uid)||S.board[uid]||{};if(!confirm(`إبعاد «${s.name||uid}» عن لوحة الأبطال؟`))return;
  try{await F.setDoc(F.doc(db,'flags',uid),{reason:'admin',lvl:s.lvl||0,gold:s.gold||0,at:F.serverTimestamp()});await F.deleteDoc(F.doc(db,'players',uid));S.flags[uid]={reason:'admin',lvl:s.lvl,gold:s.gold,at:Date.now()};delete S.board[uid];$('#drawer').classList.remove('on');toast('أُبعد عن اللوحة');shell()}catch(e){toast('تعذّر: '+(e.code||e.message))}}
+
+/* ===== الهدايا والباقات ===== */
+const GT=[['w','⚔️ الأسلحة','list',CAT.w],['a','🛡️ الدروع','list',CAT.a],['s','🔰 التروس','list',CAT.s],['horses','🐎 الخيول','list',CAT.horses],
+ ['pets','🐾 الحيوانات الأليفة','pet',CAT.pets],['food','🍞 الطعام','qty',CAT.food],['mats','⛏️ الخامات','qty',CAT.mats],['stones','💎 أحجار الترويض','qty',CAT.stones],['herbs','🌿 الأعشاب','qty',CAT.herbs]];
+const opts=src=>Array.isArray(src)?src.map((n,i)=>[String(i),n]):Object.entries(src);
+const lab=(src,k)=>Array.isArray(src)?src[Number(k)]:src[k];
+// وصف محتوى الهديّة في سطر
+function itemsText(it){it=it||{};const L=[];if(it.gold)L.push('💰 '+fmt(it.gold)+' ذهبة');if(it.lvl)L.push('⭐ +'+fmt(it.lvl)+' مستوى');
+ for(const [k,t,kind,src] of GT){const v=it[k];if(!v)continue;const ic=t.split(' ')[0];
+  if(kind==='list')v.forEach(x=>L.push(ic+' '+(lab(src,x)||x)));
+  else if(kind==='pet')v.forEach(o=>L.push(ic+' '+(lab(src,o.k)||o.k)+' (مستوى '+fmt(o.lv)+')'));
+  else Object.entries(v).forEach(([x,n])=>L.push(ic+' '+(lab(src,x)||x)+' ×'+fmt(n)))}
+ return L}
+const itemsEmpty=it=>!itemsText(it).length;
+// محرّر محتوى الهديّة أو الباقة
+function editor(box,it,onCh){const ch=()=>{onCh&&onCh();draw()};
+ function draw(){box.innerHTML=`<div class="ed">
+  <div class="box"><h4>💰 ذهب و⭐ مستويات</h4><div class="row"><span>ذهب</span><input type="number" min="0" max="5000000" step="100" data-n="gold" value="${it.gold||''}" placeholder="0"><span>مستويات تُضاف</span><input type="number" min="0" max="200" data-n="lvl" value="${it.lvl||''}" placeholder="0"></div><p class="note" style="margin:6px 0 0">الذهب حتّى ٥٬٠٠٠٬٠٠٠ والمستويات حتّى ٢٠٠ في الهديّة الواحدة.</p></div>
+  ${GT.map(([k,t,kind,src])=>`<div class="box"><h4>${t}</h4><div class="row"><select data-s="${k}">${opts(src).map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>${kind==='pet'?`<span>مستوى</span><input type="number" min="1" max="1000" value="1" data-l="${k}">`:kind==='qty'?`<span>العدد</span><input type="number" min="1" max="999" value="1" data-q="${k}">`:''}<button class="btn sm" data-add="${k}">أضف</button></div>
+   <div class="chips">${kind==='list'?(it[k]||[]).map((x,i)=>`<span class="chip">${esc(lab(src,x)||x)}<button data-rm="${k}" data-i="${i}" title="احذف">✕</button></span>`).join(''):kind==='pet'?(it[k]||[]).map((o,i)=>`<span class="chip">${esc(lab(src,o.k)||o.k)} · مستوى ${fmt(o.lv)}<button data-rm="${k}" data-i="${i}">✕</button></span>`).join(''):Object.entries(it[k]||{}).map(([x,n])=>`<span class="chip">${esc(lab(src,x)||x)} ×${fmt(n)}<button data-rm="${k}" data-x="${esc(x)}">✕</button></span>`).join('')}</div></div>`).join('')}</div>`;
+  box.querySelectorAll('[data-n]').forEach(e=>e.oninput=()=>{const n=Math.max(0,Math.min(Number(e.max),Math.floor(Number(e.value)||0)));if(n)it[e.dataset.n]=n;else delete it[e.dataset.n];onCh&&onCh()});
+  box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,[,,kind]=GT.find(g=>g[0]===k),v=box.querySelector(`[data-s="${k}"]`).value;
+   if(kind==='list'){const x=k==='horses'?v:Number(v);it[k]=it[k]||[];if(!it[k].includes(x))it[k].push(x)}
+   else if(kind==='pet'){const lv=Math.max(1,Math.min(1000,Math.floor(Number(box.querySelector(`[data-l="${k}"]`).value)||1)));it[k]=it[k]||[];if(it[k].length<20)it[k].push({k:v,lv})}
+   else{const n=Math.max(1,Math.min(999,Math.floor(Number(box.querySelector(`[data-q="${k}"]`).value)||1))),x=k==='food'?String(Number(v)):v;it[k]=it[k]||{};it[k][x]=Math.min(999,(it[k][x]||0)+n)}
+   ch()});
+  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;if(b.dataset.x!=null){delete it[k][b.dataset.x];if(!Object.keys(it[k]).length)delete it[k]}else{it[k].splice(Number(b.dataset.i),1);if(!it[k].length)delete it[k]}ch()})}
+ draw()}
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+async function loadGifts(){const[pk,gr]=await Promise.all([F.getDocs(F.collection(db,'packs')),F.getDocs(F.query(F.collection(db,'grants'),F.orderBy('at','desc'),F.limit(100)))]);
+ S.packs={};pk.forEach(d=>S.packs[d.id]={...d.data(),at:tms(d.data().at)});
+ S.grants=[];gr.forEach(d=>S.grants.push({id:d.id,...d.data(),at:tms(d.data().at),doneAt:tms(d.data().doneAt)}))}
+async function gifts(){$('#main').innerHTML='<div class="card"><p class="empty">جارٍ التحميل…</p></div>';
+ try{await loadGifts()}catch(e){$('#main').innerHTML=`<div class="card"><p class="err">تعذّر تحميل الهدايا: ${esc(e.code||e.message)}</p></div>`;return}
+ const g=S.gift,P=Object.entries(S.packs).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ar'));
+ $('#main').innerHTML=`<div class="card gf" style="margin-bottom:16px"><h3 class="sec">🎁 امنح هديّة</h3>
+  <div class="split"><div><b>لمن؟</b>
+   <label class="chk"><input type="checkbox" id="gall" ${g.all?'checked':''}> كلّ اللاعبين المسجّلين (${fmt(S.saves.length)})</label>
+   <div id="gto"></div>
+   <input id="gq" placeholder="ابحث عن لاعب بالاسم أو اسم المستخدم…" value="${esc(S.pq)}" style="width:100%;margin-top:8px" ${g.all?'disabled':''}>
+   <div class="plist" id="gpl"></div></div>
+  <div><b>من باقة جاهزة (اختياريّ)</b><div class="tools" style="margin-top:8px"><select id="gpk"><option value="">— بلا باقة —</option>${P.map(([id,p])=>`<option value="${id}" ${g.pack===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select><span class="note">اختيار باقة يملأ المحتوى بالأسفل، ويمكنك تعديله.</span></div>
+   <b>رسالة تظهر للّاعب مع الهديّة (اختياريّ)</b><textarea id="gn" maxlength="200" placeholder="مثال: شكرًا لأنّك من أوائل اللاعبين!" style="min-height:70px;margin-top:6px">${esc(g.note)}</textarea></div></div>
+  <h4 style="margin:14px 0 8px">محتوى الهديّة</h4><div id="ged"></div>
+  <div class="prev" id="gsum"></div>
+  <div class="tools" style="margin-top:12px"><button class="btn pri" id="gsend">🎁 امنح الآن</button><button class="btn" id="gclr">تفريغ</button><button class="btn" id="gsave">احفظها باقةً جديدة</button></div>
+  <p class="note">تصل الهديّة إلى اللاعب حين يفتح اللعبة وهو مسجّل الدخول بحسابه، وتُضاف إلى حسابه مرّةً واحدة. اللاعب بلا حساب لا تصله الهدايا.</p></div>
+ <div class="split"><div class="card"><h3 class="sec">📦 الباقات</h3>${P.length?`<table><tr><th>الباقة</th><th>المحتوى</th><th></th></tr>${P.map(([id,p])=>`<tr><td><b>${esc(p.name)}</b></td><td class="note">${itemsText(p.items).map(esc).join(' · ')}</td><td style="white-space:nowrap"><button class="btn sm pri" data-pg="${id}">امنحها</button> <button class="btn sm" data-pe="${id}">عدّل</button> <button class="btn sm red" data-pd="${id}">احذف</button></td></tr>`).join('')}</table>`:'<p class="empty">لا باقات بعد. جهّز محتوى بالأعلى ثمّ «احفظها باقةً جديدة»، أو أنشئ واحدة من هنا.</p>'}
+  <div class="tools" style="margin-top:10px"><button class="btn" id="pnew">＋ باقة جديدة</button></div><div id="pform"></div></div>
+ <div class="card"><h3 class="sec">📜 آخر الهدايا</h3>${S.grants.length?`<table><tr><th>اللاعب</th><th>المحتوى</th><th>الحالة</th><th></th></tr>${S.grants.map(x=>`<tr><td><b>${esc(x.name||x.uid.slice(0,8))}</b><div class="note">${ago(x.at)}</div></td><td class="note">${x.pack?`<b>${esc(x.pack)}</b> · `:''}${itemsText(x.items).slice(0,6).map(esc).join(' · ')}${itemsText(x.items).length>6?' …':''}</td><td>${x.status==='done'?`<span class="tag good">استلمها</span><div class="note">${ago(x.doneAt)}</div>`:'<span class="tag mute">بانتظار دخوله</span>'}</td><td>${x.status==='new'?`<button class="btn sm red" data-gc="${x.id}">ألغِ</button>`:''}</td></tr>`).join('')}</table>`:'<p class="empty">لم تُمنح هدايا بعد.</p>'}</div></div>`;
+ const sum=()=>{const L=itemsText(g.items),n=g.all?S.saves.length:g.to.length;$('#gsum').innerHTML=L.length?`سيصل إلى <b>${fmt(n)}</b> لاعب: ${L.map(esc).join(' · ')}`:'لم تُضِف شيئًا إلى الهديّة بعد.';$('#gsend').disabled=!L.length||!n};
+ const drawTo=()=>{$('#gto').innerHTML=g.all?'':`<div class="chips">${g.to.map(u=>{const s=S.saves.find(x=>x.uid===u)||{};return `<span class="chip">${esc(s.name||u.slice(0,8))}<button data-tu="${u}">✕</button></span>`}).join('')||'<span class="note">لم تختر أحدًا بعد.</span>'}</div>`;
+  document.querySelectorAll('[data-tu]').forEach(b=>b.onclick=()=>{g.to=g.to.filter(x=>x!==b.dataset.tu);drawTo();drawPl();sum()})};
+ const drawPl=()=>{const q=S.pq.trim().toLowerCase(),L=[...S.saves].filter(s=>!q||String(s.name).toLowerCase().includes(q)||String(s.user).toLowerCase().includes(q)).sort((a,b)=>b.at-a.at).slice(0,200);
+  $('#gpl').style.opacity=g.all?.4:1;$('#gpl').innerHTML=L.map(s=>`<label><input type="checkbox" data-pu="${s.uid}" ${g.all||g.to.includes(s.uid)?'checked':''} ${g.all?'disabled':''}><b>${esc(s.name)}</b><span class="note ltr">${s.user?'@'+esc(s.user):''}</span><span class="note" style="margin-inline-start:auto">مستوى ${fmt(s.lvl)}</span></label>`).join('')||'<p class="empty">لا لاعبين.</p>';
+  document.querySelectorAll('[data-pu]').forEach(c=>c.onchange=()=>{const u=c.dataset.pu;g.to=c.checked?[...new Set([...g.to,u])]:g.to.filter(x=>x!==u);drawTo();sum()})};
+ drawTo();drawPl();editor($('#ged'),g.items,sum);sum();
+ $('#gall').onchange=e=>{g.all=e.target.checked;$('#gq').disabled=g.all;drawTo();drawPl();sum()};
+ $('#gq').oninput=e=>{S.pq=e.target.value;drawPl()};
+ $('#gn').oninput=e=>g.note=e.target.value;
+ $('#gpk').onchange=e=>{const p=S.packs[e.target.value];g.pack=p?p.name:'';if(p){g.items=clone(p.items);editor($('#ged'),g.items,sum)}sum()};
+ $('#gclr').onclick=()=>{S.gift={to:[],all:false,items:{},note:'',pack:''};gifts()};
+ $('#gsave').onclick=()=>{if(itemsEmpty(g.items))return toast('أضِف محتوى أوّلًا');packForm(null,clone(g.items))};
+ $('#gsend').onclick=sendGift;
+ $('#pnew').onclick=()=>packForm(null,{});
+ document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>packForm(b.dataset.pe,clone(S.packs[b.dataset.pe].items)));
+ document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const p=S.packs[b.dataset.pg];g.items=clone(p.items);g.pack=p.name;gifts();scrollTo({top:0,behavior:'smooth'})});
+ document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{const p=S.packs[b.dataset.pd];if(!confirm(`حذف باقة «${p.name}»؟`))return;try{await F.deleteDoc(F.doc(db,'packs',b.dataset.pd));toast('حُذفت الباقة');gifts()}catch(e){toast('تعذّر: '+(e.code||e.message))}});
+ document.querySelectorAll('[data-gc]').forEach(b=>b.onclick=async()=>{if(!confirm('إلغاء هذه الهديّة قبل أن يستلمها اللاعب؟'))return;try{await F.deleteDoc(F.doc(db,'grants',b.dataset.gc));toast('أُلغيت الهديّة');gifts()}catch(e){toast('تعذّر: '+(e.code||e.message))}})}
+function packForm(id,items){const p=id?S.packs[id]:null,box=$('#pform');
+ box.innerHTML=`<div class="box" style="margin-top:12px;background:var(--panel2);border:1px solid rgba(255,207,74,.4);border-radius:14px;padding:12px"><h4 style="margin:0 0 8px">${p?'تعديل الباقة':'باقة جديدة'}</h4>
+  <div class="tools"><input id="pn" maxlength="60" placeholder="اسم الباقة، مثل: باقة البداية" value="${esc(p?p.name:'')}" style="flex:1"></div><div id="ped"></div>
+  <div class="prev" id="psum"></div><div class="tools" style="margin-top:10px"><button class="btn pri" id="psv">احفظ الباقة</button><button class="btn" id="pcx">إلغاء</button></div></div>`;
+ const sum=()=>{const L=itemsText(items);$('#psum').textContent=L.length?L.join(' · '):'الباقة فارغة.'};editor($('#ped'),items,sum);sum();
+ $('#pcx').onclick=()=>box.innerHTML='';box.scrollIntoView({behavior:'smooth',block:'start'});
+ $('#psv').onclick=async()=>{const name=$('#pn').value.trim().slice(0,60);if(!name)return toast('اكتب اسم الباقة');if(itemsEmpty(items))return toast('الباقة فارغة');
+  try{const ref=id?F.doc(db,'packs',id):F.doc(F.collection(db,'packs'));await F.setDoc(ref,{name,items,at:F.serverTimestamp()});toast(id?'حُفظت التعديلات':'أُنشئت الباقة');gifts()}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message))}}}
+async function sendGift(){const g=S.gift,to=g.all?S.saves.map(s=>s.uid):g.to;if(!to.length||itemsEmpty(g.items))return;
+ const L=itemsText(g.items);if(!confirm(`منح هذه الهديّة إلى ${fmt(to.length)} لاعب؟\n\n${L.join('\n')}`))return;
+ const btn=$('#gsend');btn.disabled=true;btn.textContent='جارٍ المنح…';
+ try{const email=auth.currentUser.email;for(let i=0;i<to.length;i+=400){const b=F.writeBatch(db);
+   to.slice(i,i+400).forEach(uid=>{const s=S.saves.find(x=>x.uid===uid)||{};b.set(F.doc(F.collection(db,'grants')),{uid,name:String(s.name||'').slice(0,40),items:g.items,note:g.note.trim().slice(0,200),pack:g.pack||'',status:'new',at:F.serverTimestamp(),by:email})});
+   await b.commit()}
+  toast(`مُنحت الهديّة إلى ${fmt(to.length)} لاعب 🎁`);S.gift={to:[],all:false,items:{},note:'',pack:''};gifts()}
+ catch(e){toast('تعذّر المنح: '+(e.code||e.message));btn.disabled=false;btn.textContent='🎁 امنح الآن'}}
 
 Au.onAuthStateChanged(auth,async u=>{if(!u)return loginView();
  try{await loadAll();shell()}catch(e){await Au.signOut(auth);loginView(e.code==='permission-denied'?'هذا الحساب ليس حساب المشرف.':'تعذّر التحميل: '+(e.code||e.message))}});

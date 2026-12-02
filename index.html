@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261202170842">
+<meta name="woe-build" content="20261202174406">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4231,11 +4231,43 @@ const FB_CFG={apiKey:'AIzaSyC9z0QZ5BFZ4P63_inPeDi8rkPVG413kJs',authDomain:'world
 const FN_SAVE='https://save-game-544953766133.europe-west1.run.app';
 const FBV='13.4.0',FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`,UDOM='@players.world-of-elements.game';
 const CL={user:null,lastUp:0,lastAt:0,noSave:false};
+
+/* ===== هدايا المشرف: تصل من لوحة التحكّم إلى حساب اللاعب، فتُضاف إلى حقيبته مرّةً واحدة ===== */
+Object.assign(STR.ar,{giftT:'🎁 هديّةٌ من إدارة اللعبة',giftP:'وصلتك هديّة! أُضيف كلّ ما يلي إلى حسابك:',giftOk:'رائع!',gGold:'{0} ذهبة',gLvl:'{0} مستوى',gPet:'{0} (مستوى {1})',giftPack:'باقة «{0}»',giftToast:'🎁 وصلتك هديّة من إدارة اللعبة!'});
+Object.assign(STR.en,{giftT:'🎁 A gift from the game team',giftP:'You received a gift! Everything below was added to your account:',giftOk:'Awesome!',gGold:'{0} gold',gLvl:'{0} level(s)',gPet:'{0} (level {1})',giftPack:'“{0}” pack',giftToast:'🎁 You received a gift from the game team!'});
+function grKey(){return 'woe-gr-'+(CL.user?CL.user.uid:'x')}
+function grSt(){try{const g=JSON.parse(localStorage.getItem(grKey())||'{}');return{done:g.done||[],pend:g.pend||[]}}catch(e){return{done:[],pend:[]}}}
+function grSave(g){g.done=g.done.slice(-200);g.pend=g.pend.slice(-20);try{localStorage.setItem(grKey(),JSON.stringify(g))}catch(e){}}
+const gInt=(n,a,b)=>{n=Math.floor(Number(n)||0);return Math.max(a,Math.min(b,n))};
+// يضيف محتوى الهديّة إلى اللاعب ويعيد أسطر الوصف
+function grApply(it){const L=[],nm=o=>o&&o.name?LX(o.name):'?';it=it||{};
+ const gold=gInt(it.gold,0,5e6);if(gold){P.gold+=gold;L.push('💰 '+tr('gGold',gold.toLocaleString()))}
+ const lv=gInt(it.lvl,0,200);if(lv){const was=P.lvl;P.lvl=Math.min(1000,P.lvl+lv);P.xp=0;P.hp=maxHp();P.mp=maxMp();if(P.lvl>was){L.push('⭐ '+tr('gLvl',P.lvl-was));setTimeout(()=>{try{checkAwaken(false)}catch(e){}},900)}}
+ [['w',WEAPONS,'⚔️'],['a',ARMORS,'🛡️'],['s',SHIELDS,'🔰']].forEach(([t,A,ic])=>(Array.isArray(it[t])?it[t]:[]).slice(0,60).forEach(i=>{i=gInt(i,0,A.length-1);if(A[i]&&!bagHas(t,i)){bagAdd(t,i);L.push(ic+' '+nm(A[i]))}}));
+ Object.entries(it.food||{}).slice(0,60).forEach(([i,n])=>{i=gInt(i,0,FOODS.length-1);n=gInt(n,0,999);if(n&&FOODS[i]){P.food[i]=(P.food[i]||0)+n;L.push('🍞 '+nm(FOODS[i])+' ×'+n)}});
+ Object.entries(it.mats||{}).slice(0,60).forEach(([k,n])=>{n=gInt(n,0,999);if(n&&MATS[k]){P.mats=P.mats||{};P.mats[k]=(P.mats[k]||0)+n;L.push('⛏️ '+nm(MATS[k])+' ×'+n)}});
+ Object.entries(it.stones||{}).slice(0,10).forEach(([k,n])=>{n=gInt(n,0,999);if(n&&STR.ar['st_'+k]){P.stones=P.stones||{};P.stones[k]=(P.stones[k]||0)+n;L.push('💎 '+tr('st_'+k)+' ×'+n)}});
+ Object.entries(it.herbs||{}).slice(0,10).forEach(([k,n])=>{n=gInt(n,0,999);if(n&&STR.ar['herb_'+k]){P.herbs=P.herbs||{};P.herbs[k]=(P.herbs[k]||0)+n;L.push('🌿 '+tr('herb_'+k)+' ×'+n)}});
+ (Array.isArray(it.horses)?it.horses:[]).slice(0,20).forEach(k=>{if(typeof k==='string'&&HORSES[k]){P.horses=P.horses||[];if(!P.horses.some(h=>h.k===k)){P.horses.push({k});L.push('🐎 '+tr(k))}}});
+ (Array.isArray(it.pets)?it.pets:[]).slice(0,20).forEach(o=>{const k=o&&o.k;if(typeof k==='string'&&BEAST[k]&&TAMEABLE(k)){const lv=gInt(o.lv,1,1000);P.pets=P.pets||[];P.pets.push({k,lv,xp:0});L.push('🐾 '+tr('gPet',tr(k),lv))}});
+ return L}
+async function grantCheck(){if(!CL.user||!CL.F||G.mode!=='play'||!P||grantCheck.busy)return;grantCheck.busy=1;
+ try{const{F}=CL,q=F.query(F.collection(CL.db,'grants'),F.where('uid','==',CL.user.uid),F.where('status','==','new'),F.limit(20)),snap=await F.getDocs(q);
+  const st=grSt(),got=[];snap.forEach(d=>{if(!st.done.includes(d.id))got.push({id:d.id,...d.data()})});
+  if(!got.length){if(st.pend.length)cloudPush(true);return}
+  got.sort((a,b)=>(a.at&&a.at.toMillis?a.at.toMillis():0)-(b.at&&b.at.toMillis?b.at.toMillis():0));
+  let lines=[],notes=[];for(const g of got){const L=grApply(g.items);if(g.pack)L.unshift('<b>'+esc(tr('giftPack',g.pack))+'</b>');lines=lines.concat(L);if(g.note)notes.push(String(g.note).slice(0,200));st.done.push(g.id);st.pend.push(g.id)}
+  grSave(st);saveGame();try{hud()}catch(e){}try{hudFood()}catch(e){}try{petSpawn()}catch(e){}sfx('level');toast(tr('giftToast'));
+  openModal(`<h2 class="h">${tr('giftT')}</h2><p>${tr('giftP')}</p>${notes.map(n=>`<p class="prev" style="margin:8px 0">✉️ ${esc(n)}</p>`).join('')}<ul style="line-height:1.9;margin:8px 0;padding-inline-start:20px">${lines.map(l=>`<li>${l}</li>`).join('')||'<li>—</li>'}</ul><div class="acts"><button class="btn pri" data-x>${tr('giftOk')}</button></div>`);
+  setTimeout(()=>cloudPush(true),1200)}catch(e){console.warn('grants',e)}finally{grantCheck.busy=0}}
+setInterval(()=>{if(!document.hidden)grantCheck()},120000);
+setInterval(()=>{if(G.mode==='play'&&CL.user&&grantCheck.uid!==CL.user.uid){grantCheck.uid=CL.user.uid;setTimeout(grantCheck,3000)}},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(grantCheck,2500)});
 function fbInit(){if(CL.p)return CL.p;CL.p=(async()=>{const[A,U,F]=await Promise.all([import(FBU('app')),import(FBU('auth')),import(FBU('firestore'))]);
  Object.assign(CL,{U,F});CL.app=A.initializeApp(FB_CFG);CL.auth=U.getAuth(CL.app);CL.db=F.getFirestore(CL.app);
  if(window.__FBEMU){U.connectAuthEmulator(CL.auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(CL.db,'127.0.0.1',8080)}
  try{U.useDeviceLanguage(CL.auth)}catch(e){}
- U.onAuthStateChanged(CL.auth,u=>{const was=CL.user;CL.user=u;renderAcct();setTimeout(()=>{try{miniLoad()}catch(e){}},1500);if(u&&(!was||was.uid!==u.uid))cloudPull()});
+ U.onAuthStateChanged(CL.auth,u=>{const was=CL.user;CL.user=u;renderAcct();setTimeout(()=>{try{miniLoad()}catch(e){}},1500);setTimeout(grantCheck,6000);if(u&&(!was||was.uid!==u.uid))cloudPull()});
  U.getRedirectResult(CL.auth).catch(()=>{});return CL})();CL.p.catch(()=>{CL.p=null});return CL.p}
 const acctName=u=>u?(u.email&&u.email.endsWith(UDOM)?u.email.slice(0,-UDOM.length):(u.displayName||u.email||'')):'';
 function fbErr(e){const c=(e&&e.code)||'';if(c.includes('email-already-in-use'))return tr('eTaken');if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-email'))return tr('eWrong');
@@ -4244,8 +4276,8 @@ function fbErr(e){const c=(e&&e.code)||'';if(c.includes('email-already-in-use'))
 async function cloudPush(force){if(!CL.user||CL.noSave)return false;const raw=localStorage.getItem('woe-save');if(!raw)return false;
  if(!force&&Date.now()-CL.lastUp<90000)return false;if(Date.now()-CL.lastUp<16000)return false;CL.lastUp=Date.now();
  // الخادم هو الذي يتحقّق من الحفظ ويكتبه؛ اللاعب لا يكتب في قاعدة البيانات مباشرةً
- try{const tok=await CL.user.getIdToken();const r=await fetch(FN_SAVE,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({data:raw}),keepalive:raw.length<60000});
-  if(!r.ok)throw new Error('http '+r.status);const j=await r.json();CL.flagged=!!j.flagged;CL.lastAt=Date.now();CL.err=null;return true}catch(e){CL.err=e;console.warn('cloudPush',e);return false}}
+ try{const tok=await CL.user.getIdToken();const r=await fetch(FN_SAVE,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({data:raw,grants:grSt().pend}),keepalive:raw.length<60000});
+  if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(Array.isArray(j.done)&&j.done.length){const g=grSt();g.pend=g.pend.filter(x=>!j.done.includes(x));grSave(g)}CL.flagged=!!j.flagged;CL.lastAt=Date.now();CL.err=null;return true}catch(e){CL.err=e;console.warn('cloudPush',e);return false}}
 // تنزيل الحفظ ومقارنته بالمحلّيّ
 async function cloudPull(){try{const{F}=CL,snap=await F.getDoc(F.doc(CL.db,'saves',CL.user.uid)),local=loadSave(),lt=local&&local.t||0;
  if(!snap.exists()){if(local)cloudPush(true);toast(tr('cWelcome',acctName(CL.user)));return}

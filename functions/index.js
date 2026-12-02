@@ -12,7 +12,7 @@ const UDOM = '@players.world-of-elements.game';
 const LIM = {
   maxLv: 1000,          // أعلى مستوى ممكن
   goldMax: 50000000,    // أعلى ذهب ممكن
-  firstLv: 400,         // أوّل حفظ لحساب جديد (التجربة تبدأ من ٣٠٠)
+  firstLv: 400,         // أوّل حفظ لحساب جديد
   firstGold: 5000000,
   lvPerHour: 15,        // أقصى ارتفاع في المستوى خلال ساعة لعب
   goldPerHour: 1500000, // أقصى زيادة في الذهب خلال ساعة لعب
@@ -51,6 +51,23 @@ functions.http('saveGame', async (req, res) => {
   const saveRef = db.doc('saves/' + uid), flagRef = db.doc('flags/' + uid), boardRef = db.doc('players/' + uid);
   const [prev, flag] = await Promise.all([saveRef.get(), flagRef.get()]);
 
+  // هدايا المشرف التي أضافها اللاعب إلى حفظه: تُحتسب زيادتها المسموح بها، وتُعلَّم «مستلَمة»
+  const gids = (Array.isArray(req.body.grants) ? req.body.grants : []).filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x)).slice(0, 20);
+  let addLv = 0, addGold = 0; const gNew = [], gDone = [];
+  if (gids.length) {
+    const gs = await db.getAll(...gids.map(id => db.doc('grants/' + id)));
+    for (const g of gs) {
+      if (!g.exists) continue; const d = g.data();
+      if (d.uid !== uid) continue;
+      gDone.push(g.id);
+      if (d.status !== 'new') continue;
+      const it = d.items || {};
+      addLv += Math.max(0, Math.min(200, Math.floor(Number(it.lvl) || 0)));
+      addGold += Math.max(0, Math.min(5000000, Math.floor(Number(it.gold) || 0)));
+      gNew.push(g.ref);
+    }
+  }
+
   let reason = null;
   if (!(lvl >= 1 && lvl <= LIM.maxLv)) reason = 'lvl-range';
   else if (!(gold >= 0 && gold <= LIM.goldMax)) reason = 'gold-range';
@@ -59,18 +76,19 @@ functions.http('saveGame', async (req, res) => {
     const last = d.at && d.at.toMillis ? d.at.toMillis() : 0;
     if (now - last < LIM.minGapMs) return res.status(429).json({ e: 'fast' });
     const hrs = Math.min(LIM.maxGapHours, (now - last) / 3600000) + 0.05;
-    if (lvl > (d.lvl || 1) + Math.ceil(2 + hrs * LIM.lvPerHour)) reason = 'lvl-jump';
-    else if (gold > (d.gold || 0) + 50000 + hrs * LIM.goldPerHour) reason = 'gold-jump';
-  } else if (lvl > LIM.firstLv || gold > LIM.firstGold) reason = 'first-save';
+    if (lvl > (d.lvl || 1) + addLv + Math.ceil(2 + hrs * LIM.lvPerHour)) reason = 'lvl-jump';
+    else if (gold > (d.gold || 0) + addGold + 50000 + hrs * LIM.goldPerHour) reason = 'gold-jump';
+  } else if (lvl > LIM.firstLv + addLv || gold > LIM.firstGold + addGold) reason = 'first-save';
 
   const flagged = flag.exists || !!reason;
   await saveRef.set({ data: raw, lvl, gold, name, t, at: FieldValue.serverTimestamp() });
   if (reason && !flag.exists) await flagRef.set({ reason, lvl, gold, at: FieldValue.serverTimestamp() });
+  if (gNew.length) { const b = db.batch(); gNew.forEach(r => b.update(r, { status: 'done', doneAt: FieldValue.serverTimestamp() })); await b.commit(); }
 
   if (flagged) { await boardRef.delete().catch(() => {}); }
   else {
     const email = user.email || '';
     await boardRef.set({ name, user: email.endsWith(UDOM) ? email.slice(0, -UDOM.length).slice(0, 40) : '', lvl, el, at: FieldValue.serverTimestamp() });
   }
-  return res.json({ ok: true, flagged });
+  return res.json({ ok: true, flagged, done: gDone });
 });
