@@ -92,6 +92,22 @@ label.chk{display:flex;gap:8px;align-items:center;margin:10px 0}
 .plist label{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);cursor:pointer}
 .plist label:hover{background:rgba(255,255,255,.04)}
 h3.sec{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:20px;color:var(--gold);margin:0 0 10px}
+.ncard{--w:250px;position:relative;width:var(--w);aspect-ratio:1.58;border-radius:16px;overflow:hidden;margin:6px auto;isolation:isolate;
+ background:linear-gradient(135deg,#7a5410 0%,#d9a53a 18%,#fff0b8 38%,#e8b84a 55%,#b07a18 78%,#f6d77a 100%);
+ box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 22px rgba(255,200,80,.35),inset 0 0 0 1.5px #fff3c4,inset 0 0 0 6px rgba(122,84,16,.35),inset 0 0 0 7px rgba(255,243,196,.8);color:#3a2400;text-align:center;font-family:Tajawal,sans-serif}
+.ncard::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 2px,transparent 2px 8px),radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.35),transparent 60%)}
+.ncard::after{content:'';position:absolute;top:-60%;left:-40%;width:34%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:ncShine 3.2s ease-in-out infinite}
+@keyframes ncShine{0%,55%{left:-45%}100%{left:130%}}
+.ncard .nc-vip{position:absolute;top:5%;left:0;right:0;font:900 calc(var(--w)*.105)/1 Georgia,'Times New Roman',serif;letter-spacing:calc(var(--w)*.03);color:#4a2e00;text-shadow:0 1px 0 #fff6cf,0 -1px 0 rgba(90,55,0,.5);direction:ltr}
+.ncard .nc-vip::before,.ncard .nc-vip::after{content:'✦';font-size:.5em;vertical-align:middle;margin:0 .5em;color:#7a5410}
+.ncard .nc-ring{position:absolute;top:22%;left:50%;width:30%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:1.5px solid rgba(90,55,0,.45);background:radial-gradient(circle,rgba(255,255,255,.25),transparent 70%)}
+.ncard .nc-ring i{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;left:43.5%;top:43.5%;box-shadow:0 0 0 1px rgba(90,55,0,.35)}
+.ncard .nc-core{position:absolute;left:50%;top:50%;width:48%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--w)*.075);background:radial-gradient(circle at 38% 32%,#fffdf0,#ffe9a0 50%,#c98f00);box-shadow:0 0 0 1.5px #7a5410,0 2px 6px rgba(0,0,0,.3)}
+.ncard .nc-t{position:absolute;left:0;right:0;bottom:21%;font:400 calc(var(--w)*.088)/1 Lalezar,Tajawal,sans-serif;color:#3a2400;text-shadow:0 1px 0 rgba(255,246,207,.9)}
+.ncard .nc-s{position:absolute;left:0;right:0;bottom:11%;font-size:calc(var(--w)*.042);font-weight:800;color:#5a3a06}
+.ncard .nc-n{position:absolute;top:6%;inset-inline-end:6%;font:900 calc(var(--w)*.058) Tajawal,sans-serif;color:#fff;background:#5a3a06;border-radius:99px;padding:1px 8px}
+.ncard .nc-ser{position:absolute;bottom:4%;left:0;right:0;font-size:calc(var(--w)*.03);color:rgba(74,46,0,.6);letter-spacing:2px;direction:ltr}
+.ncrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.ncrow .ncard{margin:0}
 </style>
 </head>
 <body>
@@ -204,12 +220,15 @@ async function kick(uid){const s=S.saves.find(x=>x.uid===uid)||S.board[uid]||{};
  try{await F.setDoc(F.doc(db,'flags',uid),{reason:'admin',lvl:s.lvl||0,gold:s.gold||0,at:F.serverTimestamp()});await F.deleteDoc(F.doc(db,'players',uid));S.flags[uid]={reason:'admin',lvl:s.lvl,gold:s.gold,at:Date.now()};delete S.board[uid];$('#drawer').classList.remove('on');toast('أُبعد عن اللوحة');shell()}catch(e){toast('تعذّر: '+(e.code||e.message))}}
 
 /* ===== الهدايا والباقات ===== */
+function ncardHTML(n,w){const E=['#ff7a45','#9fe3ff','#4fb3ff','#d9a860','#7fe8b8','#8a6cff','#7fdcff','#e6c27a','#c8ccd8','#e0303f','#ffe14a'];
+ return `<div class="ncard" style="${w?'--w:'+w+'px':''}"><div class="nc-vip">VIP</div>${n>1?`<span class="nc-n">×${n}</span>`:''}<div class="nc-ring">${E.map((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/E.length;return `<i style="background:${c};color:${c};transform:translate(${Math.cos(a)*330}%,${Math.sin(a)*330}%)"></i>`}).join('')}<div class="nc-core">✒️</div></div><div class="nc-t">بطاقة تغيير الاسم</div><div class="nc-s">إصدار خاصّ من إدارة اللعبة</div><div class="nc-ser">WORLD · OF · ELEMENTS</div></div>`}
+
 const GT=[['w','⚔️ الأسلحة','list',CAT.w],['a','🛡️ الدروع','list',CAT.a],['s','🔰 التروس','list',CAT.s],['horses','🐎 الخيول','list',CAT.horses],
  ['pets','🐾 الحيوانات الأليفة','pet',CAT.pets],['food','🍞 الطعام','qty',CAT.food],['mats','⛏️ الخامات','qty',CAT.mats],['stones','💎 أحجار الترويض','qty',CAT.stones],['herbs','🌿 الأعشاب','qty',CAT.herbs]];
 const opts=src=>Array.isArray(src)?src.map((n,i)=>[String(i),n]):Object.entries(src);
 const lab=(src,k)=>Array.isArray(src)?src[Number(k)]:src[k];
 // وصف محتوى الهديّة في سطر
-function itemsText(it){it=it||{};const L=[];if(it.gold)L.push('💰 '+fmt(it.gold)+' ذهبة');if(it.lvl)L.push('⭐ +'+fmt(it.lvl)+' مستوى');
+function itemsText(it){it=it||{};const L=[];if(it.ncard)L.push('🎫 بطاقة تغيير الاسم ×'+fmt(it.ncard));if(it.gold)L.push('💰 '+fmt(it.gold)+' ذهبة');if(it.lvl)L.push('⭐ +'+fmt(it.lvl)+' مستوى');
  for(const [k,t,kind,src] of GT){const v=it[k];if(!v)continue;const ic=t.split(' ')[0];
   if(kind==='list')v.forEach(x=>L.push(ic+' '+(lab(src,x)||x)));
   else if(kind==='pet')v.forEach(o=>L.push(ic+' '+(lab(src,o.k)||o.k)+' (مستوى '+fmt(o.lv)+')'));
@@ -220,6 +239,7 @@ const itemsEmpty=it=>!itemsText(it).length;
 function editor(box,it,onCh){const ch=()=>{onCh&&onCh();draw()};
  function draw(){box.innerHTML=`<div class="ed">
   <div class="box"><h4>💰 ذهب و⭐ مستويات</h4><div class="row"><span>ذهب</span><input type="number" min="0" max="5000000" step="100" data-n="gold" value="${it.gold||''}" placeholder="0"><span>مستويات تُضاف</span><input type="number" min="0" max="200" data-n="lvl" value="${it.lvl||''}" placeholder="0"></div><p class="note" style="margin:6px 0 0">الذهب حتّى ٥٬٠٠٠٬٠٠٠ والمستويات حتّى ٢٠٠ في الهديّة الواحدة.</p></div>
+  <div class="box" style="grid-column:1/-1;border-color:rgba(255,214,110,.45)"><h4>🎫 بطاقات تغيير الاسم <span class="note" style="font-weight:500">— لا تُباع ولا تُكسب في اللعبة؛ تُمنح من هنا فقط</span></h4><div class="ncrow">${ncardHTML(it.ncard||1,200)}<div><div class="row"><span>عدد البطاقات</span><input type="number" min="0" max="20" data-n="ncard" value="${it.ncard||''}" placeholder="0"></div><p class="note" style="margin:6px 0 0;max-width:340px">كلّ بطاقة تتيح للّاعب تغيير اسم بطله مرّةً واحدة من «الحقيبة ← البطاقات». حتّى ٢٠ بطاقة في الهديّة الواحدة.</p></div></div></div>
   ${GT.map(([k,t,kind,src])=>`<div class="box"><h4>${t}</h4><div class="row"><select data-s="${k}">${opts(src).map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>${kind==='pet'?`<span>مستوى</span><input type="number" min="1" max="1000" value="1" data-l="${k}">`:kind==='qty'?`<span>العدد</span><input type="number" min="1" max="999" value="1" data-q="${k}">`:''}<button class="btn sm" data-add="${k}">أضف</button></div>
    <div class="chips">${kind==='list'?(it[k]||[]).map((x,i)=>`<span class="chip">${esc(lab(src,x)||x)}<button data-rm="${k}" data-i="${i}" title="احذف">✕</button></span>`).join(''):kind==='pet'?(it[k]||[]).map((o,i)=>`<span class="chip">${esc(lab(src,o.k)||o.k)} · مستوى ${fmt(o.lv)}<button data-rm="${k}" data-i="${i}">✕</button></span>`).join(''):Object.entries(it[k]||{}).map(([x,n])=>`<span class="chip">${esc(lab(src,x)||x)} ×${fmt(n)}<button data-rm="${k}" data-x="${esc(x)}">✕</button></span>`).join('')}</div></div>`).join('')}</div>`;
   box.querySelectorAll('[data-n]').forEach(e=>e.oninput=()=>{const n=Math.max(0,Math.min(Number(e.max),Math.floor(Number(e.value)||0)));if(n)it[e.dataset.n]=n;else delete it[e.dataset.n];onCh&&onCh()});
