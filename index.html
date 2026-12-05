@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261205142638">
+<meta name="woe-build" content="20261205164241">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -986,12 +986,12 @@ function buildHero(a){a=Object.assign({},a);const f=a.sex==='f',hsd=hash3((a.hai
 // العتاد: الدرع على الجذع والكتفين، والترس في اليد اليسرى
 function dressHero(g,armor,shield){const u=g.userData,a=u.app;(u.gear||[]).forEach(o=>o.parent&&o.parent.remove(o));u.gear=[];const add=(p,o)=>{p.add(o);u.gear.push(o);o.traverse(x=>{if(x.isMesh&&x.material!==OUT3)x.castShadow=true})};
  if(a&&u.torso){u.torso.material=H3(null,jacketTex3(a,a.kind||'coat',armor===1?1:0))}
- if(armor>=2){const V=ARMV3[armor],pm=phong(V.b,armor>=3?90:60),tm=phong(V.t,80),f=a&&a.sex==='f';
+ if(armor>=2){const AR=ARMORS[armor]||ARMORS[ARMORS.length-1],V=ARMV3[armor]||{b:AR.col||'#9aa2ad',t:AR.trim||'#e8b84a'},pm=phong(V.b,armor>=3?90:60),tm=phong(V.t,80),f=a&&a.sex==='f';
   // صدريّة معدنيّة على نصف الجذع الأماميّ
   const bp=new T.LatheGeometry([[.12,.06],[.15,.14],[.168,.28],[.176,.4],[.17,.5],[.14,.56]].map(([r,y])=>new T.Vector2(r*1.06,y)),20,-1.25,2.5);const b=new T.Mesh(bp,pm);b.scale.z=.74;b.material.side=T.DoubleSide;add(u.upper,b);
   const ol=new T.Mesh(bp,OUT3);ol.scale.setScalar(1.03);b.add(ol);
   const rim=new T.Mesh(new T.TorusGeometry(.168,.01,5,24,2.5),tm);rim.rotation.set(Math.PI/2,0,Math.PI/2-1.25);rim.position.y=.06;rim.scale.set(1.06,.74,1);add(u.upper,rim);
-  const gem=new T.Mesh(new T.OctahedronGeometry(.022),phong(armor===4?'#ff4d2e':'#4fa8ff',120));gem.position.set(0,.36,.176*.74*1.06+.01);gem.scale.z=.5;add(u.upper,gem);
+  const gem=new T.Mesh(new T.OctahedronGeometry(.022),phong(armor===4?'#ff4d2e':(ARMV3[armor]?'#4fa8ff':(AR.gem||'#4fa8ff')),120));gem.position.set(0,.36,.176*.74*1.06+.01);gem.scale.z=.5;add(u.upper,gem);
   for(const ar of u.arms){const pd=new T.Mesh(new T.SphereGeometry(.09,16,10,0,Math.PI*2,0,Math.PI*.55),pm);pd.position.y=.03;pd.scale.set(1.05,.7,1);add(ar.sp,pd);const o2=new T.Mesh(pd.geometry,OUT3);o2.scale.setScalar(1.05);pd.add(o2);
    const rr=new T.Mesh(new T.TorusGeometry(.088,.01,5,18),tm);rr.rotation.x=Math.PI/2;rr.position.y=.03;add(ar.sp,rr);
    const br=new T.Mesh(new T.CylinderGeometry(.056,.05,.12,14,1,true),pm);br.position.y=-.13;br.material.side=T.DoubleSide;add(ar.el,br)}}
