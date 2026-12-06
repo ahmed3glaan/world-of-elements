@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206151107">
+<meta name="woe-build" content="20261206154417">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -1412,8 +1412,8 @@ const need=l=>Math.round(26*Math.pow(l,1.45));
 // منصّات البوّابات الحجريّة: يقف البطل فوقها لا داخلها
 const PADS=[];function padH(x,z){let best=-1e9;for(const p of PADS){if(p.sc!==G.scene||p.g&&!p.g.visible)continue;const r=Math.hypot(x-p.x,z-p.z);if(r>3.5)continue;const o=r<2.4?.75:r<2.6?lerp(.75,.45,(r-2.4)/.2):r<3.2?.45:lerp(.45,0,(r-3.2)/.3);best=Math.max(best,p.y0+o)}return best}
 function groundY(x,z){if(G.scene==='cave')return Math.max(0,padH(x,z));const _g=groundY0(x,z);return Math.max(_g,padH(x,z))}
-function groundY0(x,z){if(G.scene==='tower')return 0;if(G.scene==='sky')return skyH(x,z);if(G.scene==='mine')return mineH(x,z);if(G.scene==='wild')return gridH(WH,WC.x-110,WC.z-110,220,220,MOBILE?70:100,MOBILE?70:100,x,z);const h=x>300?0:meshH(x,z);{const R=REG[G.scene];if(R&&R.river){const lz=z-R.cz;if(Math.abs(lz)<1.6){const t=(x-R.river.f(0)+4.5)/9;if(t>0&&t<1)return Math.max(h,Math.sin(t*Math.PI)*.9+.13)}}}return h}
-const colsOf=k=>k==='world'?COLS:REG[k].cols;const COLL=()=>{if(G.scene==='cave')return CAVECOLS;if(G.scene==='wild')return WILDCOLS;if(G.scene==='mine')return MINECOLS;if(G.scene==='tower')return TOWERCOLS;if(G.scene==='sky')return SKYCOLS;const i=tileIdx(P.z),t=P.z-i*400,a=colsOf(TILE[i]);if(Math.abs(t)>184){const j=clamp(i+Math.sign(t),0,4);if(j!==i)return a.concat(colsOf(TILE[j]))}return a};
+function groundY0(x,z){if(G.scene==='tower'||G.scene==='under')return 0;if(G.scene==='sky')return skyH(x,z);if(G.scene==='mine')return mineH(x,z);if(G.scene==='wild')return gridH(WH,WC.x-110,WC.z-110,220,220,MOBILE?70:100,MOBILE?70:100,x,z);const h=x>300?0:meshH(x,z);{const R=REG[G.scene];if(R&&R.river){const lz=z-R.cz;if(Math.abs(lz)<1.6){const t=(x-R.river.f(0)+4.5)/9;if(t>0&&t<1)return Math.max(h,Math.sin(t*Math.PI)*.9+.13)}}}return h}
+const colsOf=k=>k==='world'?COLS:REG[k].cols;const COLL=()=>{if(G.scene==='cave')return CAVECOLS;if(G.scene==='wild')return WILDCOLS;if(G.scene==='mine')return MINECOLS;if(G.scene==='tower')return TOWERCOLS;if(G.scene==='sky')return SKYCOLS;if(G.scene==='under')return UNDERCOLS;const i=tileIdx(P.z),t=P.z-i*400,a=colsOf(TILE[i]);if(Math.abs(t)>184){const j=clamp(i+Math.sign(t),0,4);if(j!==i)return a.concat(colsOf(TILE[j]))}return a};
 
 /* ===== النصوص فوق المشهد ===== */
 const lab=$('#lab'),_v=new T.Vector3();
@@ -1622,11 +1622,11 @@ function spawnField(){return;if(G.mons.filter(m=>m.kind==='slime').length>=4)ret
 
 /* ===== الحركة والتصادم ===== */
 function collide(e,rad){guardRing(e);const L=COLL();for(const c of L){const dx=e.x-c.x,dz=e.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){e.x=c.x+dx/d*m;e.z=c.z+dz/d*m}}
- if(G.scene==='cave'){collideDungeon(e,rad)}else if(G.scene==='sky'){collideSky(e,rad)}else if(G.scene==='tower'){const dx=e.x-TWC.x,dz=e.z-TWC.z,d=Math.hypot(dx,dz);if(d>22.5){e.x=TWC.x+dx/d*22.5;e.z=TWC.z+dz/d*22.5}}else if(G.scene==='mine'){collideMine(e,rad)}else if(G.scene==='wild'){const dx=e.x-WC.x,dz=e.z-WC.z,d=Math.hypot(dx,dz);if(d>86){e.x=WC.x+dx/d*86;e.z=WC.z+dz/d*86}}
+ if(G.scene==='cave'){collideDungeon(e,rad)}else if(G.scene==='under'){collideUnder(e,rad)}else if(G.scene==='sky'){collideSky(e,rad)}else if(G.scene==='tower'){const dx=e.x-TWC.x,dz=e.z-TWC.z,d=Math.hypot(dx,dz);if(d>22.5){e.x=TWC.x+dx/d*22.5;e.z=TWC.z+dz/d*22.5}}else if(G.scene==='mine'){collideMine(e,rad)}else if(G.scene==='wild'){const dx=e.x-WC.x,dz=e.z-WC.z,d=Math.hypot(dx,dz);if(d>86){e.x=WC.x+dx/d*86;e.z=WC.z+dz/d*86}}
  else{if(e.x>53)e.x=53;if(e.x<-53)e.x=-53;if(e.z<-128)e.z=-128;if(e.z>1728)e.z=1728;const R=REG[TILE[tileIdx(e.z)]];if(!R){const dl=Math.hypot(e.x-LAKE.x,e.z-LAKE.z);if(dl<LAKE.r-.3){e.x=LAKE.x+(e.x-LAKE.x)/dl*(LAKE.r-.3);e.z=LAKE.z+(e.z-LAKE.z)/dl*(LAKE.r-.3)}}else if(R.river){const lz=e.z-R.cz;if(Math.abs(lz)<75){const rx=R.river.f(lz),rd=e.x-rx;if(Math.abs(rd)<4.3&&Math.abs(lz)<1.7){if(Math.abs(lz)>1.05)e.z=R.cz+Math.sign(lz)*1.05}else if(Math.abs(rd)<3)e.x=rx+Math.sign(rd||1)*3}}}waterBlock(e)}
 // لا أحد يمشي على الماء: الماء الأعمق من ٣٠ سم يمنع المرور (اللاعب والحصان والوحوش)
 function waterLvl(x,z){if(G.scene==='wild')return -.43;if(Math.hypot(x-40,z-792)<8)return -.1;return -.35}
-function waterBlock(e){if(G.scene==='cave'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky')return;if(groundY(e.x,e.z)<waterLvl(e.x,e.z)-.3){if(e._wx!=null){e.x=e._wx;e.z=e._wz}}else{e._wx=e.x;e._wz=e.z}}
+function waterBlock(e){if(G.scene==='under'||G.scene==='cave'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky')return;if(groundY(e.x,e.z)<waterLvl(e.x,e.z)-.3){if(e._wx!=null){e.x=e._wx;e.z=e._wz}}else{e._wx=e.x;e._wz=e.z}}
 function nearest(range){let b=null,bd=range;for(const m of G.mons){if(m.pvpN||m.guard==='pvpD'&&!G.duel)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b=m}}return b}
 
 /* ===== القتال ===== */
@@ -1694,7 +1694,7 @@ function dash(){if(!P||G.paused||P.dead||G.mode!=='play'||!P.dash)return;if(P.mo
  P.mp-=6;P.dashCd=2.2;P.inv=.35;P.dodgeW=.3;dodgeCheck();const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);for(let i=0;i<8;i++){P.x+=fx*.5;P.z+=fz*.5;collide(P,.45);emit(P.x,P.y+1.3,P.z,0,0,0,.35,1.8,P.el.c,0,0)}}
 function die(){if(P.dead)return;if(tryRevive())return;P.dead=true;hero.visible=false;SHIELD.visible=false;burst(P.x,P.y+1.3,P.z,26,[P.el.c,'#ffffff'],7,.9,.7,3);const pen=deathPenalty();
  setTimeout(()=>openModal(`<h2 class="h">${tr('deathT')}</h2><p>${tr('deathP',esc(P.name),pen)}</p><p>${tr('deathP2','<b>'+townName(G.dg?G.dg.town:G.scene)+'</b>')}</p><div class="acts"><button class="btn pri" data-x>${tr('cont')}</button></div>`,b=>b.querySelector('[data-x]').onclick=()=>{respawn();closeModal()},true),800)}
-function respawn(){if(G.scene==='cave')leaveDungeon();if(G.scene==='wild')leaveWild();if(G.scene==='mine')leaveMine();if(G.scene==='tower'){leaveTower();P.x=-16;P.z=REG.moon.cz+2}if(G.scene==='sky')leaveSky();{const t=G.scene==='cave'?(G.dg?G.dg.town:'world'):safeTown(P.z);P.x=0;P.z=TOWN_CZ[t]+5;G.scene=t}P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;for(const m of[...G.mons])if(Math.hypot(m.x-P.x,m.z-P.z)<18){m.dead=true;removeMon(m);G.mons=G.mons.filter(x=>x!==m)}G.camYaw=Math.PI;snapCam()}
+function respawn(){if(G.scene==='cave')leaveDungeon();if(G.scene==='wild')leaveWild();if(G.scene==='mine')leaveMine();if(G.scene==='tower'){leaveTower();P.x=-16;P.z=REG.moon.cz+2}if(G.scene==='under'){P.x=UNC.x;P.z=UNC.z+6;P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;G.camYaw=Math.PI;snapCam();return}if(G.scene==='sky')leaveSky();{const t=G.scene==='cave'?(G.dg?G.dg.town:'world'):safeTown(P.z);P.x=0;P.z=TOWN_CZ[t]+5;G.scene=t}P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;for(const m of[...G.mons])if(Math.hypot(m.x-P.x,m.z-P.z)<18){m.dead=true;removeMon(m);G.mons=G.mons.filter(x=>x!==m)}G.camYaw=Math.PI;snapCam()}
 const SHIELD=new T.Group();SHIELD.visible=false;scene.add(SHIELD);mesh(GEO.bubble,addMat('#8fd6ff',{opacity:.22}),0,SHIELD,0,1.25,0);for(let k=0;k<4;k++)mesh(GEO.shard,M('#cfefff'),1.08,SHIELD,0,0,0).scale.set(.8,1.6,.8);
 
 /* ===== المغارة ===== */
@@ -1776,8 +1776,8 @@ function npcName(n){return tr(n.key)}
 function openDialog(n){if(G.paused&&!dState)return;G.paused=true;$('#talk').classList.remove('on');const L=LINES[n.role],first=!G.met[n.role];G.met[n.role]=true;const nm=npcName(n);
  $('#dPor').textContent=nm.replace(/^(المعلّم|Master)\s+/,'')[0];$('#dPor').style.background=n.app.outfit;$('#dName').textContent=nm;dState={n,full:'',shown:0};say((first?L.first:L.again)(n),true);dlg.classList.add('on')}
 function say(text,withOpts){dState.full=text;dState.shown=0;dState.withOpts=withOpts;$('#dText').textContent='';$('#dOpts').innerHTML=''}
-function dlgOpts(){const n=dState.n,L=LINES[n.role];const o=$('#dOpts');o.innerHTML=L.opts.filter(x=>!(x[0]==='learn'&&P.dash)&&!(x[0]==='ult'&&P.ult)&&!(x[0]==='med'&&P.med)&&!(x[0]==='pas'&&P.pas&&P.pas[PAS[n.role].id])).map(x=>`<button data-o="${x[0]}" class="${x[2]?'pri':''}">${x[0]==='ult'?tr('oUlt',LX(P.el.ult)):x[0]==='pas'?tr('oPas',tr(PAS[n.role].nk),PAS[n.role].price):tr(x[1])}</button>`).join('');
- o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bye'){closeDialog();return}if(k==='quests'){closeDialog();openGuild(n.region);return}if(k==='ride'){closeDialog();openCarriage();return}if(k==='tame'){closeDialog();openTamer();return}if(k==='wgo'){closeDialog();wildGo();return}if(k==='stable'){closeDialog();openStable(n.region);return}if(k==='story'){say(L.story(),true);return}
+function dlgOpts(){const n=dState.n,L=LINES[n.role];const o=$('#dOpts');o.innerHTML=L.opts.filter(x=>!(x[0]==='learn'&&P.dash)&&!(x[0]==='abcross'&&!((P.towerBest||0)>=50||P.underOK))&&!(x[0]==='ult'&&P.ult)&&!(x[0]==='med'&&P.med)&&!(x[0]==='pas'&&P.pas&&P.pas[PAS[n.role].id])).map(x=>`<button data-o="${x[0]}" class="${x[2]?'pri':''}">${x[0]==='ult'?tr('oUlt',LX(P.el.ult)):x[0]==='pas'?tr('oPas',tr(PAS[n.role].nk),PAS[n.role].price):tr(x[1])}</button>`).join('');
+ o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bye'){closeDialog();return}if(k==='quests'){closeDialog();openGuild(n.region);return}if(k==='ride'){closeDialog();openCarriage();return}if(k==='tame'){closeDialog();openTamer();return}if(k==='wgo'){closeDialog();wildGo();return}if(k==='stable'){closeDialog();openStable(n.region);return}if(k==='story'){say(L.story(),true);return}if(k==='apheal'){P.hp=maxHp();P.mp=maxMp();sfx('level');burst(P.x,P.y+1.2,P.z,24,['#ffcf4a','#ff7a2a','#ffffff'],4,.8,.5,2);say(tr('apHealed'),true);return}if(k==='atback'){closeDialog();exitUnderToMoon();return}if(k==='abgo'){if(P.gold<ABYSS_FEE){say(tr('abNoGold'),true);return}P.gold-=ABYSS_FEE;sfx('coin');toast(tr('abPaid'));closeDialog();enterUnder();return}if(k==='uquests'){closeDialog();openGuild('moon');return}if(k==='smsoon'){say(tr('asSoon',P.name),true);return}
   if(k==='buy'){closeDialog();openShop(SHOPN[n.role]||'shopN');return}if(k==='elx'){closeDialog();openShop(null,true);return}if(k==='elx2'){closeDialog();const A=ALCH[n.role];openShop(null,true,A.list,A.sh);return}if(k==='mine'){closeDialog();enterMine(n.region);return}if(k==='pick'){closeDialog();openPicks(n.role);return}if(k==='tw1'){closeDialog();enterTower(1);return}if(k==='skyGo'){closeDialog();enterSky();return}if(k==='skyBack'){closeDialog();exitSky();return}if(k==='dstone'){closeDialog();openDragonShop();return}if(k==='twc'){closeDialog();enterTower(Math.min(41,Math.floor((P.towerBest||0)/10)*10+1));return}if(k==='craft'){closeDialog();openForge(n.region);return}if(k==='arms'){closeDialog();const sm=SMITHS[n.role]||SMITHS.smith;openSmith(sm[0],sm[1],sm[2]);return}
   if(k==='pas'){const A=PAS[n.role];if(P.lvl<A.lv){say(tr('needLvN',A.lv),true);return}if(P.gold<A.price){say(tr('notEnough2',A.price-P.gold),true);return}P.gold-=A.price;P.pas=P.pas||{};P.pas[A.id]=true;if(A.id==='wh')P.hp=maxHp();toast(tr('learned',tr(A.nk)));burst(P.x,P.y+1.3,P.z,20,[A.c,'#ffffff'],5,.8,.7,2);say(tr('pasLearned',tr(A.nk)),true);saveGame();return}
   if(k==='ult'){if(P.lvl<6){say(tr('needLv'),true);return}if(P.gold<200){say(tr('notEnough2',200-P.gold),true);return}P.gold-=200;P.ult=true;buildSkills();$('#a3').classList.add('pop');toast(tr('learned',LX(P.el.ult)));say(tr('ultLearned',LX(P.el.ult)),true);return}
@@ -1829,7 +1829,7 @@ cv.addEventListener('pointerdown',e=>{if(drag.id!==null)return;drag.id=e.pointer
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id||G.mode!=='play')return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
  if(G.paused)return;G.camYaw-=dx*.0065;G.camPitch=clamp(G.camPitch+dy*.004,.08,.85);G.lastDrag=G.t});
 const dEnd=e=>{if(e.pointerId!==drag.id)return;drag.id=null;if(G.mode!=='play'||G.paused||drag.moved>12||performance.now()-drag.t0>400)return;
- ndc.set(e.clientX/VW*2-1,-(e.clientY/VH)*2+1);ray.setFromCamera(ndc,camera);if(!INSIDE()){const hit=ray.intersectObjects(NPCS.filter(n=>n.region===G.scene).map(n=>n.g),true)[0];if(hit){const n=NPCS.find(n=>{let o=hit.object;while(o){if(o===n.g)return true;o=o.parent}return false});if(n){if(Math.hypot(n.x-P.x,n.z-P.z)<7){openDialog(n);return}toast(tr('closer',npcName(n)))}}}
+ ndc.set(e.clientX/VW*2-1,-(e.clientY/VH)*2+1);ray.setFromCamera(ndc,camera);if(!INSIDE()||G.scene==='under'){const hit=ray.intersectObjects(NPCS.filter(n=>n.region===G.scene).map(n=>n.g),true)[0];if(hit){const n=NPCS.find(n=>{let o=hit.object;while(o){if(o===n.g)return true;o=o.parent}return false});if(n){if(Math.hypot(n.x-P.x,n.z-P.z)<7){openDialog(n);return}toast(tr('closer',npcName(n)))}}}
  if(!MOBILE)attack()};
 cv.addEventListener('pointerup',dEnd);cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{if(G.mode!=='play')return;e.preventDefault();G.camDist=clamp((G.camDist||7)+Math.sign(e.deltaY)*.6,3.5,12)},{passive:false});cv.addEventListener('pointercancel',e=>{if(e.pointerId===drag.id)drag.id=null});
 
@@ -2191,11 +2191,11 @@ function setRegionLook(reg){return;const L=reg==='world'||!REG[reg]?WLOOK:REG[re
 
 // الحفظ التلقائيّ
 function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,ncard:P.ncard||0,grD:(P.grD||[]).slice(-200),el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,horseA:P.horseA,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{},skRAt:P.skRAt||0,abMet:P.abMet||0};
- localStorage.setItem('woe-save',JSON.stringify({v:2,app,p,scene:INSIDE()?(G.dg?G.dg.town:'world'):G.scene,g:{tod:G.tod||0,day:G.day||0,orders:G.orders||{},gd:G.gd||{},q:G.q||{},qDone:G.qDone||{},dgClear:G.dgClear||{},met:G.met,boss:G.boss,visitedValley:G.visitedValley,golemKills:G.golemKills||0,visited:G.visited||{},bk:G.bk||{}}}))}catch(e){}}
+ localStorage.setItem('woe-save',JSON.stringify({v:2,app,p,scene:G.scene==='under'?'under':INSIDE()?(G.dg?G.dg.town:'world'):G.scene,g:{tod:G.tod||0,day:G.day||0,orders:G.orders||{},gd:G.gd||{},q:G.q||{},qDone:G.qDone||{},dgClear:G.dgClear||{},met:G.met,boss:G.boss,visitedValley:G.visitedValley,golemKills:G.golemKills||0,visited:G.visited||{},bk:G.bk||{}}}))}catch(e){}}
 function loadSave(){try{const r=localStorage.getItem('woe-save'),s=JSON.parse(r||'null');if(s&&s.p&&!(s.v>=2)){localStorage.setItem('woe-save-trial',r);localStorage.removeItem('woe-save');return null}return s&&s.p?s:null}catch(e){return null}}
 function contGame(){const S=loadSave();if(!S)return;Object.assign(app,S.app||{});app.el=S.p.el;$('#mName').value=S.p.name;rebuildHero();$('#mGo').onclick();closeModal();
  Object.assign(P,S.p,{el:ELS[S.p.el]});P.pets=P.pets||[];P.horses=P.horses||[];P.stones=P.stones||{};P.tmaps=P.tmaps||[];P.ach=P.ach||{};P.st=P.st||{};P.fish=P.fish||{};P.sk=P.sk||{};if(P.petA==null)P.petA=-1;checkAwaken(true);setTimeout(petSpawn,300);P.pas=P.pas||{};P.food=FOODS.map((f,i)=>(S.p.food||[])[i]||0);Object.assign(G,{met:S.g.met||{},boss:!!S.g.boss,visitedValley:!!S.g.visitedValley,golemKills:S.g.golemKills||0,visited:S.g.visited||{},bk:S.g.bk||{},q:S.g.q||{},qDone:S.g.qDone||{},dgClear:S.g.dgClear||{},tod:S.g.tod||.12,gd:S.g.gd||{},day:S.g.day||0,orders:S.g.orders||{}});for(const k in G.visited)if(G.visited[k])G.gd[k]=true;
- P.hp=maxHp();P.mp=maxMp();gearRefresh();buildSkills();if(S.scene&&S.scene!=='world'&&REG[S.scene]){G.mons.forEach(removeMon);G.mons=[];G.scene=S.scene;setRegionLook(S.scene);P.x=0;P.z=REG[S.scene].cz+5;startCamps()}snapCam();toast(tr('welcomeBack',P.name))}
+ P.hp=maxHp();P.mp=maxMp();gearRefresh();buildSkills();if(S.scene&&S.scene!=='world'&&REG[S.scene]){G.mons.forEach(removeMon);G.mons=[];G.scene=S.scene;setRegionLook(S.scene);P.x=0;P.z=REG[S.scene].cz+5;startCamps()}snapCam();toast(tr('welcomeBack',P.name));if(S.scene==='under'&&typeof enterUnder==='function')setTimeout(()=>enterUnder(true),50)}
 function refreshCont(){const S=loadSave(),b=$('#mCont');if(!b)return;const pn=b.closest('.panel');if(S){b.style.display='';b.textContent=tr('contSave',S.p.name,S.p.lvl);pn&&pn.classList.add('hasSave');if(G.mode!=='play'&&refreshCont.k!==S.p.name+S.p.el){refreshCont.k=S.p.name+S.p.el;try{Object.assign(app,S.app||{});app.el=S.p.el;rebuildHero()}catch(e){}}}else{b.style.display='none';pn&&pn.classList.remove('hasSave')}}
 setInterval(()=>{if(G.mode==='play'&&!G.paused)saveGame()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 
@@ -2223,7 +2223,7 @@ const QUESTS=[];const TIERLV={world:12,valley:37,frost:62,ember:87,moon:112};
 {const TOP=Math.max(...DUNGEONS.map(d=>d.lv[1])),R50=v=>Math.max(50,Math.round(v/50)*50),curve=l=>15000*Math.pow(l/TOP,1.6);
  for(const q of QUESTS){if(q.type==='clear'){const d=DUNGEONS.find(x=>x.id===q.dg);q.gold=Math.max(q.gold,R50(curve(d.lv[1])))}else{const L=TIERLV[q.town];q.gold=Math.max(q.gold,R50(curve(L)*(q.type==='herb'?.2:.3)))}}}
 const QBY=Object.fromEntries(QUESTS.map(q=>[q.id,q]));const DGBY=Object.fromEntries(DUNGEONS.map(d=>[d.id,d]));
-function townName(t){return tr(t==='world'?'town':REG[t].nameK)}
+function townName(t){return tr(t==='world'?'town':t==='under'?'underN':REG[t].nameK)}
 function qTitle(q){return q.type==='herb'?tr('q_herb',tr('herb_'+q.town)):q.type==='hunt'?tr('q_hunt'):tr('q_clear',tr('dg_'+q.dg))}
 function qDesc(q){if(q.type==='herb')return tr('q_herbD',q.need,tr('herb_'+q.town));if(q.type==='hunt')return tr('q_huntD',q.need);const d=DGBY[q.dg];return tr('q_clearD',tr('dg_'+d.id),d.lv[0],d.lv[1],tr(d.boss==='king'?'king':d.boss),d.bossLv)}
 function qInit(){G.q=G.q||{};G.qDone=G.qDone||{};G.dgClear=G.dgClear||{};P.herbs=P.herbs||{}}
@@ -2715,7 +2715,7 @@ function buildFood(i){const f=FOODS[i],g=new T.Group(),L=(c,o)=>new T.MeshLamber
   if(f.fx==='revive')for(const s of[-1,1])add(new T.ConeGeometry(.12,.35,4),Pm('#e8b84a',90),s*.42,.6,0,1,1,.3,0,0,-s*1.2)}}
  return g}
 // مستوى البلدة الحاليّة
-const TIER=()=>Math.max(0,TILE.indexOf(G.dg?G.dg.town:G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'?'moon':G.scene==='cave'?'world':G.scene));
+const TIER=()=>Math.max(0,TILE.indexOf(G.dg?G.dg.town:G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'||G.scene==='under'?'moon':G.scene==='cave'?'world':G.scene));
 function foodOwned(i){return(P.food[i]||0)>0}
 function bestOf(type){let b=-1,bv=-1;FOODS.forEach((f,i)=>{if(f.type===type&&foodOwned(i)){const v=f.hp+f.mp;if(v>bv){bv=v;b=i}}});return b}
 function quickElx(){if(P.qe!=null&&foodOwned(P.qe)&&FOODS[P.qe].fx!=='revive')return P.qe;let b=-1;FOODS.forEach((f,i)=>{if(f.type==='elx'&&f.fx!=='revive'&&foodOwned(i)&&b<0)b=i});return b}
@@ -2845,7 +2845,7 @@ function cutMat(m){if(!m||m.userData.cut)return;m.userData.cut=1;const prev=m.on
   sh.fragmentShader='uniform vec3 uHeroP;\nvarying vec3 vCutWP;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','{vec3 cd=uHeroP-cameraPosition;float cl=length(cd);vec3 cn=cd/max(cl,.001);vec3 rp=vCutWP-cameraPosition;float t=dot(rp,cn);if(length(rp)<1.6)discard;if(t>0.&&t<cl-.5){float dl=length(rp-cn*t);float k=dl/1.9;if(k<1.&&fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>k*k)discard;}}\n#include <clipping_planes_fragment>')};
  m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|cut';m.needsUpdate=true}
 function applyCutouts(root){(root||scene).traverse(o=>{if(!o.isMesh||!o.geometry||!o.material||o.material.flatShading)return;const g=o.geometry,p=g.parameters||{};if((g.type==='IcosahedronGeometry'&&p.radius>=.8)||(g.type==='ConeGeometry'&&p.radius>=.7&&p.height>=1.2)||(g.type==='CylinderGeometry'&&p.height>=2.5&&p.radiusBottom>=.2&&p.radiusBottom<=.8&&o.isInstancedMesh))(Array.isArray(o.material)?o.material:[o.material]).forEach(cutMat)})}
-function INSIDE(){return G.scene==='cave'||G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'}
+function INSIDE(){return G.scene==='under'||G.scene==='cave'||G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'}
 /* ======================================================================
    إضافات كبيرة: صحوة العنصر، غابة الحيوانات والترويض والرفاق، الحصان،
    الطقس، الصيد، الإنجازات والألقاب، الموسيقى والأصوات
@@ -2934,7 +2934,7 @@ function musicTick(){const c=SND.ctx;if(!c||!SND.on)return;let th=MTH[SND.theme]
   if(Math.random()<th.mel&&st%2===0){SND.mp=(SND.mp==null?2:SND.mp)+Math.floor(Math.random()*3)-1;SND.mp=clamp(SND.mp,0,th.sc.length*2-1);const o=Math.floor(SND.mp/th.sc.length),n=th.sc[SND.mp%th.sc.length]+o*12+12;tone(NF(R+n),t,sd*(Math.random()<.3?4:2),th.lead,th.lead==='sawtooth'?.03:.06,m,.02)}
   if(th.bells&&st===8&&Math.random()<.6)tone(NF(R+24+th.sc[Math.floor(Math.random()*th.sc.length)]),t,1.6,'sine',.04,m,.005);
   SND.next+=sd;SND.step++}}
-function musicWant(){if(!P||G.mode!=='play')return 'town';if(G.scene==='cave')return DG.bossUp&&!DG.bossDead?'boss':'cave';if(G.scene==='wild')return 'wild';if(G.scene==='tower')return 'boss';if(G.scene==='sky')return 'wild';if(G.mons.some(m=>m.elite&&m.angry&&Math.hypot(m.x-P.x,m.z-P.z)<25))return 'boss';const i=tileIdx(P.z);return Math.hypot(P.x,P.z-i*400)<42?'town':'field'}
+function musicWant(){if(!P||G.mode!=='play')return 'town';if(G.scene==='cave')return DG.bossUp&&!DG.bossDead?'boss':'cave';if(G.scene==='wild')return 'wild';if(G.scene==='tower')return 'boss';if(G.scene==='sky')return 'wild';if(G.scene==='under')return 'cave';if(G.mons.some(m=>m.elite&&m.angry&&Math.hypot(m.x-P.x,m.z-P.z)<25))return 'boss';const i=tileIdx(P.z);return Math.hypot(P.x,P.z-i*400)<42?'town':'field'}
 function setSnd(on){SND.on=on;try{localStorage.setItem('woe-snd',on?'1':'0')}catch(e){}if(SND.master)SND.master.gain.value=on?1:0;const b=document.getElementById('btnSnd');if(b)b.textContent=on?'🔊':'🔇';toast(tr(on?'sndOn':'sndOff'))}
 
 /* ---------- صحوة العنصر ---------- */
@@ -4634,12 +4634,12 @@ function storePay(it,back){const cur=tr('cur');
 Object.assign(STR.ar,{abyssN:'حارس البوابة السفليّة',
  ab_first:'قِفْ يا {0}! هذه مدينة القمر، آخرُ مدن هذا العالم، ووراءها عالمٌ آخر أشدّ ظلامًا. اهزم زعيم البرج رقم 50 لتنتقل إلى العالم السفليّ.',
  ab_again:'اهزم زعيم البرج رقم 50 لتنتقل إلى العالم السفليّ. أعلى طابق وصلته: {1} من 50.',
- ab_won:'لقد هزمتَ زعيم الطابق الخمسين يا {0}! أثبتَّ أنّك جديرٌ بالعبور، وستُفتح لك بوابة العالم السفليّ قريبًا.',
+ ab_won:'لقد هزمتَ زعيم الطابق الخمسين يا {0}! أثبتَّ أنّك جديرٌ بالعبور؛ كلّم مرشد الهاوية بجواري لينقلك إلى العالم السفليّ.',
  ab_story:'لا يعبر هذه البوابة إلّا من صعد برج التحدّي إلى قمّته. العالم السفليّ أقسى من كلّ ما رأيت؛ وحوشه لا تنام، ومعادنه لا تُصنع إلّا في ناره.'});
 Object.assign(STR.en,{abyssN:'Underworld Gatekeeper',
  ab_first:'Halt, {0}! This is Moon City, the last city of this world, and beyond it lies a darker one. Defeat the boss of tower floor 50 to pass into the Underworld.',
  ab_again:'Defeat the boss of tower floor 50 to pass into the Underworld. Your highest floor: {1} of 50.',
- ab_won:'You defeated the boss of floor 50, {0}! You have proven yourself worthy; the Underworld gate will open for you soon.',
+ ab_won:'You defeated the boss of floor 50, {0}! You have proven yourself worthy; speak to the Abyss Guide beside me to cross into the Underworld.',
  ab_story:'Only those who reach the top of the Challenge Tower may cross this gate. The Underworld is harsher than anything you have seen.'});
 LINES.abyss={first:()=>tr('ab_first',P.name),again:()=>(P.towerBest||0)>=50?tr('ab_won',P.name):tr('ab_again',P.name,P.towerBest||0),story:()=>tr('ab_story'),opts:[['story','oStory'],['bye','oBye']]};
 NPC_DEF.push({key:'abyssN',role:'abyss',region:'moon',x:4.5,z:REG.moon.cz-29,app:{sex:'m',hair:'#14121c',outfit:'#1a0a1a',skin:'#d9b8a8',eye:'#ff3a2a',accent:'#ff3a2a',hs:2,ac:1}});
@@ -4804,6 +4804,153 @@ function endAbyssCine(){const C=G.cine;
 {const _up=update;update=function(dt){if(G.cine){cineUpd(dt);return}return _up(dt)}}
 {const _cw=camWanted;camWanted=function(){if(G.cine&&G.cine.cp)return[G.cine.cp,G.cine.cl];return _cw.apply(this,arguments)}}
 {const _g0=groundY0;groundY0=function(x,z){if(G.scene==='abyssA')return 0;return _g0(x,z)}}
+/* ========== العالم السفليّ — البلدة الأولى: «بلدة الرماد» ========== */
+Object.assign(STR.ar,{underN:'بلدة الرماد',underW:'العالم السفليّ',underIn:'🔥 دخلتَ العالم السفليّ — بلدة الرماد',underGoal:'العالم السفليّ — بلدة الرماد',underMap:'لا خريطة في العالم السفليّ بعد',
+ ashGuardN:'حارس الرماد',ashSmithN:'الحدّاد الملعون',ashMerchN:'تاجرة الأرواح',ashPriestN:'كاهن الجمر',ashPortalN:'حارس العبور',
+ ag_first:'مرحبًا بك في بلدة الرماد يا {0}، أوّلِ بلدات العالم السفليّ. من يصل إلى هنا لا يعود كما كان؛ هنا تبدأ رحلتك الحقيقيّة.',ag_again:'ما زلتَ صامدًا يا {0}؟ نارُ هذا العالم لا ترحم الضعفاء.',ag_story:'كانت هذه البلدة مدينةً من مدن البشر، ثمّ ابتلعتها الأرض حين غضب البركان العظيم. بقي أهلها هنا، يحرسون أبواب العالم السفليّ.',
+ as_first:'أنا الحدّاد الملعون يا {0}. معادن هذا العالم لا تُطرق إلّا في نار الحمم، وسيأتي يومٌ أصنع لك فيه ما لم تره عين.',as_again:'سندان الحمم ما زال يبرد… عُد إليّ قريبًا يا {0}.',as_story:'كنتُ أعظم حدّادي مدينة القمر، فطمعتُ في نار البركان، فسُحبتُ إليه ولم أخرج.',
+ am_first:'أهلًا يا {0}… أنا أشتري الأرواح الضائعة وأبيعها. بضاعتي لم تصل بعد، لكنّها في الطريق.',am_again:'ما زلتُ أجمع البضاعة يا {0}.',am_story:'كلّ وحشٍ تهزمه في هذا العالم يترك روحًا، والأرواح هنا عُملةٌ أغلى من الذهب.',
+ ap_first:'أنا كاهن الجمر يا {0}. من جرحته نار هذا العالم يأتيني فيُشفى.',ap_again:'نارُ الجمر تحرسك يا {0}.',ap_story:'الجمر الذي ترى تحت أقدامك ليس نارًا فقط؛ إنّه قلبُ العالم السفليّ ينبض.',apHeal:'اشفِني',apHealed:'✨ عادت إليك حياتك ومانتك كاملتين',
+ at_first:'أنا حارس العبور يا {0}. أستطيع أن أعيدك إلى مدينة القمر متى شئت، وأن آتي بك إلى هنا ثانيةً.',at_again:'إلى أين يا {0}؟',at_story:'هذه البوابة لا تفتح إلّا لمن هزم زعيم البرج الخمسين.',atBack:'أعِدني إلى مدينة القمر',
+ abCross:'اعبر إلى العالم السفليّ'});
+Object.assign(STR.en,{underN:'Ash Hollow',underW:'The Underworld',underIn:'🔥 You entered the Underworld — Ash Hollow',underGoal:'The Underworld — Ash Hollow',underMap:'No map for the Underworld yet',
+ ashGuardN:'Ash Warden',ashSmithN:'The Cursed Smith',ashMerchN:'Soul Merchant',ashPriestN:'Ember Priest',ashPortalN:'Crossing Keeper',
+ ag_first:'Welcome to Ash Hollow, {0}, the first town of the Underworld. Whoever reaches this place is never the same; your true journey begins here.',ag_again:'Still standing, {0}? This world\'s fire has no mercy for the weak.',ag_story:'This was once a town of men, until the earth swallowed it when the great volcano raged. Its people stayed, guarding the gates of the Underworld.',
+ as_first:'I am the Cursed Smith, {0}. The metals of this world can only be forged in lava, and one day I will forge you something no eye has seen.',as_again:'The lava anvil is still cooling… come back soon, {0}.',as_story:'I was the greatest smith of Moon City, until I craved the volcano\'s fire. It pulled me in and never let me go.',
+ am_first:'Welcome, {0}… I buy and sell lost souls. My wares have not arrived yet, but they are on the way.',am_again:'Still gathering wares, {0}.',am_story:'Every monster you defeat here leaves a soul, and souls are worth more than gold in this world.',
+ ap_first:'I am the Ember Priest, {0}. Those burned by this world come to me and are healed.',ap_again:'The embers guard you, {0}.',ap_story:'The embers beneath your feet are not just fire; they are the beating heart of the Underworld.',apHeal:'Heal me',apHealed:'✨ Your health and mana are fully restored',
+ at_first:'I am the Crossing Keeper, {0}. I can take you back to Moon City whenever you wish, and bring you here again.',at_again:'Where to, {0}?',at_story:'This gate opens only for those who defeated the boss of tower floor 50.',atBack:'Take me back to Moon City',
+ abCross:'Cross into the Underworld'});
+const UNC={x:-2700,z:300},UNDERCOLS=[],UND={built:false};
+function lavaTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#ff5a0a');g.addColorStop(.5,'#ffb020');g.addColorStop(1,'#ff3a00');x.fillStyle=g;x.fillRect(0,0,256,256);
+ for(let i=0;i<70;i++){x.fillStyle=`rgba(${60+Math.random()*60|0},${Math.random()*15|0},0,${.5+Math.random()*.4})`;x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,6+Math.random()*26,4+Math.random()*12,Math.random()*3,0,6.283);x.fill()}
+ for(let i=0;i<40;i++){x.fillStyle='rgba(255,240,170,.55)';x.fillRect(Math.random()*256,Math.random()*256,2,2)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+function basaltTex(base,spk){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);
+ for(let i=0;i<2400;i++){const g=14+Math.random()*32|0;x.fillStyle=`rgba(${g+6},${g},${g},${.35+Math.random()*.5})`;x.beginPath();x.arc(Math.random()*512,Math.random()*512,1+Math.random()*6,0,6.283);x.fill()}
+ if(spk)for(let i=0;i<spk;i++){x.fillStyle=`rgba(${160+Math.random()*90|0},${40+Math.random()*40|0},0,${.4+Math.random()*.4})`;x.fillRect(Math.random()*512,Math.random()*512,2,2)}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+function cobbleTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#3a0c04';x.fillRect(0,0,512,512);
+ for(let r=0;r<16;r++)for(let q=0;q<16;q++){const px=q*32+(r%2)*16+(Math.random()-.5)*4,py=r*32+(Math.random()-.5)*4,g=22+Math.random()*26|0;x.fillStyle=`rgb(${g+8},${g},${g})`;x.beginPath();x.roundRect?x.roundRect(px+2,py+2,28,28,7):x.rect(px+2,py+2,28,28);x.fill();x.fillStyle='rgba(255,255,255,.05)';x.fillRect(px+5,py+4,18,4)}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+function buildUnder(){if(UND.built)return;UND.built=true;const root=new T.Group();root.visible=false;scene.add(root);UND.root=root;const X=UNC.x,Z=UNC.z;
+ const add=(geo,mat,x,y,z,par)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(par||root).add(m);return m};
+ // الأرض البازلتيّة
+ const gt=basaltTex('#141111',260);gt.repeat.set(40,40);const ground=new T.Mesh(new T.CircleGeometry(220,90),new T.MeshStandardMaterial({map:gt,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.position.set(X,-.02,Z);ground.receiveShadow=true;root.add(ground);
+ const ct=cobbleTex();ct.repeat.set(6,6);const plaza=new T.Mesh(new T.CircleGeometry(17,64),new T.MeshStandardMaterial({map:ct,roughness:.85,emissive:'#2a0600',emissiveIntensity:.6}));plaza.rotation.x=-Math.PI/2;plaza.position.set(X,.01,Z);plaza.receiveShadow=true;root.add(plaza);
+ const ring=new T.Mesh(new T.RingGeometry(16.8,17.6,64),new T.MeshBasicMaterial({color:'#ff4a10'}));ring.rotation.x=-Math.PI/2;ring.position.set(X,.03,Z);root.add(ring);
+ // خندق الحمم وأنهار حولها
+ const lt=lavaTex();lt.repeat.set(10,2);UND.lava=[lt];const lavaM=new T.MeshBasicMaterial({map:lt,color:'#ffffff'});
+ const moat=new T.Mesh(new T.RingGeometry(36,41.5,96,1),lavaM);moat.rotation.x=-Math.PI/2;moat.position.set(X,.02,Z);root.add(moat);
+ const lt2=lavaTex();lt2.repeat.set(2,14);UND.lava.push(lt2);const lavaM2=new T.MeshBasicMaterial({map:lt2});
+ [[-62,-10,0.6,90],[70,30,-.5,80],[-20,-95,1.3,70],[45,-80,-1.1,60]].forEach(([dx,dz,rot,len])=>{const r=new T.Mesh(new T.PlaneGeometry(7,len),lavaM2);r.rotation.set(-Math.PI/2,0,rot);r.position.set(X+dx,.02,Z+dz);root.add(r);UND.rivers=(UND.rivers||[]).concat([{x:X+dx,z:Z+dz,rot,len}])});
+ const lp=new T.PointLight('#ff5a10',2.2,26);lp.position.set(X,4,Z-38);root.add(lp);const lp2=lp.clone();lp2.position.set(X,4,Z+38);root.add(lp2);
+ // الجسران
+ const obs=new T.MeshStandardMaterial({color:'#1a1416',roughness:.35,metalness:.25});
+ for(const s of[-1,1]){add(new T.BoxGeometry(5.4,.5,8),obs,X,.2,Z+s*38.75);for(const sx of[-1,1]){add(new T.BoxGeometry(.3,.6,8),obs,X+sx*2.6,.5,Z+s*38.75)}}
+ // الأسوار والأبراج
+ const wallM=new T.MeshStandardMaterial({map:basaltTex('#221c1c',40),roughness:.9}),N=40;
+ for(let i=0;i<N;i++){const a=i/N*6.283,cx=Math.sin(a)*32,cz=Math.cos(a)*32;if(Math.abs(cx)<5&&Math.abs(cz)>25)continue;const w=add(new T.BoxGeometry(5.3,4.2,1.4),wallM,X+cx,2.1,Z+cz);w.rotation.y=a;
+  for(let k=-1;k<=1;k+=2){const m=add(new T.BoxGeometry(1,1,1.5),wallM,0,2.6,0,w);m.position.x=k*1.6}UNDERCOLS.push({x:X+cx,z:Z+cz,r:2.4})}
+ const flames=[];UND.flames=flames;
+ for(let i=0;i<8;i++){const a=i/8*6.283+.39,cx=Math.sin(a)*32,cz=Math.cos(a)*32;const t=add(new T.CylinderGeometry(2.1,2.5,7.5,8),wallM,X+cx,3.75,Z+cz);add(new T.ConeGeometry(2.8,3.6,8),new T.MeshStandardMaterial({color:'#2a0a08',roughness:.6}),0,5.5,0,t);
+  const sp=add(new T.ConeGeometry(.2,1.6,5),obs,0,7.9,0,t);UNDERCOLS.push({x:X+cx,z:Z+cz,r:2.7});
+  const br=add(new T.CylinderGeometry(.9,.5,.6,10),obs,X+cx*.93,4.2,Z+cz*.93);const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff4a0a','#ffd080'));f.scale.set(1.4,1.8,1);f.position.set(X+cx*.93,4.5,Z+cz*.93);f.frustumCulled=false;root.add(f);flames.push(f)}
+ // البوّابتان
+ for(const s of[-1,1]){const gz=Z+s*32;for(const sx of[-1,1]){const p=add(new T.BoxGeometry(1.8,8,1.8),wallM,X+sx*4.6,4,gz);add(new T.ConeGeometry(.35,2.2,5),obs,0,5.1,0,p);UNDERCOLS.push({x:X+sx*4.6,z:gz,r:1.4})}
+  add(new T.BoxGeometry(11,1.4,1.6),wallM,X,7.7,gz);const sk=new T.Mesh(new T.SphereGeometry(.7,14,10),new T.MeshStandardMaterial({color:'#d9ccb4',roughness:.8}));sk.position.set(X,7.6,gz+s*.8);sk.scale.set(1,.92,1.1);root.add(sk);
+  for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(.14,8,6),new T.MeshBasicMaterial({color:'#ff3a0a'}));e.position.set(X+sx*.25,7.7,gz+s*1.4);root.add(e)}}
+ // البيوت
+ const stoneM=new T.MeshStandardMaterial({map:basaltTex('#2c2424',20),roughness:.9}),roofM=new T.MeshStandardMaterial({color:'#3a0d0a',roughness:.55,metalness:.15}),winM=new T.MeshBasicMaterial({color:'#ff8a2a'}),doorM=new T.MeshStandardMaterial({color:'#1a0f0a',roughness:.8});
+ UND.chim=[];const HA=[.5,1.15,1.8,2.45,3.85,4.5,5.15,5.8];
+ HA.forEach((a,i)=>{const r=23.5,hx=X+Math.sin(a)*r,hz=Z+Math.cos(a)*r,w=6+(i%3),d=5,h=4+(i%2)*1.6;const g=new T.Group();g.position.set(hx,0,hz);g.rotation.y=a+Math.PI;root.add(g);
+  add(new T.BoxGeometry(w,h,d),stoneM,0,h/2,0,g);add(new T.BoxGeometry(w+.4,.4,d+.4),obs,0,.2,0,g);
+  const roof=add(new T.ConeGeometry(Math.max(w,d)*.78,3.6+(i%2),4),roofM,0,h+1.8+(i%2)*.5,0,g);roof.rotation.y=Math.PI/4;
+  for(const cx of[-1,1])for(const cz of[-1,1]){const sp=add(new T.ConeGeometry(.12,.9,5),obs,cx*w/2,h+.4,cz*d/2,g)}
+  add(new T.BoxGeometry(1.4,2.4,.15),doorM,0,1.2,d/2+.05,g);
+  for(const wx of[-w/3,w/3]){add(new T.PlaneGeometry(.9,1.1),winM,wx,h*.6,d/2+.06,g)}
+  const ch=add(new T.BoxGeometry(.8,2.4,.8),stoneM,w/3,h+1.5,-d/4,g);UND.chim.push(ch);
+  UNDERCOLS.push({x:hx,z:hz,r:Math.max(w,d)*.55})});
+ // نافورة الحمم والمسلّة
+ add(new T.CylinderGeometry(4.2,4.6,.9,24),obs,X,.45,Z);const fl=new T.Mesh(new T.CircleGeometry(3.7,24),lavaM);fl.rotation.x=-Math.PI/2;fl.position.set(X,.92,Z);root.add(fl);
+ const ob=add(new T.CylinderGeometry(.5,1.1,8,4),obs,X,4.5,Z);ob.rotation.y=Math.PI/4;const tip=add(new T.ConeGeometry(.55,1.6,4),new T.MeshBasicMaterial({color:'#ff4a10'}),X,9.3,Z);tip.rotation.y=Math.PI/4;UND.tip=tip;
+ const fpl=new T.PointLight('#ff6a1a',2.6,22);fpl.position.set(X,3,Z);root.add(fpl);UND.fpl=fpl;UNDERCOLS.push({x:X,z:Z,r:4.8});
+ // فوانيس
+ for(let i=0;i<12;i++){const a=i/12*6.283+.26,lx=X+Math.sin(a)*15,lz=Z+Math.cos(a)*15;add(new T.CylinderGeometry(.09,.13,3.4,6),obs,lx,1.7,lz);add(new T.BoxGeometry(.5,.6,.5),obs,lx,3.55,lz);
+  const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff5a0a','#ffe0a0'));f.scale.set(.35,.4,1);f.position.set(lx,3.3,lz);f.frustumCulled=false;root.add(f);flames.push(f)}
+ // رايات
+ const banM=new T.MeshStandardMaterial({color:'#5a0808',side:T.DoubleSide,roughness:.8});for(let i=0;i<10;i++){const a=i/10*6.283+.15,bx=X+Math.sin(a)*30.6,bz=Z+Math.cos(a)*30.6;if(Math.abs(Math.sin(a)*30)<6)continue;const b=add(new T.PlaneGeometry(1.4,3),banM,bx,2.6,bz);b.rotation.y=a+Math.PI}
+ // جماجم على رماح عند المدخلين
+ const boneM=new T.MeshStandardMaterial({color:'#d4c6ac',roughness:.8});for(const s of[-1,1])for(const sx of[-1,1])for(let k=0;k<2;k++){const px=X+sx*(7+k*2.2),pz=Z+s*(29.5-k*.4);add(new T.CylinderGeometry(.06,.06,3,5),obs,px,1.5,pz);const sk=add(new T.SphereGeometry(.32,10,8),boneM,px,3.1,pz);sk.scale.set(1,.9,1.1)}
+ // جبال بركانيّة وبركان
+ const mm=new T.MeshStandardMaterial({color:'#100c0c',roughness:1,flatShading:true});
+ for(let i=0;i<40;i++){const a=i/40*6.283+Math.random()*.08,R=130+Math.random()*50,h=40+Math.random()*60,w=30+Math.random()*25;const ge=new T.ConeGeometry(w,h,9,6),pa=ge.attributes.position;
+  for(let k=0;k<pa.count;k++){const y=pa.getY(k),f=1-(y+h/2)/h;if(f>.03){pa.setX(k,pa.getX(k)*(1+(Math.random()-.5)*.45));pa.setZ(k,pa.getZ(k)*(1+(Math.random()-.5)*.45))}}ge.computeVertexNormals();const m=new T.Mesh(ge,mm);m.position.set(X+Math.cos(a)*R,h/2-3,Z+Math.sin(a)*R);root.add(m)}
+ const vol=new T.Mesh(new T.CylinderGeometry(14,60,90,14,1,true),mm);vol.position.set(X+10,42,Z-170);root.add(vol);const crater=new T.Mesh(new T.CircleGeometry(14,20),new T.MeshBasicMaterial({color:'#ff5a0a'}));crater.rotation.x=-Math.PI/2;crater.position.set(X+10,86.5,Z-170);root.add(crater);UND.vol={x:X+10,y:88,z:Z-170};
+ const vl=new T.PointLight('#ff4a0a',3,160);vl.position.set(X+10,95,Z-170);root.add(vl)}
+function underLook(){const fc='#2a0d08';scene.background=new T.Color(fc);scene.fog.color.set(fc);scene.fog.near=40;scene.fog.far=210;hemi.color.set('#ff9a80');hemi.groundColor&&hemi.groundColor.set('#3a0a04');hemi.intensity=.6;sun.color.set('#ff8a5a');sun.intensity=.55;pLight.intensity=0;
+ sky.visible=true;clouds.visible=false;skyMat.uniforms.top.value.set('#080202');skyMat.uniforms.bot.value.set('#7a1a08');if(STARSG)STARSG.material.opacity=0}
+function hideSpecialRoots(){[TW&&TW.root,CINE&&CINE.root,SKY&&SKY.root].forEach(r=>{if(r)r.visible=false})}
+function enterUnder(instant){buildUnder();const go=()=>{if(P.mount)dismount(true);const all=new Set([...(G.mons||[]),...(G.worldMons||[])]);all.forEach(m=>{try{removeMon(m)}catch(e){}});G.mons=[];G.worldMons=null;hideSpecialRoots();
+  G.scene='under';UND.root.visible=true;underLook();P.x=UNC.x;P.z=UNC.z+41;P.yaw=Math.PI;G.camYaw=Math.PI;P.st=P.st||{};P.st.under=1;P.underOK=1;snapCam();toast(tr('underIn'));try{hud()}catch(e){}saveGame()};
+ if(instant)go();else fadeTo(go)}
+function leaveUnder(){if(UND.root)UND.root.visible=false;hemi.groundColor&&hemi.groundColor.set('#5a4a3a');setCaveLook(false)}
+function exitUnderToMoon(){fadeTo(()=>{leaveUnder();G.mons=[];G.scene='moon';setRegionLook('moon');P.x=0;P.z=REG.moon.cz+5;P.yaw=Math.PI;G.camYaw=P.yaw;try{startCamps()}catch(e){}snapCam();toast(tr('arrived',tr('moonN')));saveGame()})}
+function collideUnder(e,rad){const dx=e.x-UNC.x,dz=e.z-UNC.z,d=Math.hypot(dx,dz);
+ if(d>34.6&&d<42.6){const onBridge=Math.abs(dx)<2.3&&Math.abs(Math.abs(dz)-38.75)<4.2;if(!onBridge){const t=d<38.6?34.6:42.6;e.x=UNC.x+dx/d*t;e.z=UNC.z+dz/d*t}}
+ if(d>110){e.x=UNC.x+dx/d*110;e.z=UNC.z+dz/d*110}
+ for(const R of UND.rivers||[]){const c=Math.cos(R.rot),s=Math.sin(R.rot),lx=(e.x-R.x)*c-(e.z-R.z)*s,lz=(e.x-R.x)*s+(e.z-R.z)*c;if(Math.abs(lx)<4.3&&Math.abs(lz)<R.len/2){const nx=Math.sign(lx||1)*4.3;e.x=R.x+nx*c+lz*s;e.z=R.z-nx*s+lz*c}}}
+function updUnder(dt){if(!UND.built)return;UND.lava.forEach((t,i)=>{t.offset.x+=dt*(i?0:.012);t.offset.y+=dt*(i?.05:.006)});if(UND.fpl)UND.fpl.intensity=2.4+Math.sin(G.t*4)*.5;
+ if(Math.hypot(P.x-UNC.x,P.z-UNC.z)<16&&!P.dead)P.hp=Math.min(maxHp(),P.hp+10*dt);
+ if(Math.random()<dt*(MOBILE?10:22)){const a=Math.random()*6.28,rr=Math.random()*34;emit(P.x+Math.cos(a)*rr,P.y+6+Math.random()*10,P.z+Math.sin(a)*rr,(Math.random()-.5)*.4,-.6,(Math.random()-.5)*.4,6,.12,Math.random()<.7?'#6a6262':'#ff6a1a',0,0,2)}
+ if(Math.random()<dt*8){const a=Math.random()*6.283,r=36+Math.random()*5.5;emit(UNC.x+Math.cos(a)*r,.2,UNC.z+Math.sin(a)*r,0,1.2+Math.random()*1.5,0,1.4,.2,Math.random()<.5?'#ffcf4a':'#ff5a0a',-.3,.5)}
+ if(Math.random()<dt*3){emit(UNC.x+(Math.random()-.5)*4,1.2,UNC.z+(Math.random()-.5)*4,0,2.5+Math.random()*2,0,1.6,.3,'#ffb02a',-.5,.4)}
+ if(UND.vol&&Math.random()<dt*4){const v=UND.vol;emit(v.x+(Math.random()-.5)*12,v.y,v.z+(Math.random()-.5)*12,(Math.random()-.5)*2,5+Math.random()*4,(Math.random()-.5)*2,6,6,'#3a2a2a',-.4,.1,2)}
+ for(const c of UND.chim||[])if(Math.random()<dt*.8){const p=new T.Vector3();c.getWorldPosition(p);emit(p.x,p.y+1.3,p.z,.2,1,0,4,1.1,'#2a2222',-.1,.2,2)}
+ nearNpc=null;for(const n of NPCS){if(n.region!=='under')continue;const d=Math.hypot(n.x-P.x,n.z-P.z);n.yaw+=angTo(n.yaw,d<7?Math.atan2(P.x-n.x,P.z-n.z):n.home||0)*Math.min(1,dt*5);n.g.rotation.y=n.yaw;if(d<6&&!n.waved){n.waved=true;n.wave=1.6}n.wave-=dt;if(d>10)n.waved=false;
+  animHero(n.g,dt,{spd:0,t:G.t+n.x,wave:n.wave>0});n.bub.position.y=3+Math.sin(G.t*3+n.x)*.1;n.bub.rotation.y=G.t*2;n.bub.visible=!G.met[n.role]||d<4;if(d<3.4)nearNpc=n}
+ const tb=$('#talk');if(nearNpc){if(!tb.classList.contains('on')||tb.dataset.n!==nearNpc.role+LANG){tb.classList.add('on');tb.dataset.n=nearNpc.role+LANG;tb.textContent=(MOBILE?'':'F · ')+tr('talk',npcName(nearNpc))}}else tb.classList.remove('on')}
+// أهل البلدة
+LINES.ashguard={first:()=>tr('ag_first',P.name),again:()=>tr('ag_again',P.name),story:()=>tr('ag_story'),opts:[['story','oStory'],['bye','oBye']]};
+LINES.ashsmith={first:()=>tr('as_first',P.name),again:()=>tr('as_again',P.name),story:()=>tr('as_story'),opts:[['story','oStory'],['bye','oBye']]};
+LINES.ashmerch={first:()=>tr('am_first',P.name),again:()=>tr('am_again',P.name),story:()=>tr('am_story'),opts:[['story','oStory'],['bye','oBye']]};
+LINES.ashpriest={first:()=>tr('ap_first',P.name),again:()=>tr('ap_again',P.name),story:()=>tr('ap_story'),opts:[['apheal','apHeal',1],['story','oStory'],['bye','oBye']]};
+LINES.ashportal={first:()=>tr('at_first',P.name),again:()=>tr('at_again',P.name),story:()=>tr('at_story'),opts:[['atback','atBack',1],['story','oStory'],['bye','oBye']]};
+{const U=(key,role,lx,lz,app)=>NPC_DEF.push({key,role,region:'under',x:UNC.x+lx,z:UNC.z+lz,y0:0,app});
+ U('ashGuardN','ashguard',3.5,25,{sex:'m',hair:'#1a1414',outfit:'#3a0a0a',skin:'#c89a80',eye:'#ff5a1a',accent:'#ff3a0a',hs:2,ac:1});
+ U('ashSmithN','ashsmith',-11,-6,{sex:'m',hair:'#2a1a14',outfit:'#2a1a12',skin:'#b8866a',eye:'#ffb02a',accent:'#ff7a1a',hs:3});
+ U('ashMerchN','ashmerch',11,-6,{sex:'f',hair:'#e8e0d8',outfit:'#4a0a2a',skin:'#e8c4b0',eye:'#c040ff',accent:'#ff4a8a'});
+ U('ashPriestN','ashpriest',0,-12,{sex:'m',hair:'#f2ece4',outfit:'#5a1a0a',skin:'#d9a888',eye:'#ffcf4a',accent:'#ffd080',hs:1});
+ U('ashPortalN','ashportal',-5,25,{sex:'f',hair:'#14121c',outfit:'#1a0a1a',skin:'#e0c0b0',eye:'#ff3a2a',accent:'#ff3a2a',hs:2,ac:1})}
+// بوّابة العودة بجوار حارس العبور
+{const _bu=buildUnder;buildUnder=function(){const first=!UND.built;_bu();if(first){try{const g=makeGate('#ff3a14','#2a1a1a');g.scale.setScalar(.72);g.position.set(UNC.x-9,0,UNC.z+26);g.rotation.y=Math.PI/2;UND.root.add(g);UNDERCOLS.push({x:UNC.x-9,z:UNC.z+26,r:1.2})}catch(e){}}}}
+
+{const _ul=updateLook;updateLook=function(dt){if(G.scene==='under')return;return _ul(dt)}}
+{const _om=openMap;openMap=function(){if(G.scene==='under'){toast(tr('underMap'));return}return _om.apply(this,arguments)}}
+{const _tv=travel;travel=function(to){if(G.scene==='under')leaveUnder();return _tv.apply(this,arguments)}}
+/* ---------- مرشد الهاوية في مدينة القمر + أهل بلدة الرماد ---------- */
+const ABYSS_FEE=25000;
+Object.assign(STR.ar,{abGuideN:'مرشد الهاوية',agd_first:'لقد هزمتَ زعيم البرج يا {0}، وفُتح لك الطريق. هل تريد الانتقال إلى العالم السفليّ؟ أجرة العبور '+ABYSS_FEE.toLocaleString('en')+' ذهبة.',agd_again:'هل تريد الانتقال إلى العالم السفليّ يا {0}؟ أجرة العبور '+ABYSS_FEE.toLocaleString('en')+' ذهبة.',agd_story:'أنا من يحمل الأبطال عبر الهاوية. لا أعبر بأحدٍ مجّانًا؛ فالنار هناك تأكل من لا يدفع.',abGo:'انقلني ('+ABYSS_FEE.toLocaleString('en')+' ذهبة)',abNoGold:'لا تملك ما يكفي من الذهب. أجرة العبور '+ABYSS_FEE.toLocaleString('en')+' ذهبة.',abPaid:'💰 دفعتَ '+ABYSS_FEE.toLocaleString('en')+' ذهبة أجرةَ العبور',
+ ashGuildN:'نقابة الرماد',ug_first:'أهلًا يا {0}، هذه نقابة الرماد. مهامّ العالم السفليّ ما زالت تُكتب، فخذ الآن من مهامّ مدينة القمر.',ug_again:'أتريد مهمّة يا {0}؟',ug_story:'النقابة هنا أقدم من النقابات كلّها؛ أسّسها أوّل بطلٍ نجا من نار البركان.',
+ ashAlch1N:'عطّار الجمر',ashAlch2N:'عطّارة الحمم',ashInnN:'نُزُل الرماد',ui_first:'أهلًا يا {0}! عندي طعامٌ يقوّي أهل الجحيم، تفضّل.',ui_again:'جائع يا {0}؟',ui_story:'الطعام هنا يُطهى على الحمم مباشرةً؛ لذلك لا يبرد أبدًا.',
+ asForge:'اصنع لي سلاحًا',asSoon:'سندانُ الحمم لم يبرد بعد يا {0}… ستنطلق صناعة أسلحة العالم السفليّ قريبًا، فعُد إليّ.'});
+Object.assign(STR.en,{abGuideN:'Abyss Guide',agd_first:'You defeated the tower boss, {0}, and the way is open. Do you want to travel to the Underworld? The crossing costs '+ABYSS_FEE.toLocaleString('en')+' gold.',agd_again:'Travel to the Underworld, {0}? The crossing costs '+ABYSS_FEE.toLocaleString('en')+' gold.',agd_story:'I carry heroes across the abyss. No one crosses for free; the fire there devours those who do not pay.',abGo:'Take me ('+ABYSS_FEE.toLocaleString('en')+' gold)',abNoGold:'Not enough gold. The crossing costs '+ABYSS_FEE.toLocaleString('en')+' gold.',abPaid:'💰 You paid '+ABYSS_FEE.toLocaleString('en')+' gold for the crossing',
+ ashGuildN:'Ash Guild',ug_first:'Welcome, {0}, to the Ash Guild. Underworld quests are still being written; for now take Moon City\'s quests.',ug_again:'Looking for a quest, {0}?',ug_story:'This guild is older than all others; it was founded by the first hero to survive the volcano\'s fire.',
+ ashAlch1N:'Ember Apothecary',ashAlch2N:'Lava Apothecary',ashInnN:'Ash Inn',ui_first:'Welcome, {0}! My food strengthens the folk of the inferno.',ui_again:'Hungry, {0}?',ui_story:'Food here is cooked right on the lava, so it never gets cold.',
+ asForge:'Forge me a weapon',asSoon:'The lava anvil has not cooled yet, {0}… Underworld weapon forging will open soon, so come back to me.'});
+LINES.abguide={first:()=>tr('agd_first',P.name),again:()=>tr('agd_again',P.name),story:()=>tr('agd_story'),opts:[['abgo','abGo',1],['story','oStory'],['bye','oBye']]};
+LINES.ashguild={first:()=>tr('ug_first',P.name),again:()=>tr('ug_again',P.name),story:()=>tr('ug_story'),opts:[['uquests','oQuests',1],['story','oStory'],['bye','oBye']]};
+LINES.ashinn={first:()=>tr('ui_first',P.name),again:()=>tr('ui_again',P.name),story:()=>tr('ui_story'),opts:[['buy','oBuy',1],['story','oStory'],['bye','oBye']]};SHOPN.ashinn='ashInnN';
+LINES.ashsmith.opts=[['smsoon','asForge',1],['story','oStory'],['bye','oBye']];
+ALCH.alchU1={sh:'shM1',list:['eHeal2','eRevive2','eRegen','eMana'],col:'#ff4a6a'};ALCH.alchU2={sh:'shM3',list:['ePower2','eGuard2','eSpeed2'],col:'#ff7a2a'};
+for(const r of['alchU1','alchU2'])LINES[r]={first:()=>tr('alc2First',P.name),again:()=>tr('alc2Again',P.name),story:()=>tr('alc2Story'),opts:[['elx2','oElx',1],['story','oStory'],['bye','oBye']]};
+{const U=(key,role,lx,lz,app)=>NPC_DEF.push({key,role,region:'under',x:UNC.x+lx,z:UNC.z+lz,y0:0,app});
+ U('ashGuildN','ashguild',-14,8,{sex:'m',hair:'#3a2a20',outfit:'#4a1a0a',skin:'#d0a080',eye:'#ffcf4a',accent:'#e8b84a',hs:1});
+ U('ashAlch1N','alchU1',14,8,{sex:'f',hair:'#ff7a5a',outfit:'#3a0a1a',skin:'#f0c8b0',eye:'#ff4a6a',accent:'#ff4a6a'});
+ U('ashAlch2N','alchU2',9,-13,{sex:'m',hair:'#f0e8e0',outfit:'#5a2a0a',skin:'#c89070',eye:'#ff7a2a',accent:'#ffb02a'});
+ U('ashInnN','ashinn',-9,-13,{sex:'f',hair:'#2a1a1a',outfit:'#6a2a1a',skin:'#e8c0a0',eye:'#ffb02a',accent:'#ffcf4a'})}
+NPC_DEF.push({key:'abGuideN',role:'abguide',region:'moon',x:-3.2,z:REG.moon.cz-32,app:{sex:'f',hair:'#1a0a0a',outfit:'#3a0606',skin:'#e0c0b0',eye:'#ff5a1a',accent:'#ff3a0a',hs:2,ac:1}});
+setTimeout(()=>{for(const n of NPCS){if(n.region==='under'){n.home=Math.atan2(UNC.x-n.x,UNC.z-n.z);UNDERCOLS.push({x:n.x,z:n.z,r:.5})}if(n.role==='abguide'){n.hx=n.x;n.lab=WLABELS.find(l=>l.key==='abGuideN')}}},0);
+setInterval(()=>{const n=NPCS.find(x=>x.role==='abguide');if(!n||!P)return;const on=(P.towerBest||0)>=50||!!P.underOK;n.g.visible=on;n.x=on?n.hx:n.hx+9000;if(n.lab)n.lab.x=n.x},800);
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
@@ -4858,7 +5005,7 @@ function update(dt){G.t+=dt;timeU.value=G.t;FLAMEU.value=G.t;waterTex.offset.x=G
   else if(P.el.id==='wind'){if(Math.random()<dt*20){const a=G.t*9+Math.random(),h=Math.random()*2;emit(P.x+Math.cos(a)*.8,P.y+.2+h,P.z+Math.sin(a)*.8,-Math.sin(a)*3,.6,Math.cos(a)*3,.4,.4,P.el.trail[Math.random()<.5?0:1],0,1)}}
   else if(P.el.id==='light'){P.auraT=(P.auraT||0)-dt;if(P.auraT<=0){P.auraT=.5;let hit=0;for(const m of[...G.mons])if(Math.hypot(m.x-P.x,m.z-P.z)<3.3+m.r){hitMon(m,dmg()*.5);hit++}if(hit)ringFx(P.x,P.z,'#ffe98a',3.3,.35)}if(Math.random()<dt*14){const a=Math.random()*6.28;emit(P.x+Math.cos(a)*1.6,P.y+.3+Math.random()*1.5,P.z+Math.sin(a)*1.6,0,.8,0,.8,.45,P.el.trail[Math.random()<.5?0:1],0,0,2)}}}
  if(!INSIDE()){const ns=TILE[tileIdx(P.z)];if(ns!==G.scene){G.scene=ns;G.visited=G.visited||{};G.visited[ns]=true;if(ns==='valley')G.visitedValley=true;toast(tr('enterLand',townName(ns)))}}updateLook(dt);
- if(G.scene==='wild'){$('#talk').classList.remove('on');nearNpc=null;updWild(dt)}else if(G.scene==='mine'){$('#talk').classList.remove('on');nearNpc=null;updMine(dt)}else if(G.scene==='tower'){$('#talk').classList.remove('on');nearNpc=null;updTower(dt)}else if(G.scene==='sky'){updSky(dt)}else if(G.scene!=='cave'){const W=G.scene==='world';
+ if(G.scene==='wild'){$('#talk').classList.remove('on');nearNpc=null;updWild(dt)}else if(G.scene==='mine'){$('#talk').classList.remove('on');nearNpc=null;updMine(dt)}else if(G.scene==='tower'){$('#talk').classList.remove('on');nearNpc=null;updTower(dt)}else if(G.scene==='sky'){updSky(dt)}else if(G.scene==='under'){updUnder(dt)}else if(G.scene!=='cave'){const W=G.scene==='world';
   if((W?Math.hypot(P.x,P.z)<9.5:Math.hypot(P.x,P.z-REG[G.scene].cz)<11)&&!P.dead)P.hp=Math.min(maxHp(),P.hp+10*dt);
   nearNpc=null;for(const n of NPCS){if(n.region!==G.scene)continue;const d=Math.hypot(n.x-P.x,n.z-P.z);n.yaw+=angTo(n.yaw,d<7?Math.atan2(P.x-n.x,P.z-n.z):n.home||0)*Math.min(1,dt*5);n.g.rotation.y=n.yaw;if(d<6&&!n.waved){n.waved=true;n.wave=1.6}n.wave-=dt;if(d>10)n.waved=false;
    animHero(n.g,dt,{spd:0,t:G.t+n.x,wave:n.wave>0});n.bub.position.y=3+Math.sin(G.t*3+n.x)*.1;n.bub.rotation.y=G.t*2;n.bub.visible=!G.met[n.role]||d<4;if(d<3.4)nearNpc=n}
@@ -4925,7 +5072,7 @@ function ambient(dt,c){if(G.scene==='frost'||G.scene==='ember')return;if(Math.ra
 function hud(){const set=(id,v,html)=>{if(hc[id]!==v){hc[id]=v;if(html)$('#'+id).innerHTML=v;else $('#'+id).textContent=v}};const mh=maxHp(),mm=maxMp();
  set('hLv',`${tr('lvl')} ${P.lvl} · ${elName(P.el)}`);set('hGold',P.gold+' '+tr('gold'));set('tHp',`${tr('hp')} ${Math.ceil(P.hp)} / ${mh}`);set('tMp',`${tr('mp')} ${Math.floor(P.mp)} / ${mm}`);
  $('#bHp').style.width=(P.hp/mh*100)+'%';$('#bMp').style.width=(P.mp/mm*100)+'%';$('#bXp').style.width=(P.xp/need(P.lvl)*100)+'%';
- set('qtrack',qTrackHtml(),true);set('hTod',todText());set('goal',`<em>${tr('goal')}</em> `+esc(G.scene==='cave'?dgGoalText():G.scene==='wild'?tr('wildGoal'):G.scene==='mine'?mineGoalText():G.scene==='tower'?towerGoalText():G.scene==='sky'?skyGoalText():goal().text),true);
+ set('qtrack',qTrackHtml(),true);set('hTod',todText());set('goal',`<em>${tr('goal')}</em> `+esc(G.scene==='cave'?dgGoalText():G.scene==='wild'?tr('wildGoal'):G.scene==='mine'?mineGoalText():G.scene==='tower'?towerGoalText():G.scene==='sky'?skyGoalText():G.scene==='under'?tr('underGoal'):goal().text),true);
  [0,1,2].forEach(i=>$('#a'+i+' .cd').style.height=(P.cd[i]/SK_CD[i]*100)+'%');$('#a3 .cd').style.height=((P.cd[4]||0)/SK_CD[3]*100)+'%';[0,1].forEach(k=>$('#a'+(5+k)+' .cd').style.height=((P.cd[5+k]||0)/ADV_CD[k]*100)+'%');$('#aDash .cd').style.height=(P.dashCd/2.2*100)+'%';
  hudFood()}
 function overlay(dt){for(const t of G.texts){t.t+=dt;t.y+=dt*1.3;const[x,y,ok]=scr(t.x,t.y,t.z);const s=t.t<.12?.6+t.t*3.4:1;t.el.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`;t.el.style.opacity=ok?Math.min(1,(1-t.t)*2.5):0}
