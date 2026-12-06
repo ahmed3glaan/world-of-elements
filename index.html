@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206133614">
+<meta name="woe-build" content="20261206133940">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -531,7 +531,7 @@ const ELS={fire:{id:'fire',name:{ar:'النار',en:'Fire'},icon:'🔥',c:'#ff7a
   skills:{ar:['قذيفة الموج','دوّامة المدّ','ينبوع الحياة'],en:['Tide Bolt','Riptide Ring','Spring of Life']},ult:{ar:'الطوفان',en:'The Great Flood'},ud:{ar:'موجتان عملاقتان تنطلقان منك وتجرفان كلّ الأعداء بعيدًا.',en:'Two giant waves burst from you and sweep every enemy away.'},
   sd:{ar:['كرة ماء تطارد العدوّ وتدفعه إلى الخلف وتبطئه.','تقفز وتضرب الأرض فتنطلق موجة تدفع الأعداء بعيدًا.','ينبوع يحيط بك ويشفي جراحك باستمرار.'],en:['A water orb that chases an enemy, pushes it back and slows it.','Leap and slam the ground — a wave pushes enemies away.','A spring surrounds you and keeps healing your wounds.']},
   desc:{ar:'يدفع أعداءه بعيدًا ويشفي نفسه',en:'Pushes enemies away and heals itself'}},
- earth:{id:'earth',name:{ar:'الأرض',en:'Earth'},icon:'🪨',c:'#d9a860',d:'#5a3a1a',core:'#ffe2a8',trail:['#e0c08a','#8a6a3a'],
+ earth:{id:'earth',name:{ar:'الأرض',en:'Earth'},icon:'⛰️',c:'#d9a860',d:'#5a3a1a',core:'#ffe2a8',trail:['#e0c08a','#8a6a3a'],
   skills:{ar:['قذيفة الصخر','أنياب الأرض','جلد الصخر'],en:['Boulder Shot','Earth Fangs','Stone Skin']},ult:{ar:'الزلزال العظيم',en:'Great Earthquake'},ud:{ar:'تهتزّ الأرض وتنشقّ عن صخور حادّة تشلّ كلّ الأعداء حولك.',en:'The ground shakes and splits into sharp rocks that stun every nearby enemy.'},
   sd:{ar:['صخرة ثقيلة تصيب العدوّ وتشلّه لحظة.','تقفز وتضرب الأرض فتخرج أنياب صخريّة تشلّ الأعداء.','يتحوّل جلدك إلى صخر فيقلّ الضرر عليك إلى النصف.'],en:['A heavy rock that hits an enemy and stuns it briefly.','Leap and slam — rocky fangs burst out and stun enemies.','Your skin turns to stone and you take half damage.']},
   desc:{ar:'صلب كالجبل ويشلّ أعداءه',en:'Tough as a mountain, stuns enemies'}},
@@ -560,7 +560,7 @@ E2('sand',{name:{ar:'الرمل',en:'Sand'},icon:'⏳',c:'#e6c27a',d:'#7a5a2a',c
 E2('chains',{name:{ar:'السلاسل',en:'Chains'},icon:'⛓️',c:'#c8ccd8',d:'#3a3e4a',core:'#ffffff',trail:['#e6e8f0','#8a8e9a'],kit:{proj:'chain',pfx:'pull',sfx:'stun',buff:'power',ult:'bind'},
  skills:{ar:['سلسلة الخطّاف','قيود الأرض','سلاسل الحرب'],en:['Hook Chain','Earth Shackles','War Chains']},ult:{ar:'سجن السلاسل',en:'Chain Prison'},ud:{ar:'سلاسل تنزل من السماء فتقيّد كلّ الأعداء حولك ثلاث ثوانٍ.',en:'Chains fall from the sky and bind every enemy around you for three seconds.'},
  sd:{ar:['خطّاف بسلسلة يمسك العدوّ ويسحبه إليك.','تخرج سلاسل من الأرض وتقيّد الأعداء حولك.','تلتفّ السلاسل على ذراعيك فتشتدّ ضرباتك.'],en:['A chained hook grabs an enemy and yanks it to you.','Chains burst from the ground and bind enemies around you.','Chains wrap your arms and your strikes grow stronger.']},desc:{ar:'يمسك أعداءه ويقيّدهم',en:'Grabs and binds its foes'}});
-E2('blood',{name:{ar:'الدم',en:'Blood'},icon:'🩸',c:'#e0303f',d:'#4a0a12',core:'#ff8a8a',trail:['#ff4d5a','#8a0a1a'],kit:{proj:'orb',pfx:'drain',sfx:'dot',buff:'drain',ult:'moon'},
+E2('blood',{name:{ar:'الدم',en:'Blood'},icon:'💉',c:'#e0303f',d:'#4a0a12',core:'#ff8a8a',trail:['#ff4d5a','#8a0a1a'],kit:{proj:'orb',pfx:'drain',sfx:'dot',buff:'drain',ult:'moon'},
  skills:{ar:['كرة الدم','أشواك النزف','عطش الدم'],en:['Blood Orb','Bleeding Thorns','Bloodlust']},ult:{ar:'القمر الدامي',en:'Blood Moon'},ud:{ar:'قمر أحمر يرمي رماح الدم على الأعداء ويعيد إليك حياتك.',en:'A red moon hurls blood spears at your foes and restores your life.'},
  sd:{ar:['كرة دم تسرق حياة العدوّ لك.','أشواك دم تخرج من الأرض وتجعل الأعداء ينزفون.','يغلي دمك فتشتدّ ضرباتك وتسرق الحياة مع كلّ ضربة.'],en:['A blood orb that steals the enemy\'s life for you.','Blood thorns burst from the ground and make enemies bleed.','Your blood boils: stronger hits that steal life with every strike.']},desc:{ar:'يتحكّم بالدم ويسرق الحياة',en:'Controls blood and steals life'}});
 E2('lightning',{name:{ar:'البرق',en:'Lightning'},icon:'⚡',c:'#ffe14a',d:'#5a4a0a',core:'#ffffff',trail:['#fff6a0','#ffe14a'],kit:{proj:'bolt',pfx:'chain',sfx:'stun',buff:'speed',ult:'thunder'},
@@ -1751,7 +1751,7 @@ function buildShield(t){const g=new T.Group();if(!t)return g;let face,rim;
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 function setWeapon(g,t){const u=g.userData;u.sword.clear();const sw=buildWeapon(t);u.sword.add(sw);u.blade=sw.userData.blade}
 function gearRefresh(){setWeapon(hero,P.weapon);dressHero(hero,P.armor,P.shield);if(powerOn())hero.userData.blade.material=B('#ffb347')}
-function openSmith(tk,minT,maxT){tk=tk||'smithT';minT=minT||1;maxT=maxT||3;let tab='w';const draw=()=>{const list=tab==='w'?WEAPONS:tab==='a'?ARMORS:SHIELDS,cur=tab==='w'?P.weapon:tab==='a'?P.armor:P.shield,ic=tab==='w'?'⚔️':tab==='a'?'🪖':'🛡️';
+function openSmith(tk,minT,maxT){tk=tk||'smithT';minT=minT||1;maxT=maxT||3;let tab='w';const draw=()=>{const list=tab==='w'?WEAPONS:tab==='a'?ARMORS:SHIELDS,cur=tab==='w'?P.weapon:tab==='a'?P.armor:P.shield,ic=tab==='w'?'⚔️':tab==='a'?'🥋':'🛡️';
  openModal(`<h2 class="h">${tr(tk)}</h2><p>${tr('yourGold')} <b style="color:var(--gold)">${P.gold}</b></p>
  <div class="seg">${[['w','tabW'],['a','tabA'],['s','tabS']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${tr(l)}</button>`).join('')}</div>
  <div class="grid3" style="margin-top:12px">${list.map((it,i)=>{const show=tab==='w'?(it.type==='staff'?it.tier>=minT&&it.tier<=maxT:!it.rare&&i>=minT&&i<=maxT):i>=minT&&i<=maxT;if(!show)return '';const own=bagHas(tab,i);return `<button class="item" data-i="${i}" ${own||P.gold<it.price?'disabled':''}><img class="thumb" src="${thumbOf(tab,i)}" alt=""><b>${LX(it.name)}</b>${tab==='w'?`<small>${tr('dmgL')} +${it.atk} · ${tr('rangeL')} ${tr('mUnit',it.range)}</small><small>${it.type==='staff'?tr('tStaff'):tr('tSword')}</small>`:`<small>${tr('defStat',it.def)}</small>`}<span class="price">${i===cur?tr('equipped'):own?tr('owned'):tr('price',it.price)}</span></button>`}).join('')}</div>
@@ -2190,7 +2190,7 @@ function travel(to){closeModal();fadeTo(()=>{G.mons.forEach(removeMon);G.mons=[]
 function setRegionLook(reg){return;const L=reg==='world'||!REG[reg]?WLOOK:REG[reg].look;skyMat.uniforms.top.value.set(L.top);skyMat.uniforms.bot.value.set(L.bot);scene.fog.color.set(L.fog);scene.background.set(L.bg);hemi.color.set(L.hemi);hemi.intensity=L.hi;sun.color.set(L.sun);sun.intensity=L.si;NEWR.forEach(k=>REG[k].root.visible=k===reg)}
 
 // الحفظ التلقائيّ
-function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,ncard:P.ncard||0,grD:(P.grD||[]).slice(-200),el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,horseA:P.horseA,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{}};
+function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,ncard:P.ncard||0,grD:(P.grD||[]).slice(-200),el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,horseA:P.horseA,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{},skRAt:P.skRAt||0};
  localStorage.setItem('woe-save',JSON.stringify({v:2,app,p,scene:INSIDE()?(G.dg?G.dg.town:'world'):G.scene,g:{tod:G.tod||0,day:G.day||0,orders:G.orders||{},gd:G.gd||{},q:G.q||{},qDone:G.qDone||{},dgClear:G.dgClear||{},met:G.met,boss:G.boss,visitedValley:G.visitedValley,golemKills:G.golemKills||0,visited:G.visited||{},bk:G.bk||{}}}))}catch(e){}}
 function loadSave(){try{const r=localStorage.getItem('woe-save'),s=JSON.parse(r||'null');if(s&&s.p&&!(s.v>=2)){localStorage.setItem('woe-save-trial',r);localStorage.removeItem('woe-save');return null}return s&&s.p?s:null}catch(e){return null}}
 function contGame(){const S=loadSave();if(!S)return;Object.assign(app,S.app||{});app.el=S.p.el;$('#mName').value=S.p.name;rebuildHero();$('#mGo').onclick();closeModal();
@@ -2523,11 +2523,11 @@ function openMap(){if(!P||G.mode!=='play')return;if(G.paused&&!modal.classList.c
  TILE.forEach(k=>{const cz=TOWN_CZ[k],lk=townLocked(k);o.fillStyle=lk?'#6a6470':'#c9b896';o.strokeStyle=lk?'#3a3440':'#8a7a5a';o.lineWidth=3;o.beginPath();o.ellipse(X(0),Z(cz),33*MAPX*MAPK,33*MAPK,0,0,6.3);o.fill();o.stroke();
   o.fillStyle='#e9dcc0';o.beginPath();o.ellipse(X(0),Z(cz),11*MAPX*MAPK,11*MAPK,0,0,6.3);o.fill();lbl((lk?'🔒 ':'🏰 ')+townName(k),X(0),Z(cz)+5,'#fff',15);
   const gd=GUILDS[k==='world'?'dawn':k];if(gd)lbl('⚔',X(gd.x),Z(gd.z)+4,'#ffcf4a',13);lbl('🐎',X(7.5),Z(cz+19.6)+4,'#fff',13)});
- {const need=neededMats();for(const nd of NODES){const M_=MATS[nd.id],nk=need.has(nd.id);if(!nk){o.fillStyle='rgba(255,255,255,.35)';o.beginPath();o.arc(X(nd.x),Z(nd.z),2.5,0,6.3);o.fill();continue}o.fillStyle=M_.col;o.strokeStyle='#fff';o.lineWidth=2;o.beginPath();o.arc(X(nd.x),Z(nd.z),7,0,6.3);o.fill();o.stroke();lbl((M_.kind==='ore'?'⛏ ':M_.kind==='wood'?'🪵 ':'🌿 ')+LX(M_.name),X(nd.x),Z(nd.z)-11,'#ffe98a',11)}}
+ {const need=neededMats();for(const nd of NODES){const M_=MATS[nd.id],nk=need.has(nd.id);if(!nk){o.fillStyle='rgba(255,255,255,.35)';o.beginPath();o.arc(X(nd.x),Z(nd.z),2.5,0,6.3);o.fill();continue}o.fillStyle=M_.col;o.strokeStyle='#fff';o.lineWidth=2;o.beginPath();o.arc(X(nd.x),Z(nd.z),7,0,6.3);o.fill();o.stroke();lbl((M_.kind==='ore'?'⛏ ':M_.kind==='wood'?'🌲 ':'🌿 ')+LX(M_.name),X(nd.x),Z(nd.z)-11,'#ffe98a',11)}}
  for(const d of DUNGEONS){lbl('🌀',X(d.x),Z(d.z)+5,'#fff',16);lbl(tr('mapLvR',d.lv[0],d.lv[1]),X(d.x),Z(d.z)+20,'#ffb050',11)}
  for(const k of ['valley','frost','ember','moon']){const p=GUARDPOST(k),ok=!townLocked(k);lbl(ok?'✔':'💀',X(p.x),Z(p.z)+5,ok?'#7dffa8':'#ff6a6a',16);if(!ok)lbl(tr('mapLv',GUARDLV[k]),X(p.x)+24,Z(p.z)+5,'#ff8a8a',12)}
  for(const t of(P.tmaps||[]))lbl('❌',X(t.x),Z(t.z)+5,'#ff3b3b',18);o.save();o.translate(X(P.x),Z(P.z));o.rotate(-P.yaw+Math.PI);o.fillStyle='#ff3b5c';o.strokeStyle='#fff';o.lineWidth=2;o.beginPath();o.moveTo(0,-11);o.lineTo(8,8);o.lineTo(0,3);o.lineTo(-8,8);o.closePath();o.fill();o.stroke();o.restore();lbl(tr('mapYou'),X(P.x),Z(P.z)+24,'#ffdde3',12);
- const leg=[['⛏🪵🌿',tr('mapRes')],['🏰',tr('mapTown')],['🌀',tr('mapCave')],['🌲',tr('mapForest')],['💀',tr('mapGuard')],['✔',tr('mapGuardOk')],['🐎',tr('mapCar')],['⚔',tr('mapGuild')],['❌',tr('mapTreasure')]];
+ const leg=[['⛏🌲🌿',tr('mapRes')],['🏰',tr('mapTown')],['🌀',tr('mapCave')],['🌲',tr('mapForest')],['💀',tr('mapGuard')],['✔',tr('mapGuardOk')],['🐎',tr('mapCar')],['⚔',tr('mapGuild')],['❌',tr('mapTreasure')]];
  openModal(`<h2 class="h">${tr('mapT')}</h2><div class="mapleg">${leg.map(([i,t])=>`<span>${i} ${t}</span>`).join('')}</div><div class="mapwrap" id="mapWrap"></div><div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,b=>{const w=b.querySelector('#mapWrap');w.appendChild(cv);w.scrollTop=Z(P.z)-w.clientHeight/2;b.querySelector('[data-x]').onclick=closeModal})}
 
 TILE.forEach(buildCarriage);for(const k of TILE){const c=CARRIAGES[k].driver;NPC_DEF.push({key:'driverN',role:'driver',region:k,x:c.x,z:c.z,app:{sex:'m',hair:'#6b4a2a',outfit:'#5a4636',skin:'#e8b892',eye:'#5a3420',accent:'#c05a2a'}})}
@@ -2779,6 +2779,7 @@ Object.assign(STR.en,{oCraft:'Forge me a weapon',forgeT:'{0}: made-to-order weap
 // الوقت: ساعات العالم
 const worldHours=()=>((G.day||0)+(G.tod||0))*24;
 function fmtGameH(h){h=Math.max(0,Math.ceil(h));const d=Math.floor(h/24),r=h%24;return d?tr('dayHr',d,r):tr('hrs',r)}
+const SK_RCD=48*3600*1000;
 function fmtReal(ms){const m=Math.ceil(ms/60000),h=Math.floor(m/60);return tr('hm',h,String(m%60).padStart(2,'0'))}
 const ROT=3*3600*1000;
 function craftAvail(c,list){if(c.rar)return true;const k=list.indexOf(c),slot=Math.floor(Date.now()/ROT);return (k+slot)%3!==2}
@@ -2796,7 +2797,7 @@ function buildResNodes(){const r=rng(4242),byReg={};for(const id in MATS){const 
    for(let k=0;k<3;k++){const lg=new T.Mesh(new T.CylinderGeometry(.18,.18,1.6,8),LMat('rw'+nd.id,{color:M_.col}));lg.rotation.z=Math.PI/2;lg.position.set(1,.2+k*.32,(k-1)*.3);g.add(lg)}}
   else{for(let k=0;k<7;k++){const lf=new T.Mesh(new T.ConeGeometry(.12,.7,4),LMat('plLeaf',{color:'#3a7a3a'}));const a=k/7*6.28;lf.position.set(Math.cos(a)*.18,.3,Math.sin(a)*.18);lf.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);g.add(lf)}
    for(let k=0;k<5;k++){const fl=new T.Mesh(new T.IcosahedronGeometry(.11,0),new T.MeshBasicMaterial({color:M_.col}));const a=k/5*6.28;fl.position.set(Math.cos(a)*.25,.65+Math.random()*.2,Math.sin(a)*.25);g.add(fl)}}
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true});nd.g=g;const key='nd_'+nd.id;STR.ar[key]=(M_.kind==='ore'?'⛏ ':M_.kind==='wood'?'🪵 ':'🌿 ')+M_.name.ar;STR.en[key]=(M_.kind==='ore'?'⛏ ':M_.kind==='wood'?'🪵 ':'🌿 ')+M_.name.en;nd.lbl=wlabel(key,nd.x,y+(M_.kind==='wood'?7:2.4),nd.z,'',M_.reg,18);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});nd.g=g;const key='nd_'+nd.id;STR.ar[key]=(M_.kind==='ore'?'⛏ ':M_.kind==='wood'?'🌲 ':'🌿 ')+M_.name.ar;STR.en[key]=(M_.kind==='ore'?'⛏ ':M_.kind==='wood'?'🌲 ':'🌿 ')+M_.name.en;nd.lbl=wlabel(key,nd.x,y+(M_.kind==='wood'?7:2.4),nd.z,'',M_.reg,18);
   (M_.reg==='world'?COLS:REG[M_.reg].cols).push({x:nd.x,z:nd.z,r:M_.kind==='ore'?1.2:M_.kind==='wood'?.6:.2})})}
 function updNodes(dt){for(const nd of NODES){if(!nd.on){nd.t-=dt;if(nd.t<=0){nd.on=true;nd.g.scale.setScalar(1)}continue}const d=Math.hypot(P.x-nd.x,P.z-nd.z);if(d>30)continue;const M_=MATS[nd.id];if(Math.random()<dt*2)emit(nd.x+(Math.random()-.5)*1.4,H(nd.x,nd.z)+.6+Math.random()*1.4,nd.z+(Math.random()-.5)*1.4,0,.6,0,1,.35,M_.col==='#2a2020'||M_.col==='#3a2a3a'?'#ffb050':M_.col,0,0,2);
   const reach=M_.kind==='ore'?2.6:M_.kind==='wood'?1.8:1.3;if(d<reach&&M_.kind!=='ore'&&!P.dead&&!G.paused){nd.on=false;nd.t=90;nd.g.scale.setScalar(M_.kind==='wood'?1:.35);P.mats=P.mats||{};P.mats[nd.id]=(P.mats[nd.id]||0)+1;toast(tr('gotMat',LX(M_.name)));burst(nd.x,H(nd.x,nd.z)+1,nd.z,14,[M_.col,'#ffffff'],4,.6,.5,2);setAct(M_.kind==='plant'?'cast':'slash1',.36)}}}
@@ -3141,7 +3142,7 @@ function updMount(dt){const M_=P.mount;if(!M_)return;M_.g.position.set(P.x,P.y,P
  if(u.coat)u.coat.forEach(c=>{c.scale.y=.38;c.rotation.x=.25+P.spd*.2})}
 
 /* ---------- الصيد ---------- */
-const FISHL={small:{e:'🐟',w:[50,25,0]},tilapia:{e:'🐠',w:[30,0,0]},salmon:{e:'🍣',w:[15,35,40]},golden:{e:'✨',w:[5,10,35]},ice:{e:'🧊',w:[0,30,0]},rainbow:{e:'🌈',w:[0,0,25]}};
+const FISHL={small:{e:'🐟',w:[50,25,0]},tilapia:{e:'🐠',w:[30,0,0]},salmon:{e:'🍣',w:[15,35,40]},golden:{e:'✨',w:[5,10,35]},ice:{e:'❄️',w:[0,30,0]},rainbow:{e:'🌈',w:[0,0,25]}};
 const FISH={on:false};
 function fishSpots(){return[{x:LAKE.x,z:LAKE.z,r:LAKE.r,y:-.33,tier:0,sc:'world'},{x:40,z:792,r:7.5,y:-.1,tier:1,sc:'frost'},{x:WC.x,z:WC.z,r:11,y:-.43,tier:2,sc:'wild'}]}
 function fishSpot(){for(const s of fishSpots()){if(s.sc==='wild'?G.scene!=='wild':INSIDE())continue;const d=Math.hypot(P.x-s.x,P.z-s.z);if(d>s.r-1.5&&d<s.r+3.5)return s}return null}
@@ -3606,13 +3607,13 @@ Object.assign(STR.ar,{onMount:'لا تعمل هذه الحركة وأنت على
  pDodge:'تفادٍ مثاليّ!',pParry:'صدّ مثاليّ!',blocked:'صُدَّت!',needShield:'تحتاج إلى ترسٍ لتصدّ الضربات — تجده عند الحدّاد',
  crit:'ضربة حاسمة!',lastStand:'الصمود الأخير!',absorb:'امتُصّت',sumOn:'{0} يقاتل معك!',sumOff:'عادت الروح إلى عنصرها',sumWait:'الروح تستريح: {0} ث',blinkWait:'الوميض يستعدّ',
  treeT:'شجرة المهارات',treeP:'تكسب نقطة مهارة كلّ 3 مستويات. ارفع رُتب المهارات في الفروع الثلاثة؛ تكلفة كلّ رتبة تساوي رقمها، وكلّ مهارة تحتاج رتبةً واحدة على الأقلّ في المهارة التي قبلها.',
- treePts:'النقاط المتاحة: <b>{0}</b> من {1}',treeReset:'إعادة توزيع النقاط (مجّانًا)',treeCost:'+ {0}',treeMax:'مكتملة',treeNow:'الآن: {0}',treeDone:'ارتفعت «{0}» إلى الرتبة {1}',treeCleared:'أُعيدت النقاط كلّها إليك',treeOpen:'🌳 شجرة المهارات — {0} نقطة متاحة',treeNew:'نقطة مهارة جديدة! افتح شجرة المهارات 🌳',treeLockT:'افتح المهارة السابقة أوّلًا',
+ treePts:'النقاط المتاحة: <b>{0}</b> من {1}',treeReset:'إعادة توزيع النقاط (مرّةً كلّ 48 ساعة)',treeWait:'⏳ إعادة التوزيع متاحة بعد {0}',treeSure:'تأكيد الإعادة؟ لن تُتاح ثانيةً قبل 48 ساعة',treeCost:'+ {0}',treeMax:'مكتملة',treeNow:'الآن: {0}',treeDone:'ارتفعت «{0}» إلى الرتبة {1}',treeCleared:'أُعيدت النقاط كلّها إليك',treeOpen:'🌳 شجرة المهارات — {0} نقطة متاحة',treeNew:'نقطة مهارة جديدة! افتح شجرة المهارات 🌳',treeLockT:'افتح المهارة السابقة أوّلًا',
  achPD:'تفادٍ مثاليّ عشر مرّات',achPP:'صدّ مثاليّ عشر مرّات'});
 Object.assign(STR.en,{onMount:'This move does not work while riding. Dismount first (H)',blinkB:'Blink',parryB:'Parry',sumB:'Summon',treeB:'Skill tree',
  pDodge:'Perfect dodge!',pParry:'Perfect parry!',blocked:'Blocked!',needShield:'You need a shield to parry — the blacksmith sells them',
  crit:'Critical!',lastStand:'Last Stand!',absorb:'absorbed',sumOn:'{0} fights by your side!',sumOff:'The spirit returned to its element',sumWait:'Spirit resting: {0}s',blinkWait:'Blink is recharging',
  treeT:'Skill tree',treeP:'You earn one skill point every 3 levels. Raise skill ranks across the three branches; each rank costs its number, and every skill needs at least one rank in the skill before it.',
- treePts:'Points available: <b>{0}</b> of {1}',treeReset:'Reset points (free)',treeCost:'+ {0}',treeMax:'Maxed',treeNow:'Now: {0}',treeDone:'“{0}” rose to rank {1}',treeCleared:'All points refunded',treeOpen:'🌳 Skill tree — {0} points available',treeNew:'New skill point! Open the skill tree 🌳',treeLockT:'Unlock the previous skill first',
+ treePts:'Points available: <b>{0}</b> of {1}',treeReset:'Reset points (once every 48 hours)',treeWait:'⏳ Reset available in {0}',treeSure:'Confirm reset? Not available again for 48 hours',treeCost:'+ {0}',treeMax:'Maxed',treeNow:'Now: {0}',treeDone:'“{0}” rose to rank {1}',treeCleared:'All points refunded',treeOpen:'🌳 Skill tree — {0} points available',treeNew:'New skill point! Open the skill tree 🌳',treeLockT:'Unlock the previous skill first',
  achPD:'Ten perfect dodges',achPP:'Ten perfect parries'});
 STR.ar.keysD.push(['Space ×2','قفزة مزدوجة، واضغط مطوّلًا للانزلاق بالأجنحة'],['Shift قبل الضربة','تفادٍ مثاليّ يُبطئ الزمن'],['U','الصدّ بالترس'],['O','الوميض'],['P','استدعاء روح العنصر'],['4','شجرة المهارات']);
 STR.en.keysD.push(['Space ×2','Double jump; hold to glide on wings'],['Shift before a hit','Perfect dodge slows time'],['U','Shield parry'],['O','Blink'],['P','Summon elemental spirit'],['4','Skill tree']);
@@ -3637,11 +3638,11 @@ const SKT=[
   {k:'w0',ic:'🗡️',n:['حدّ النصل','Keen Blade'],d:['+4٪ ضرر لكلّ رتبة','+4% damage per rank'],v:r=>'+'+4*r+'%'},
   {k:'w1',ic:'💥',n:['الضربة الحاسمة','Critical Strike'],d:['فرصة 3٪ لكلّ رتبة لضربة بضعف الضرر','3% chance per rank to deal double damage'],v:r=>3*r+'%'},
   {k:'w2',ic:'⚡',n:['الإيقاع القتاليّ','Battle Tempo'],d:['الضربة العاديّة أسرع بـ6٪ لكلّ رتبة','Basic attacks 6% faster per rank'],v:r=>'+'+6*r+'%'},
-  {k:'w3',ic:'🩸',n:['امتصاص الحياة','Lifesteal'],d:['تستعيد صحّةً بنسبة 1٪ من ضررك لكلّ رتبة','Heal 1% of damage dealt per rank'],v:r=>r+'%'},
+  {k:'w3',ic:'🧛',n:['امتصاص الحياة','Lifesteal'],d:['تستعيد صحّةً بنسبة 1٪ من ضررك لكلّ رتبة','Heal 1% of damage dealt per rank'],v:r=>r+'%'},
   {k:'w4',ic:'🔥',n:['غضب المحارب','Berserker'],d:['+8٪ ضرر لكلّ رتبة حين تقلّ صحّتك عن 30٪','+8% damage per rank below 30% health'],v:r=>'+'+8*r+'%'}]},
  {id:'g',c:'#6fc3ff',icon:'🛡️',n:['الحارس','Guardian'],nodes:[
   {k:'g0',ic:'❤️',n:['الجسد الصلب','Iron Body'],d:['+5٪ صحّة قصوى لكلّ رتبة','+5% max health per rank'],v:r=>'+'+5*r+'%'},
-  {k:'g1',ic:'🪨',n:['الجلد الحجريّ','Stoneskin'],d:['ضرر أقلّ بـ3٪ لكلّ رتبة','Take 3% less damage per rank'],v:r=>'-'+3*r+'%'},
+  {k:'g1',ic:'⛰️',n:['الجلد الحجريّ','Stoneskin'],d:['ضرر أقلّ بـ3٪ لكلّ رتبة','Take 3% less damage per rank'],v:r=>'-'+3*r+'%'},
   {k:'g2',ic:'🌿',n:['التجدّد','Regeneration'],d:['تستعيد 0.4٪ من صحّتك كلّ ثانية لكلّ رتبة','Recover 0.4% max health per second per rank'],v:r=>(0.4*r).toFixed(1)+'%'},
   {k:'g3',ic:'✨',n:['الصمود الأخير','Last Stand'],d:['حين تقلّ صحّتك عن 25٪ يحيطك درع يمتصّ 10٪ من صحّتك القصوى لكلّ رتبة (مرّة كلّ 60 ث)','Below 25% health a barrier absorbs 10% max health per rank (once per 60 s)'],v:r=>10*r+'%'},
   {k:'g4',ic:'🔰',n:['سيّد الصدّ','Parry Master'],d:['نافذة صدّ أطول وردّ أقوى بـ40٪ لكلّ رتبة','Longer parry window and +40% counter per rank'],v:r=>'+'+40*r+'%'}]},
@@ -3780,12 +3781,12 @@ const LSB=new T.Mesh(new T.SphereGeometry(1.25,20,14),addMat('#ffe27a',{opacity:
 function skV(v){return LANG==='en'?v:v.replace(/%/g,'٪').replace(/(\d)s/g,'$1 ث').replace(/(\d)m/g,'$1 م')}
 function openTree(){if(!P||G.mode!=='play')return;if(sheet.classList.contains('on'))closeSheet();if(G.paused&&!modal.classList.contains('on'))return;
  let first=true;const draw=()=>{const free=skFree(),sc=first?0:mbox.scrollTop;first=false;openModal(`<h2 class="h">🌳 ${tr('treeT')}</h2><p>${tr('treeP')}</p>
- <div class="sktop"><span>${tr('treePts',free,skPts())}</span><button class="btn" data-r>${tr('treeReset')}</button></div>
+ <div class="sktop"><span>${tr('treePts',free,skPts())}</span>${(()=>{const w=SK_RCD-(Date.now()-(P.skRAt||0));return w>0?`<button class="btn" data-r disabled>${tr('treeWait',fmtReal(w))}</button>`:`<button class="btn" data-r>${tr('treeReset')}</button>`})()}</div>
  <div class="skt">${SKT.map(b=>`<div class="skb" style="--c:${b.c}"><h3>${b.icon} ${LG(b.n)}</h3>${b.nodes.map((n,i)=>{const r=skR(n.k),lock=i>0&&!skR(b.nodes[i-1].k),cost=r+1;
   return `<div class="skn${lock?' lock':''}${r?' on':''}"><div class="ski">${n.ic}</div><div class="skx"><b>${LG(n.n)}</b><small>${LG(n.d)}</small><span class="pips">${'●'.repeat(r)}${'○'.repeat(SKMAX-r)}</span>${r?`<em>${tr('treeNow',skV(n.v(r)))}</em>`:''}</div>${r>=SKMAX?`<span class="skm">${tr('treeMax')}</span>`:`<button class="btn pri" data-k="${n.k}"${lock||free<cost?' disabled':''} title="${lock?tr('treeLockT'):''}">${lock?'🔒':tr('treeCost',cost)}</button>`}</div>`}).join('')}</div>`).join('')}</div>
  <div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,bx=>{
   bx.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k,r=skR(k),I=SKIDX[k];if(r>=SKMAX||skFree()<r+1)return;if(I.i>0&&!skR(I.b.nodes[I.i-1].k))return;P.sk=P.sk||{};P.sk[k]=r+1;sfx('level');toast(tr('treeDone',LG(I.n.n),r+1));saveGame();draw()});
-  bx.querySelector('[data-r]').onclick=()=>{P.sk={};P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());sfx('ui');toast(tr('treeCleared'));saveGame();draw()};
+  bx.querySelector('[data-r]').onclick=e=>{const b=e.currentTarget;if(b.disabled||Date.now()-(P.skRAt||0)<SK_RCD)return;if(!Object.values(P.sk||{}).some(v=>v>0))return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=tr('treeSure');b.classList.add('pri');return}P.skRAt=Date.now();P.sk={};P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());sfx('ui');toast(tr('treeCleared'));saveGame();draw()};
   bx.querySelector('[data-x]').onclick=closeModal});mbox.classList.add('wide');mbox.scrollTop=sc};draw()}
 const _om0=openModal;openModal=function(h,b,l){mbox.classList.remove('wide');_om0(h,b,l)};
 const _os0=openSheet;openSheet=function(){_os0();if(!sheet.classList.contains('on')||!P)return;const st=$('#sheetBody .stats');if(!st)return;const b=document.createElement('button');b.className='btn pri skOpen';b.textContent=tr('treeOpen',skFree());b.onclick=()=>openTree();st.after(b)};
