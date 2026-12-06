@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206132947">
+<meta name="woe-build" content="20261206133153">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4554,6 +4554,80 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||G.mode!=
  if(CL.user&&NET.db&&!NET.chatOffs.length)chatListen();
  const sg=[NET.chatOpen,G.mode,!!CL.user,NET.zone,Object.keys(NET.rp).length].join('|');if(sg!==NET.csig){NET.csig=sg;chatRender()}}catch(e){console.warn('net',e)}}}
 setTimeout(()=>{chatUI();chatRender()},1500);
+
+/* ===== المتجر (بأموال حقيقيّة) — تصميم أوّليّ: المحتوى والدفع يُحدَّدان لاحقًا ===== */
+Object.assign(STR.ar,{storeBtn:'🛒 المتجر',storeT:'المتجر الملكيّ',storeSub:'عروض خاصّة تدعم اللعبة وتسرّع مغامرتك',storeTabs:['🔥 العروض','💰 الذهب','🎁 الباقات','👑 VIP'],storeBuy:'اشترِ',storeSoon:'الدفع لم يُفعَّل بعد — هذه معاينة التصميم',storeFeat:'عرض اليوم',storeEnds:'ينتهي خلال {0}',storeBest:'الأكثر طلبًا',storeVal:'أفضل قيمة',storeNew:'جديد',storeSample:'المحتوى والأسعار هنا أمثلة للتصميم فقط',payT:'إتمام الشراء',payM:'اختر طريقة الدفع',payTot:'الإجمالي',payGo:'ادفع {0}',payNote:'الدفع آمن عبر بوّابة معتمدة، ويصل ما اشتريته إلى حسابك فور تأكيد الدفع.',payLogin:'سجّل الدخول بحسابك أوّلًا ليصل ما تشتريه إليه.',cur:'ج.م'});
+Object.assign(STR.en,{storeBtn:'🛒 Store',storeT:'Royal Store',storeSub:'Special offers that support the game and speed up your adventure',storeTabs:['🔥 Offers','💰 Gold','🎁 Bundles','👑 VIP'],storeBuy:'Buy',storeSoon:'Payments are not active yet — design preview',storeFeat:'Deal of the day',storeEnds:'Ends in {0}',storeBest:'Most popular',storeVal:'Best value',storeNew:'New',storeSample:'Items and prices here are design samples only',payT:'Checkout',payM:'Choose a payment method',payTot:'Total',payGo:'Pay {0}',payNote:'Payment is secure through a certified gateway; your items arrive as soon as payment is confirmed.',payLogin:'Sign in first so your purchase reaches your account.',cur:'EGP'});
+{const st=document.createElement('style');st.textContent=`
+.tools #btnStore{background:linear-gradient(180deg,#ffe27a,#f0b52a);color:#2a1a00;border-color:#ffd25a;box-shadow:0 0 14px rgba(255,200,80,.45);position:relative;overflow:hidden}
+.tools #btnStore::after{content:'';position:absolute;top:-30%;left:-60%;width:40%;height:160%;transform:rotate(20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:stShine 3.4s ease-in-out infinite}
+@keyframes stShine{0%,60%{left:-60%}100%{left:140%}}
+#mbox.store{max-width:880px;width:min(880px,96vw);padding:0;overflow:hidden}
+.stHead{position:relative;padding:22px 24px 16px;background:radial-gradient(120% 140% at 85% 0%,#5b3fb8 0%,#26215e 55%,#151438 100%);border-bottom:1px solid rgba(255,214,110,.35)}
+.stHead h2{margin:0;font:400 32px/1.1 Lalezar,Tajawal,sans-serif;background:linear-gradient(180deg,#fff4c2,#ffd36e 55%,#e0a020);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stHead p{margin:4px 0 0;color:#d6d2ff;font-size:14px}
+.stHead .x{position:absolute;top:14px;inset-inline-end:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font-size:18px;cursor:pointer}
+.stTabs{display:flex;gap:6px;padding:12px 18px 0;background:#151438;overflow-x:auto}
+.stTabs button{flex:none;border:0;border-radius:12px 12px 0 0;padding:9px 16px;background:rgba(255,255,255,.06);color:#c9c6f2;font:800 14px Tajawal,sans-serif;cursor:pointer}
+.stTabs button.on{background:#1f1c4f;color:#ffd36e;box-shadow:inset 0 -3px 0 #ffd36e}
+.stBody{background:#1f1c4f;padding:16px 18px 18px;max-height:62vh;overflow:auto}
+.stFeat{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border-radius:18px;margin-bottom:14px;background:linear-gradient(120deg,#3a1f6b,#7a2f6b 55%,#b8502a);border:1px solid rgba(255,214,110,.55);box-shadow:0 10px 26px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.stFeat .art{height:120px;display:grid;place-items:center;font-size:72px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.stFeat h3{margin:0;font:400 26px/1.1 Lalezar,Tajawal,sans-serif;color:#fff}
+.stFeat ul{margin:6px 0 0;padding:0;list-style:none;color:#ffe9c2;font-size:14px;line-height:1.7}
+.stFeat .rb{position:absolute;top:10px;inset-inline-start:-34px;transform:rotate(-35deg);background:#ffd36e;color:#3a2400;font:900 12px Tajawal,sans-serif;padding:3px 40px}
+.stFeat .tm{color:#ffd9a8;font-size:12px;font-weight:700;margin-top:4px}
+.stGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.stItem{position:relative;border-radius:16px;padding:14px 12px 12px;text-align:center;background:linear-gradient(180deg,#2a2668,#211e55);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.stItem:hover{transform:translateY(-3px)}
+.stItem.hot{border-color:#ffd36e;box-shadow:0 0 0 1px #ffd36e inset,0 0 18px rgba(255,211,110,.25)}
+.stItem .badge{position:absolute;top:-1px;inset-inline-start:50%;transform:translateX(50%);background:linear-gradient(180deg,#ff7a8a,#e0405a);color:#fff;font:900 11px Tajawal,sans-serif;padding:2px 10px;border-radius:0 0 9px 9px}
+[dir=ltr] .stItem .badge{transform:translateX(-50%)}
+.stItem .badge.v{background:linear-gradient(180deg,#7fe8b8,#2fae7a);color:#06301f}
+.stItem .art{height:86px;display:grid;place-items:center;font-size:52px;margin-top:6px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.stItem b{color:#fff;font-size:16px}
+.stItem small{color:#b9b5ea;font-size:12.5px;min-height:34px}
+.stItem .bon{color:#7fe8b8;font-weight:800;font-size:12px}
+.stPrice{margin-top:auto;border:0;border-radius:12px;padding:9px 10px;background:linear-gradient(180deg,#ffe27a,#f0b52a);color:#2a1a00;font:900 15px Tajawal,sans-serif;cursor:pointer;box-shadow:0 3px 0 #b07a18}
+.stPrice s{opacity:.55;font-weight:700;font-size:12px;margin-inline-start:6px}
+.stFoot{background:#151438;color:#9c98d6;font-size:12px;padding:10px 18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.payM{display:grid;gap:8px;margin:12px 0}
+.payM label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;background:rgba(255,255,255,.04)}
+.payM label:has(input:checked){border-color:#ffd36e;background:rgba(255,211,110,.1)}
+.payM i{font-style:normal;font-size:22px}
+.paySum{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,211,110,.1);font-weight:800}
+@media (max-width:640px){.stFeat{grid-template-columns:1fr;text-align:center}.stFeat .art{height:80px;font-size:56px}.stGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stItem .art{height:64px;font-size:40px}.stHead h2{font-size:26px}}
+`;document.head.appendChild(st)}
+// أمثلة للتصميم فقط — يحدّد صاحب اللعبة المحتوى والأسعار لاحقًا
+const STORE_DEMO={feat:{art:'👑',t:'باقة المغامر الأسطوريّ',L:['50,000 ذهبة','سيف «نصل الصقيع»','3 بطاقات VIP لتغيير الاسم','حجر ترويض ذهبيّ ×3'],p:149,old:299},
+ tabs:[
+  [{art:'💰',t:'كيس ذهب',d:'10,000 ذهبة',p:15},{art:'💰',t:'صندوق ذهب',d:'35,000 ذهبة',bon:'+15% مجّانًا',p:45,hot:1,badge:'best'},{art:'🏆',t:'خزنة الملوك',d:'100,000 ذهبة',bon:'+30% مجّانًا',p:99,badge:'val'},{art:'🎫',t:'بطاقة VIP',d:'بطاقة تغيير الاسم',p:25,badge:'new'}],
+  [{art:'🪙',t:'حفنة ذهب',d:'5,000 ذهبة',p:10},{art:'💰',t:'كيس ذهب',d:'12,000 ذهبة',bon:'+20%',p:20},{art:'💰',t:'صندوق ذهب',d:'35,000 ذهبة',bon:'+40%',p:45,hot:1,badge:'best'},{art:'🏆',t:'خزنة الملوك',d:'100,000 ذهبة',bon:'+60%',p:99,badge:'val'}],
+  [{art:'🎁',t:'باقة البداية',d:'سيف الفارس + درع جلديّ + 20 خبز',p:20,badge:'new'},{art:'🐺',t:'باقة الرفيق',d:'ذئب أليف مستوى 20 + حصان بنّيّ',p:35},{art:'🛡️',t:'باقة الفارس',d:'درع الفارس + ترس الفارس',p:40,hot:1,badge:'best'},{art:'⚔️',t:'باقة الأبطال',d:'ناب التنّين + 3 أحجار ترويض',p:65}],
+  [{art:'🎫',t:'بطاقة VIP',d:'تغيير اسم البطل مرّة واحدة',p:25},{art:'🎫',t:'3 بطاقات VIP',d:'تغيير الاسم 3 مرّات',bon:'وفّر 25%',p:55,hot:1,badge:'val'},{art:'✨',t:'شارة VIP',d:'إطار ذهبيّ لاسمك في لوحة الأبطال',p:30,badge:'new'}]]};
+function storeLeft(){const d=new Date(),e=new Date(d);e.setHours(24,0,0,0);const s=Math.max(0,(e-d)/1000|0),h=s/3600|0,m=(s%3600)/60|0;return `${h}:${String(m).padStart(2,'0')}`}
+function openStore(tab){if(!P||G.mode!=='play')return;tab=tab||0;const S=STORE_DEMO,cur=tr('cur'),pr=v=>`${v} ${cur}`;
+ const items=S.tabs[tab].map((it,i)=>`<div class="stItem${it.hot?' hot':''}">${it.badge?`<span class="badge${it.badge==='val'?' v':''}">${it.badge==='best'?tr('storeBest'):it.badge==='val'?tr('storeVal'):tr('storeNew')}</span>`:''}<div class="art">${it.art}</div><b>${esc(it.t)}</b><small>${esc(it.d)}</small>${it.bon?`<span class="bon">${esc(it.bon)}</span>`:''}<button class="stPrice" data-buy="${i}">${pr(it.p)}</button></div>`).join('');
+ openModal(`<div class="stHead"><h2>${tr('storeT')}</h2><p>${tr('storeSub')}</p><button class="x" data-x aria-label="✕">✕</button></div>
+  <div class="stTabs">${tr('storeTabs').map((t,i)=>`<button data-st="${i}" class="${i===tab?'on':''}">${t}</button>`).join('')}</div>
+  <div class="stBody">${tab===0?`<div class="stFeat"><span class="rb">-50%</span><div class="art">${S.feat.art}</div><div><h3>${tr('storeFeat')}: ${esc(S.feat.t)}</h3><ul>${S.feat.L.map(x=>`<li>✦ ${esc(x)}</li>`).join('')}</ul><div class="tm">⏳ ${tr('storeEnds',storeLeft())}</div></div><button class="stPrice" data-feat>${pr(S.feat.p)}<s>${pr(S.feat.old)}</s></button></div>`:''}<div class="stGrid">${items}</div></div>
+  <div class="stFoot"><span>🔒 ${tr('storeSoon')}</span><span>${tr('storeSample')}</span></div>`,bx=>{
+  $('#mbox').classList.add('store');
+  bx.querySelector('[data-x]').onclick=closeModal;
+  bx.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>openStore(+b.dataset.st));
+  bx.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>storePay(S.tabs[tab][+b.dataset.buy],tab));
+  const f=bx.querySelector('[data-feat]');if(f)f.onclick=()=>storePay({art:S.feat.art,t:S.feat.t,d:S.feat.L.join(' · '),p:S.feat.p},tab)})}
+function storePay(it,back){const cur=tr('cur');
+ openModal(`<h2 class="h">🛒 ${tr('payT')}</h2><div class="paySum"><span>${it.art} ${esc(it.t)}</span><span>${it.p} ${cur}</span></div><p style="color:var(--muted,#b9b5ea);margin:8px 0 0">${esc(it.d)}</p>
+  <b style="display:block;margin-top:14px">${tr('payM')}</b><div class="payM">
+  <label><input type="radio" name="pm" checked><i>💳</i> بطاقة بنكيّة (فيزا / ماستركارد / ميزة)</label>
+  <label><input type="radio" name="pm"><i>📱</i> محفظة إلكترونيّة (فودافون كاش وغيرها)</label>
+  <label><input type="radio" name="pm"><i>🏪</i> فوري — ادفع في أقرب منفذ</label></div>
+  ${CL.user?'':`<p style="color:#ff9aa5;font-weight:700">${tr('payLogin')}</p>`}
+  <p style="font-size:13px;color:#b9b5ea">🔒 ${tr('payNote')}</p>
+  <div class="acts"><button class="btn pri" disabled title="${tr('storeSoon')}">${tr('payGo',it.p+' '+cur)}</button><button class="btn" data-bk>رجوع</button></div>`,bx=>{$('#mbox').classList.remove('store');bx.querySelector('[data-bk]').onclick=()=>openStore(back)})}
+{const tb=$('.tools');if(tb&&!$('#btnStore')){const b=document.createElement('button');b.id='btnStore';b.textContent=tr('storeBtn');b.onclick=()=>openStore(0);tb.appendChild(b)}}
+{const _cm=closeModal;closeModal=function(){const m=$('#mbox');if(m)m.classList.remove('store');return _cm.apply(this,arguments)}}
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
