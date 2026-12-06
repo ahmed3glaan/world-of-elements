@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206154417">
+<meta name="woe-build" content="20261206154941">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4951,6 +4951,31 @@ for(const r of['alchU1','alchU2'])LINES[r]={first:()=>tr('alc2First',P.name),aga
 NPC_DEF.push({key:'abGuideN',role:'abguide',region:'moon',x:-3.2,z:REG.moon.cz-32,app:{sex:'f',hair:'#1a0a0a',outfit:'#3a0606',skin:'#e0c0b0',eye:'#ff5a1a',accent:'#ff3a0a',hs:2,ac:1}});
 setTimeout(()=>{for(const n of NPCS){if(n.region==='under'){n.home=Math.atan2(UNC.x-n.x,UNC.z-n.z);UNDERCOLS.push({x:n.x,z:n.z,r:.5})}if(n.role==='abguide'){n.hx=n.x;n.lab=WLABELS.find(l=>l.key==='abGuideN')}}},0);
 setInterval(()=>{const n=NPCS.find(x=>x.role==='abguide');if(!n||!P)return;const on=(P.towerBest||0)>=50||!!P.underOK;n.g.visible=on;n.x=on?n.hx:n.hx+9000;if(n.lab)n.lab.x=n.x},800);
+/* ---------- صيد العالم السفليّ ومهامّه (المستوى 210 → 300) ---------- */
+const UZONES=[
+ {id:'uz1',dx:60,dz:72,R:20,lv:[210,225],kinds:['fireOrc','demonKnight'],n:6,ar:'سهول الرماد',en:'Ash Plains'},
+ {id:'uz2',dx:-74,dz:48,R:20,lv:[225,245],kinds:['mgolem','vbear','swolf'],n:7,ar:'غابة العظام',en:'Bone Thicket'},
+ {id:'uz3',dx:82,dz:-22,R:20,lv:[245,270],kinds:['voidKnight','shadowArcher','cgolem'],n:7,ar:'حقول الحمم',en:'Lava Fields'},
+ {id:'uz4',dx:-4,dz:-78,R:20,lv:[270,295],kinds:['demonKnight','voidKnight','mgolem'],n:8,ar:'عرين النار',en:'Fire Den',boss:{kind:'hellAlpha',lv:300,t:300}}];
+Object.assign(STR.ar,{uq_hunt:'صيد {0}',uq_huntD:'اهزم {0} من وحوش «{1}» (المستوى {2}–{3}) خارج أسوار بلدة الرماد.',uq_boss:'سيّد الجمر',uq_bossD:'اهزم ألفا الجحيم (المستوى {0}) في «عرين النار». يعود للظهور كلّ خمس دقائق.',ug_first:'أهلًا يا {0}، هذه نقابة الرماد. مهامّ العالم السفليّ تبدأ من المستوى 210؛ اخرج من الأسوار واصطد في الأراضي المحيطة بالبلدة.',uBossUp:'🔥 ظهر ألفا الجحيم في عرين النار!'});
+Object.assign(STR.en,{uq_hunt:'Hunt: {0}',uq_huntD:'Defeat {0} monsters of «{1}» (level {2}–{3}) outside the walls of Ash Hollow.',uq_boss:'Ember Lord',uq_bossD:'Defeat the Hell Alpha (level {0}) in «Fire Den». It returns every five minutes.',ug_first:'Welcome, {0}, to the Ash Guild. Underworld quests start at level 210; go beyond the walls and hunt the lands around the town.',uBossUp:'🔥 The Hell Alpha appeared in the Fire Den!'});
+UZONES.forEach(z=>{STR.ar['uzL_'+z.id]=`${z.ar} · المستوى ${z.lv[0]}–${z.lv[1]}`;STR.en['uzL_'+z.id]=`${z.en} · level ${z.lv[0]}–${z.lv[1]}`});
+{const R50=v=>Math.max(50,Math.round(v/50)*50);const add=q=>{QUESTS.push(q);QBY[q.id]=q};
+ UZONES.forEach((z,i)=>{const L=z.lv[1];add({id:'under_'+z.id,town:'under',type:'uhunt',zone:z.id,need:8+i*2,gold:R50(10000+i*6000),xp:Math.round(need(L)*.6)})});
+ add({id:'under_boss',town:'under',type:'uboss',zone:'uz4',need:1,gold:50000,xp:Math.round(need(300)*1.2)})}
+{const _qt=qTitle;qTitle=function(q){if(q.type==='uhunt'){const z=UZONES.find(x=>x.id===q.zone);return tr('uq_hunt',LANG==='en'?z.en:z.ar)}if(q.type==='uboss')return tr('uq_boss');return _qt(q)}}
+{const _qd=qDesc;qDesc=function(q){if(q.type==='uhunt'){const z=UZONES.find(x=>x.id===q.zone);return tr('uq_huntD',q.need,LANG==='en'?z.en:z.ar,z.lv[0],z.lv[1])}if(q.type==='uboss')return tr('uq_bossD',300);return _qd(q)}}
+LINES.ashguild.opts=[['quests','oQuests',1],['story','oStory'],['bye','oBye']];
+function buildUSpots(){if(UND.spots)return;UND.spots=[];const bad=(x,z)=>{const d=Math.hypot(x-UNC.x,z-UNC.z);if(d<47||d>104)return true;for(const R of UND.rivers||[]){const c=Math.cos(R.rot),s=Math.sin(R.rot),lx=(x-R.x)*c-(z-R.z)*s,lz=(x-R.x)*s+(z-R.z)*c;if(Math.abs(lx)<7&&Math.abs(lz)<R.len/2+3)return true}return false};
+ UZONES.forEach((Z,zi)=>{const r=rng(zi*97+13),cx=UNC.x+Z.dx,cz=UNC.z+Z.dz;let k=0;for(let t=0;t<400&&k<Z.n;t++){const a=r()*6.283,d=Math.sqrt(r())*Z.R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(bad(x,z))continue;UND.spots.push({zone:Z.id,kind:Z.kinds[k%Z.kinds.length],lv:Z.lv[0]+Math.floor(r()*(Z.lv[1]-Z.lv[0]+1)),x,z,m:null,t:0});k++}
+  if(Z.boss)UND.spots.push({zone:Z.id,boss:1,kind:Z.boss.kind,lv:Z.boss.lv,x:cx,z:cz,m:null,t:0,re:Z.boss.t});
+  wlabel('uzL_'+Z.id,cx,6,cz,'','under',70);
+  const ring=new T.Mesh(new T.RingGeometry(Z.R-.6,Z.R,64),new T.MeshBasicMaterial({color:'#ff3a0a',transparent:true,opacity:.18,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(cx,.04,cz);UND.root.add(ring)})}
+function uQuestTick(s){qInit();for(const id in G.q){const st=G.q[id],q=QBY[id];if(!q||st.st!=='active'||q.town!=='under'||q.zone!==s.zone)continue;if(q.type==='uboss'&&!s.boss)continue;if(q.type==='uhunt'&&s.boss)continue;st.n++;if(st.n>=q.need){st.st='ready';toast(tr('qReadyT',qTitle(q)));burst(P.x,P.y+1.3,P.z,14,['#ffcf4a','#ffffff'],4,.7,.6,2)}}}
+{const _uu=updUnder;updUnder=function(dt){_uu(dt);if(!UND.built)return;buildUSpots();
+ for(const s of UND.spots){if(s.m&&(s.m.dead||!G.mons.includes(s.m))){if(s.m.dead&&!s.m._uq){s.m._uq=1;uQuestTick(s)}s.m=null;s.t=s.re||45}if(s.m)continue;s.t-=dt;const d=Math.hypot(P.x-s.x,P.z-s.z);
+  if(s.t<=0&&d<95&&d>14){const m=spawnMon(s.kind,s.x,s.z,s.lv);m.hx=s.x;m.hz=s.z;m.yaw=Math.random()*6;if(s.boss){m.elite=true;toast(tr('uBossUp'))}s.m=m}}}}
+{const _lu=leaveUnder;leaveUnder=function(){(G.mons||[]).forEach(m=>{try{removeMon(m)}catch(e){}});G.mons=[];if(UND.spots)UND.spots.forEach(s=>{s.m=null;s.t=0});return _lu()}}
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
