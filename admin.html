@@ -225,7 +225,7 @@ function ncardHTML(n,w){const E=['#ff7a45','#9fe3ff','#4fb3ff','#d9a860','#7fe8b
 
 const GT=[['w','⚔️ الأسلحة','list',CAT.w],['a','🛡️ الدروع','list',CAT.a],['s','🔰 التروس','list',CAT.s],['horses','🐎 الخيول','list',CAT.horses],
  ['pets','🐾 الحيوانات الأليفة','pet',CAT.pets],['food','🍞 الطعام','qty',CAT.food],['mats','⛏️ الخامات','qty',CAT.mats],['stones','💎 أحجار الترويض','qty',CAT.stones],['herbs','🌿 الأعشاب','qty',CAT.herbs]];
-const opts=src=>Array.isArray(src)?src.map((n,i)=>[String(i),n]):Object.entries(src);
+const opts=src=>Array.isArray(src)?src.map((n,i)=>[String(i),n]).filter(([i])=>!(i==='0'&&(src===CAT.a||src===CAT.s))):Object.entries(src);
 const lab=(src,k)=>Array.isArray(src)?src[Number(k)]:src[k];
 // وصف محتوى الهديّة في سطر
 function itemsText(it){it=it||{};const L=[];if(it.ncard)L.push('🎫 بطاقة تغيير الاسم ×'+fmt(it.ncard));if(it.gold)L.push('💰 '+fmt(it.gold)+' ذهبة');if(it.lvl)L.push('⭐ +'+fmt(it.lvl)+' مستوى');
