@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206154941">
+<meta name="woe-build" content="20261206172123">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -2223,7 +2223,7 @@ const QUESTS=[];const TIERLV={world:12,valley:37,frost:62,ember:87,moon:112};
 {const TOP=Math.max(...DUNGEONS.map(d=>d.lv[1])),R50=v=>Math.max(50,Math.round(v/50)*50),curve=l=>15000*Math.pow(l/TOP,1.6);
  for(const q of QUESTS){if(q.type==='clear'){const d=DUNGEONS.find(x=>x.id===q.dg);q.gold=Math.max(q.gold,R50(curve(d.lv[1])))}else{const L=TIERLV[q.town];q.gold=Math.max(q.gold,R50(curve(L)*(q.type==='herb'?.2:.3)))}}}
 const QBY=Object.fromEntries(QUESTS.map(q=>[q.id,q]));const DGBY=Object.fromEntries(DUNGEONS.map(d=>[d.id,d]));
-function townName(t){return tr(t==='world'?'town':t==='under'?'underN':REG[t].nameK)}
+function townName(t){if(t==='world')return tr('town');if(t==='under')return tr('underN');if(t==='tower')t='moon';if(REG[t])return tr(REG[t].nameK);try{const s=safeTown(P.z);if(s&&s!==t&&(s==='world'||REG[s]))return townName(s)}catch(e){}return tr('town')}
 function qTitle(q){return q.type==='herb'?tr('q_herb',tr('herb_'+q.town)):q.type==='hunt'?tr('q_hunt'):tr('q_clear',tr('dg_'+q.dg))}
 function qDesc(q){if(q.type==='herb')return tr('q_herbD',q.need,tr('herb_'+q.town));if(q.type==='hunt')return tr('q_huntD',q.need);const d=DGBY[q.dg];return tr('q_clearD',tr('dg_'+d.id),d.lv[0],d.lv[1],tr(d.boss==='king'?'king':d.boss),d.bossLv)}
 function qInit(){G.q=G.q||{};G.qDone=G.qDone||{};G.dgClear=G.dgClear||{};P.herbs=P.herbs||{}}
