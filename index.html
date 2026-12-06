@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206172123">
+<meta name="woe-build" content="20261206175246">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4446,7 +4446,7 @@ function chatClean(m){const F=NET.filter||{on:true,words:BAD_DEF.join(',')};if(F
  return m.split(/(\s+|[.,!?؟،؛:"'()\-_*]+)/).map(t=>{const n=nNorm(t).replace(/[^\p{L}\p{N}]/gu,'');if(!n)return t;const st=[n];for(const p of ['وال','بال','فال','لل','ال','يا','و','ف','ب','ل'])if(n.startsWith(p)&&n.length>p.length+1)st.push(n.slice(p.length));return st.some(x=>one.has(x))?'*'.repeat(Math.max(3,Math.min(6,t.length))):t}).join('')}
 async function netInit(){if(NET.p)return NET.p;NET.p=(async()=>{await fbInit();const D=await import(FBU('database'));NET.D=D;
  if(window.__FBEMU){NET.db=D.getDatabase(CL.app,'https://demo-woe-default-rtdb.firebaseio.com');D.connectDatabaseEmulator(NET.db,'127.0.0.1',9000)}else NET.db=D.getDatabase(CL.app,RTDB_URL);
- D.onValue(D.ref(NET.db,'cfg/filter'),s=>{NET.filter=s.val()||null;chatRender()},()=>{});D.onValue(D.ref(NET.db,'.info/serverTimeOffset'),s=>{window.__TOFF=Number(s.val())||0},()=>{});return NET})();NET.p.catch(()=>{NET.p=null});return NET.p}
+ D.onValue(D.ref(NET.db,'cfg/filter'),s=>{NET.filter=s.val()||null;chatRender()},()=>{});D.onValue(D.ref(NET.db,'.info/connected'),s=>{if(s.val()&&NET.ref){D.onDisconnect(NET.ref).remove().catch(()=>{});NET.last=null;try{netSend(true)}catch(e){}}},()=>{});D.onValue(D.ref(NET.db,'.info/serverTimeOffset'),s=>{window.__TOFF=Number(s.val())||0},()=>{});return NET})();NET.p.catch(()=>{NET.p=null});return NET.p}
 function netZone(){if(G.mode!=='play'||!P||!CL.user||!NET.db)return null;if(INSIDE()||G.dg)return null;return BOT_TOWNS.includes(G.scene)?G.scene:null}
 function netInfo(){return{n:String(P.name||'?').slice(0,24),l:P.lvl,e:P.el.id,ap:JSON.stringify({...app}).slice(0,580),w:P.weapon,ar:P.armor,sh:P.shield,tr:playerTier(),mh:maxHp()}}
 function netJoin(z){const D=NET.D,uid=CL.user.uid;NET.uid=uid;NET.zone=z;NET.ref=D.ref(NET.db,`p/${z}/${uid}`);NET.last=null;NET.lastSend=0;
@@ -4463,9 +4463,9 @@ function netSend(force){if(!NET.ref)return;const now=performance.now();
  const inf=netInfo(),sig=JSON.stringify(inf),L=NET.last;
  const moved=!L||Math.abs(L.x-dyn.x)>.05||Math.abs(L.z-dyn.z)>.05||Math.abs(L.y-dyn.y)>.05||L.as!==dyn.as||L.hp!==dyn.hp||L.d!==dyn.d||L.sf!==dyn.sf||Math.abs(L.s-dyn.s)>.15;
  if(!force&&!(moved&&now-NET.lastSend>200)&&now-NET.lastSend<4000&&L&&L.sig===sig)return;
- NET.lastSend=now;const up={...dyn,t:NET.D.serverTimestamp()};if(!L||L.sig!==sig)Object.assign(up,inf);NET.last={...dyn,sig};
+ NET.lastSend=now;const up={...dyn,t:NET.D.serverTimestamp()};if(!L||L.sig!==sig||now-(NET.lastInfo||0)>15000){Object.assign(up,inf);NET.lastInfo=now}NET.last={...dyn,sig};
  NET.D.update(NET.ref,up).catch(e=>console.warn('net',e))}
-function netUpsert(uid,d,added){if(!d||uid===NET.uid)return;let r=NET.rp[uid];
+function netUpsert(uid,d,added){if(!d||uid===NET.uid||!d.n)return;let r=NET.rp[uid];
  const sig=[d.ap,d.w,d.ar,d.sh,d.e].join('|');
  if(!r){r=NET.rp[uid]={uid,d,x:d.x,z:d.z,yaw:d.y||0,spd:0,act:null,las:d.as,sig:null,g:null,ph:Math.random()*10};
   const el=document.createElement('div');el.className='botl net';el.innerHTML='<span class="bn"></span><span class="bs"></span>';lab.appendChild(el);r.el=el;r.bn=el.querySelector('.bn');r.bs=el.querySelector('.bs');
