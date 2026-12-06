@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206184936">
+<meta name="woe-build" content="20261206190757">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4838,7 +4838,7 @@ function endAbyssCine(){const C=G.cine;
  // كلّ شيء يتمّ خلف صورة الشاشة المكسورة، ثمّ تختفي فجأةً لتظهر البلدة الأولى
  if(C.H2)C.H2.forEach(h=>{scene.remove(h.piv);h.piv.traverse(m=>{if(m.material)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x.dispose())})});renderer.localClippingEnabled=false;hero.visible=true;
  CINE.root.visible=false;hemi.color.setHex(CINE.save.hemi);sun.color.setHex(CINE.save.sun);setCaveLook(false);
- G.worldMons=null;G.scene='world';setRegionLook('world');P.x=74;P.z=0;P.yaw=-Math.PI/2;G.camYaw=P.yaw;P.hp=maxHp();P.mp=maxMp();try{startCamps();for(let i=0;i<3;i++)spawnField()}catch(e){}
+ G.worldMons=null;P.hp=maxHp();P.mp=maxMp();enterUnder(true);
  G.cine=null;snapCam();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}
  const ov=$('#cineOv');ov.remove();document.body.classList.remove('cine');G.shake=0;try{hud()}catch(e){}saveGame()}
 {const _up=update;update=function(dt){if(G.cine){cineUpd(dt);return}return _up(dt)}}
