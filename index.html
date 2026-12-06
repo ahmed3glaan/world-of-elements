@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206175246">
+<meta name="woe-build" content="20261206180228">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4821,7 +4821,7 @@ Object.assign(STR.en,{underN:'Ash Hollow',underW:'The Underworld',underIn:'🔥 
  ap_first:'I am the Ember Priest, {0}. Those burned by this world come to me and are healed.',ap_again:'The embers guard you, {0}.',ap_story:'The embers beneath your feet are not just fire; they are the beating heart of the Underworld.',apHeal:'Heal me',apHealed:'✨ Your health and mana are fully restored',
  at_first:'I am the Crossing Keeper, {0}. I can take you back to Moon City whenever you wish, and bring you here again.',at_again:'Where to, {0}?',at_story:'This gate opens only for those who defeated the boss of tower floor 50.',atBack:'Take me back to Moon City',
  abCross:'Cross into the Underworld'});
-const UNC={x:-2700,z:300},UNDERCOLS=[],UND={built:false};
+const UNC={x:-2700,z:300},UNDERCOLS=[],UND={built:false},UWR=60,UMI=64,UMO=70;
 function lavaTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#ff5a0a');g.addColorStop(.5,'#ffb020');g.addColorStop(1,'#ff3a00');x.fillStyle=g;x.fillRect(0,0,256,256);
  for(let i=0;i<70;i++){x.fillStyle=`rgba(${60+Math.random()*60|0},${Math.random()*15|0},0,${.5+Math.random()*.4})`;x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,6+Math.random()*26,4+Math.random()*12,Math.random()*3,0,6.283);x.fill()}
  for(let i=0;i<40;i++){x.fillStyle='rgba(255,240,170,.55)';x.fillRect(Math.random()*256,Math.random()*256,2,2)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
@@ -4833,76 +4833,101 @@ function cobbleTex(){const c=document.createElement('canvas');c.width=c.height=5
  for(let r=0;r<16;r++)for(let q=0;q<16;q++){const px=q*32+(r%2)*16+(Math.random()-.5)*4,py=r*32+(Math.random()-.5)*4,g=22+Math.random()*26|0;x.fillStyle=`rgb(${g+8},${g},${g})`;x.beginPath();x.roundRect?x.roundRect(px+2,py+2,28,28,7):x.rect(px+2,py+2,28,28);x.fill();x.fillStyle='rgba(255,255,255,.05)';x.fillRect(px+5,py+4,18,4)}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 function buildUnder(){if(UND.built)return;UND.built=true;const root=new T.Group();root.visible=false;scene.add(root);UND.root=root;const X=UNC.x,Z=UNC.z;
- const add=(geo,mat,x,y,z,par)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(par||root).add(m);return m};
- // الأرض البازلتيّة
- const gt=basaltTex('#141111',260);gt.repeat.set(40,40);const ground=new T.Mesh(new T.CircleGeometry(220,90),new T.MeshStandardMaterial({map:gt,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.position.set(X,-.02,Z);ground.receiveShadow=true;root.add(ground);
- const ct=cobbleTex();ct.repeat.set(6,6);const plaza=new T.Mesh(new T.CircleGeometry(17,64),new T.MeshStandardMaterial({map:ct,roughness:.85,emissive:'#2a0600',emissiveIntensity:.6}));plaza.rotation.x=-Math.PI/2;plaza.position.set(X,.01,Z);plaza.receiveShadow=true;root.add(plaza);
- const ring=new T.Mesh(new T.RingGeometry(16.8,17.6,64),new T.MeshBasicMaterial({color:'#ff4a10'}));ring.rotation.x=-Math.PI/2;ring.position.set(X,.03,Z);root.add(ring);
- // خندق الحمم وأنهار حولها
- const lt=lavaTex();lt.repeat.set(10,2);UND.lava=[lt];const lavaM=new T.MeshBasicMaterial({map:lt,color:'#ffffff'});
- const moat=new T.Mesh(new T.RingGeometry(36,41.5,96,1),lavaM);moat.rotation.x=-Math.PI/2;moat.position.set(X,.02,Z);root.add(moat);
- const lt2=lavaTex();lt2.repeat.set(2,14);UND.lava.push(lt2);const lavaM2=new T.MeshBasicMaterial({map:lt2});
- [[-62,-10,0.6,90],[70,30,-.5,80],[-20,-95,1.3,70],[45,-80,-1.1,60]].forEach(([dx,dz,rot,len])=>{const r=new T.Mesh(new T.PlaneGeometry(7,len),lavaM2);r.rotation.set(-Math.PI/2,0,rot);r.position.set(X+dx,.02,Z+dz);root.add(r);UND.rivers=(UND.rivers||[]).concat([{x:X+dx,z:Z+dz,rot,len}])});
- const lp=new T.PointLight('#ff5a10',2.2,26);lp.position.set(X,4,Z-38);root.add(lp);const lp2=lp.clone();lp2.position.set(X,4,Z+38);root.add(lp2);
- // الجسران
- const obs=new T.MeshStandardMaterial({color:'#1a1416',roughness:.35,metalness:.25});
- for(const s of[-1,1]){add(new T.BoxGeometry(5.4,.5,8),obs,X,.2,Z+s*38.75);for(const sx of[-1,1]){add(new T.BoxGeometry(.3,.6,8),obs,X+sx*2.6,.5,Z+s*38.75)}}
- // الأسوار والأبراج
- const wallM=new T.MeshStandardMaterial({map:basaltTex('#221c1c',40),roughness:.9}),N=40;
- for(let i=0;i<N;i++){const a=i/N*6.283,cx=Math.sin(a)*32,cz=Math.cos(a)*32;if(Math.abs(cx)<5&&Math.abs(cz)>25)continue;const w=add(new T.BoxGeometry(5.3,4.2,1.4),wallM,X+cx,2.1,Z+cz);w.rotation.y=a;
-  for(let k=-1;k<=1;k+=2){const m=add(new T.BoxGeometry(1,1,1.5),wallM,0,2.6,0,w);m.position.x=k*1.6}UNDERCOLS.push({x:X+cx,z:Z+cz,r:2.4})}
- const flames=[];UND.flames=flames;
- for(let i=0;i<8;i++){const a=i/8*6.283+.39,cx=Math.sin(a)*32,cz=Math.cos(a)*32;const t=add(new T.CylinderGeometry(2.1,2.5,7.5,8),wallM,X+cx,3.75,Z+cz);add(new T.ConeGeometry(2.8,3.6,8),new T.MeshStandardMaterial({color:'#2a0a08',roughness:.6}),0,5.5,0,t);
-  const sp=add(new T.ConeGeometry(.2,1.6,5),obs,0,7.9,0,t);UNDERCOLS.push({x:X+cx,z:Z+cz,r:2.7});
-  const br=add(new T.CylinderGeometry(.9,.5,.6,10),obs,X+cx*.93,4.2,Z+cz*.93);const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff4a0a','#ffd080'));f.scale.set(1.4,1.8,1);f.position.set(X+cx*.93,4.5,Z+cz*.93);f.frustumCulled=false;root.add(f);flames.push(f)}
- // البوّابتان
- for(const s of[-1,1]){const gz=Z+s*32;for(const sx of[-1,1]){const p=add(new T.BoxGeometry(1.8,8,1.8),wallM,X+sx*4.6,4,gz);add(new T.ConeGeometry(.35,2.2,5),obs,0,5.1,0,p);UNDERCOLS.push({x:X+sx*4.6,z:gz,r:1.4})}
-  add(new T.BoxGeometry(11,1.4,1.6),wallM,X,7.7,gz);const sk=new T.Mesh(new T.SphereGeometry(.7,14,10),new T.MeshStandardMaterial({color:'#d9ccb4',roughness:.8}));sk.position.set(X,7.6,gz+s*.8);sk.scale.set(1,.92,1.1);root.add(sk);
-  for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(.14,8,6),new T.MeshBasicMaterial({color:'#ff3a0a'}));e.position.set(X+sx*.25,7.7,gz+s*1.4);root.add(e)}}
- // البيوت
- const stoneM=new T.MeshStandardMaterial({map:basaltTex('#2c2424',20),roughness:.9}),roofM=new T.MeshStandardMaterial({color:'#3a0d0a',roughness:.55,metalness:.15}),winM=new T.MeshBasicMaterial({color:'#ff8a2a'}),doorM=new T.MeshStandardMaterial({color:'#1a0f0a',roughness:.8});
- UND.chim=[];const HA=[.5,1.15,1.8,2.45,3.85,4.5,5.15,5.8];
- HA.forEach((a,i)=>{const r=23.5,hx=X+Math.sin(a)*r,hz=Z+Math.cos(a)*r,w=6+(i%3),d=5,h=4+(i%2)*1.6;const g=new T.Group();g.position.set(hx,0,hz);g.rotation.y=a+Math.PI;root.add(g);
-  add(new T.BoxGeometry(w,h,d),stoneM,0,h/2,0,g);add(new T.BoxGeometry(w+.4,.4,d+.4),obs,0,.2,0,g);
-  const roof=add(new T.ConeGeometry(Math.max(w,d)*.78,3.6+(i%2),4),roofM,0,h+1.8+(i%2)*.5,0,g);roof.rotation.y=Math.PI/4;
-  for(const cx of[-1,1])for(const cz of[-1,1]){const sp=add(new T.ConeGeometry(.12,.9,5),obs,cx*w/2,h+.4,cz*d/2,g)}
-  add(new T.BoxGeometry(1.4,2.4,.15),doorM,0,1.2,d/2+.05,g);
-  for(const wx of[-w/3,w/3]){add(new T.PlaneGeometry(.9,1.1),winM,wx,h*.6,d/2+.06,g)}
-  const ch=add(new T.BoxGeometry(.8,2.4,.8),stoneM,w/3,h+1.5,-d/4,g);UND.chim.push(ch);
-  UNDERCOLS.push({x:hx,z:hz,r:Math.max(w,d)*.55})});
- // نافورة الحمم والمسلّة
- add(new T.CylinderGeometry(4.2,4.6,.9,24),obs,X,.45,Z);const fl=new T.Mesh(new T.CircleGeometry(3.7,24),lavaM);fl.rotation.x=-Math.PI/2;fl.position.set(X,.92,Z);root.add(fl);
- const ob=add(new T.CylinderGeometry(.5,1.1,8,4),obs,X,4.5,Z);ob.rotation.y=Math.PI/4;const tip=add(new T.ConeGeometry(.55,1.6,4),new T.MeshBasicMaterial({color:'#ff4a10'}),X,9.3,Z);tip.rotation.y=Math.PI/4;UND.tip=tip;
- const fpl=new T.PointLight('#ff6a1a',2.6,22);fpl.position.set(X,3,Z);root.add(fpl);UND.fpl=fpl;UNDERCOLS.push({x:X,z:Z,r:4.8});
- // فوانيس
- for(let i=0;i<12;i++){const a=i/12*6.283+.26,lx=X+Math.sin(a)*15,lz=Z+Math.cos(a)*15;add(new T.CylinderGeometry(.09,.13,3.4,6),obs,lx,1.7,lz);add(new T.BoxGeometry(.5,.6,.5),obs,lx,3.55,lz);
-  const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff5a0a','#ffe0a0'));f.scale.set(.35,.4,1);f.position.set(lx,3.3,lz);f.frustumCulled=false;root.add(f);flames.push(f)}
- // رايات
- const banM=new T.MeshStandardMaterial({color:'#5a0808',side:T.DoubleSide,roughness:.8});for(let i=0;i<10;i++){const a=i/10*6.283+.15,bx=X+Math.sin(a)*30.6,bz=Z+Math.cos(a)*30.6;if(Math.abs(Math.sin(a)*30)<6)continue;const b=add(new T.PlaneGeometry(1.4,3),banM,bx,2.6,bz);b.rotation.y=a+Math.PI}
- // جماجم على رماح عند المدخلين
- const boneM=new T.MeshStandardMaterial({color:'#d4c6ac',roughness:.8});for(const s of[-1,1])for(const sx of[-1,1])for(let k=0;k<2;k++){const px=X+sx*(7+k*2.2),pz=Z+s*(29.5-k*.4);add(new T.CylinderGeometry(.06,.06,3,5),obs,px,1.5,pz);const sk=add(new T.SphereGeometry(.32,10,8),boneM,px,3.1,pz);sk.scale.set(1,.9,1.1)}
+ const WR=UWR,M1=UMI,M2=UMO;
+ const add=(geo,mat,x,y,z,par,noSh)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(!noSh){m.castShadow=true;m.receiveShadow=true}(par||root).add(m);return m};
+ const col=(x,z,r)=>UNDERCOLS.push({x,z,r});
+ const obs=new T.MeshStandardMaterial({color:'#1a1416',roughness:.35,metalness:.25}),stoneM=new T.MeshStandardMaterial({map:basaltTex('#2c2424',20),roughness:.9}),wallM=new T.MeshStandardMaterial({map:basaltTex('#221c1c',40),roughness:.9}),
+  roofM=new T.MeshStandardMaterial({color:'#3a0d0a',roughness:.55,metalness:.15}),winM=new T.MeshBasicMaterial({color:'#ff8a2a'}),doorM=new T.MeshStandardMaterial({color:'#1a0f0a',roughness:.8}),
+  goldM=new T.MeshStandardMaterial({color:'#c9962a',roughness:.35,metalness:.8,emissive:'#3a2000'}),boneM=new T.MeshStandardMaterial({color:'#d4c6ac',roughness:.8}),glowM=new T.MeshBasicMaterial({color:'#ff4a10'}),
+  clothR=new T.MeshStandardMaterial({color:'#6a0a0a',side:T.DoubleSide,roughness:.8}),clothB=new T.MeshStandardMaterial({color:'#1a1020',side:T.DoubleSide,roughness:.8}),woodM=new T.MeshStandardMaterial({color:'#2a1a12',roughness:.85});
+ const flames=[];UND.flames=flames;const fire=(x,y,z,s)=>{const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff4a0a','#ffd080'));f.scale.set(s,s*1.3,1);f.position.set(x,y,z);f.frustumCulled=false;root.add(f);flames.push(f);return f};
+ const brazier=(x,z,h)=>{add(new T.CylinderGeometry(.18,.25,h,8),obs,x,h/2,z);add(new T.CylinderGeometry(.7,.35,.5,10),obs,x,h+.2,z);fire(x,h+.5,z,.9);col(x,z,.6)};
+ // الأرض
+ const gt=basaltTex('#141111',260);gt.repeat.set(50,50);const ground=new T.Mesh(new T.CircleGeometry(260,96),new T.MeshStandardMaterial({map:gt,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.position.set(X,-.02,Z);ground.receiveShadow=true;root.add(ground);
+ const ct=cobbleTex();ct.repeat.set(5,5);const cobM=new T.MeshStandardMaterial({map:ct,roughness:.85,emissive:'#2a0600',emissiveIntensity:.5});
+ const disc=(x,z,r,m)=>{const d=new T.Mesh(new T.CircleGeometry(r,48),m||cobM);d.rotation.x=-Math.PI/2;d.position.set(x,.012,z);d.receiveShadow=true;root.add(d);const rg=new T.Mesh(new T.RingGeometry(r-.25,r+.35,48),glowM);rg.rotation.x=-Math.PI/2;rg.position.set(x,.025,z);root.add(rg)};
+ const road=(x1,z1,x2,z2,w)=>{const L=Math.hypot(x2-x1,z2-z1),ct2=cobbleTex();ct2.repeat.set(1,L/5);const r=new T.Mesh(new T.PlaneGeometry(w,L),new T.MeshStandardMaterial({map:ct2,roughness:.9,emissive:'#1a0400',emissiveIntensity:.4}));r.rotation.x=-Math.PI/2;r.rotation.z=-Math.atan2(x2-x1,z2-z1);r.position.set(X+(x1+x2)/2,.008,Z+(z1+z2)/2);r.receiveShadow=true;root.add(r)};
+ // الطرق من الساحة إلى الأحياء
+ [[0,56],[-40,4],[40,8],[-30,-38],[30,-38],[0,-50],[-34,32],[34,34]].forEach(([x,z])=>road(0,0,x,z,4.5));
+ disc(X,Z,18);
+ // خندق الحمم وأنهار خارجها
+ const lt=lavaTex();lt.repeat.set(16,2);UND.lava=[lt];const lavaM=new T.MeshBasicMaterial({map:lt});const moat=new T.Mesh(new T.RingGeometry(M1,M2,128,1),lavaM);moat.rotation.x=-Math.PI/2;moat.position.set(X,.02,Z);root.add(moat);
+ const lt2=lavaTex();lt2.repeat.set(2,14);UND.lava.push(lt2);const lavaM2=new T.MeshBasicMaterial({map:lt2});UND.rivers=[];
+ [[-100,-20,0.6,100],[105,40,-.5,90],[-60,-140,1.3,80],[70,-112,-1.1,70]].forEach(([dx,dz,rot,len])=>{const r=new T.Mesh(new T.PlaneGeometry(8,len),lavaM2);r.rotation.set(-Math.PI/2,0,rot);r.position.set(X+dx,.02,Z+dz);root.add(r);UND.rivers.push({x:X+dx,z:Z+dz,rot,len})});
+ for(const [a,d] of [[0,67],[Math.PI,67],[Math.PI/2,67],[-Math.PI/2,67]]){const l=new T.PointLight('#ff5a10',2,30);l.position.set(X+Math.sin(a)*d,4,Z+Math.cos(a)*d);root.add(l)}
+ // الجسر الجنوبيّ (المدخل) والشماليّ (إلى عرين النار)
+ for(const s of[-1,1]){add(new T.BoxGeometry(6.4,.5,(M2-M1)+3),obs,X,.2,Z+s*(M1+M2)/2);for(const sx of[-1,1])add(new T.BoxGeometry(.3,.6,(M2-M1)+3),obs,X+sx*3.1,.5,Z+s*(M1+M2)/2)}
+ // السور والأبراج
+ const N=72;for(let i=0;i<N;i++){const a=i/N*6.283,cx=Math.sin(a)*WR,cz=Math.cos(a)*WR;if(Math.abs(cx)<6&&Math.abs(cz)>50)continue;const w=add(new T.BoxGeometry(5.6,5,1.6),wallM,X+cx,2.5,Z+cz);w.rotation.y=a;for(const k of[-1,1]){const m=add(new T.BoxGeometry(1.1,1.1,1.7),wallM,0,3,0,w);m.position.x=k*1.7}col(X+cx,Z+cz,2.6)}
+ for(let i=0;i<12;i++){const a=i/12*6.283+.26,cx=Math.sin(a)*WR,cz=Math.cos(a)*WR;const t=add(new T.CylinderGeometry(2.4,2.9,9,10),wallM,X+cx,4.5,Z+cz);add(new T.ConeGeometry(3.2,4.2,10),roofM,0,6.6,0,t);add(new T.ConeGeometry(.22,1.8,5),obs,0,9.6,0,t);col(X+cx,Z+cz,3.1);fire(X+cx*.95,5.4,Z+cz*.95,1.3)}
+ for(const s of[-1,1]){const gz=Z+s*WR;for(const sx of[-1,1]){const p=add(new T.BoxGeometry(2.2,10,2.2),wallM,X+sx*5.4,5,gz);add(new T.ConeGeometry(.45,2.6,5),obs,0,6.3,0,p);col(X+sx*5.4,gz,1.7)}
+  add(new T.BoxGeometry(13,1.6,2),wallM,X,9.6,gz);const sk=add(new T.SphereGeometry(.9,14,10),boneM,X,9.5,gz+s*1);sk.scale.set(1,.92,1.1);for(const sx of[-1,1])add(new T.SphereGeometry(.17,8,6),glowM,X+sx*.32,9.6,gz+s*1.75,null,true);
+  for(const sx of[-1,1])for(let k=0;k<3;k++){const px=X+sx*(8.5+k*2.4),pz=gz-s*1.5;add(new T.CylinderGeometry(.07,.07,3.2,5),obs,px,1.6,pz);const h=add(new T.SphereGeometry(.34,10,8),boneM,px,3.3,pz);h.scale.set(1,.9,1.1)}}
+ // ===== ١) الساحة المركزيّة: نافورة الحمم والمسلّة =====
+ add(new T.CylinderGeometry(5.2,5.7,1,28),obs,X,.5,Z);const fl=new T.Mesh(new T.CircleGeometry(4.6,28),lavaM);fl.rotation.x=-Math.PI/2;fl.position.set(X,1.02,Z);root.add(fl);
+ const ob=add(new T.CylinderGeometry(.6,1.3,11,4),obs,X,6,Z);ob.rotation.y=Math.PI/4;const tip=add(new T.ConeGeometry(.66,2,4),glowM,X,12.5,Z,null,true);tip.rotation.y=Math.PI/4;UND.tip=tip;
+ for(let i=0;i<4;i++){const a=i/4*6.283+.785;const st=add(new T.BoxGeometry(.8,2.6,.8),obs,X+Math.sin(a)*3.4,2.3,Z+Math.cos(a)*3.4);add(new T.SphereGeometry(.45,10,8),boneM,X+Math.sin(a)*3.4,3.9,Z+Math.cos(a)*3.4)}
+ const fpl=new T.PointLight('#ff6a1a',2.8,28);fpl.position.set(X,4,Z);root.add(fpl);UND.fpl=fpl;col(X,Z,5.8);
+ for(let i=0;i<14;i++){const a=i/14*6.283+.2;brazier(X+Math.sin(a)*16.5,Z+Math.cos(a)*16.5,2.6)}
+ // ===== ٢) حيّ الحدّادين (غرب) =====
+ {const cx=X-42,cz=Z+4;disc(cx,cz,12);for(const [dx,dz,ry] of [[-6,-5,.4],[-6,6,-.4],[5,-7,1.2]]){const g=new T.Group();g.position.set(cx+dx,0,cz+dz);g.rotation.y=ry;root.add(g);
+   for(const [px,pz] of [[-2.6,-2],[2.6,-2],[-2.6,2],[2.6,2]])add(new T.BoxGeometry(.4,4,.4),woodM,px,2,pz,g);const rf=add(new T.BoxGeometry(6.4,.35,5),roofM,0,4.1,0,g);rf.rotation.x=.12;
+   add(new T.BoxGeometry(2.4,1.1,1.6),stoneM,-1,.55,-1,g);const lp=new T.Mesh(new T.PlaneGeometry(2,1.2),lavaM);lp.rotation.x=-Math.PI/2;lp.position.set(-1,1.12,-1);g.add(lp);
+   add(new T.BoxGeometry(1.1,.5,.5),obs,1.4,.95,1,g);add(new T.BoxGeometry(.5,.7,.4),obs,1.4,.35,1,g);fire(cx+dx,1.6,cz+dz,.6);col(cx+dx,cz+dz,3.4)}
+  const ch=add(new T.CylinderGeometry(1.2,1.6,9,8),stoneM,cx+9,4.5,cz+3);fire(cx+9,9.3,cz+3,1.2);col(cx+9,cz+3,1.8);UND.chim=[ch]}
+ // ===== ٣) سوق الأرواح (شرق) =====
+ {const cx=X+42,cz=Z+8;disc(cx,cz,13);const aw=[clothR,clothB];for(let i=0;i<8;i++){const row=i<4?-1:1,k=i%4,sx=cx-7.5+k*5,sz=cz+row*5;const g=new T.Group();g.position.set(sx,0,sz);g.rotation.y=row>0?Math.PI:0;root.add(g);
+   add(new T.BoxGeometry(3.4,1,1.4),woodM,0,.5,0,g);for(const px of[-1.5,1.5])add(new T.BoxGeometry(.18,2.8,.18),woodM,px,1.4,-.6,g);const a=add(new T.BoxGeometry(3.8,.08,2.2),aw[i%2],0,2.7,.1,g);a.rotation.x=-.3;
+   for(let j=0;j<3;j++){const it=add(new T.SphereGeometry(.18,8,6),new T.MeshBasicMaterial({color:['#ff4a6a','#7a4aff','#ffcf4a','#4affb0'][(i+j)%4]}),-1+j,1.15,0,g,true)}col(sx,sz,1.9)}
+  brazier(cx-12,cz,3);brazier(cx+12,cz,3)}
+ // ===== ٤) قاعة النقابة (شمال غرب) =====
+ {const cx=X-32,cz=Z-40;disc(cx,cz,11);const hall=add(new T.BoxGeometry(16,8,10),stoneM,cx,4,cz-3);add(new T.BoxGeometry(17,.8,11),obs,cx,8.2,cz-3);const rf=add(new T.ConeGeometry(11,5,4),roofM,cx,11,cz-3);rf.rotation.y=Math.PI/4;rf.scale.set(1,1,.62);
+  for(let i=0;i<6;i++){const px=cx-6.5+i*2.6;add(new T.CylinderGeometry(.45,.55,7.6,10),obs,px,3.8,cz+2.4)}add(new T.BoxGeometry(16,.5,1.6),obs,cx,7.8,cz+2.4);
+  add(new T.BoxGeometry(3,4.6,.2),doorM,cx,2.3,cz+2.05);for(const s of[-1,1]){const b=add(new T.PlaneGeometry(2,5.2),clothR,cx+s*4.5,4.6,cz+2.6);const e=add(new T.CircleGeometry(.55,16),goldM,cx+s*4.5,5.4,cz+2.62,null,true)}
+  for(const s of[-1,1])add(new T.PlaneGeometry(1.4,1.8),winM,cx+s*6.6,4.8,cz+1.99,null,true);col(cx,cz-3,8.5);for(let i=0;i<6;i++)col(cx-6.5+i*2.6,cz+2.4,.7)}
+ // ===== ٥) معبد الجمر (شمال شرق) =====
+ {const cx=X+32,cz=Z-40;disc(cx,cz,11);for(let i=0;i<4;i++){add(new T.BoxGeometry(14-i*3,1.6,12-i*3),i%2?obs:stoneM,cx,.8+i*1.6,cz-3)}const top=add(new T.CylinderGeometry(1,1.4,1,8),goldM,cx,7,cz-3);fire(cx,7.8,cz-3,2.2);
+  const tl=new T.PointLight('#ffb03a',2.4,26);tl.position.set(cx,10,cz-3);root.add(tl);for(const s of[-1,1]){add(new T.CylinderGeometry(.5,.6,6,10),obs,cx+s*5,3,cz+5);fire(cx+s*5,6.4,cz+5,1)}col(cx,cz-3,7.6);col(cx-5,cz+5,.8);col(cx+5,cz+5,.8)}
+ // ===== ٦) حلبة الأقوياء (شمال) =====
+ {const cx=X,cz=Z-50,R=10;const sand=new T.Mesh(new T.CircleGeometry(R,40),new T.MeshStandardMaterial({color:'#4a2a1a',roughness:1}));sand.rotation.x=-Math.PI/2;sand.position.set(cx,.015,cz);root.add(sand);
+  const n=22;for(let i=0;i<n;i++){const a=i/n*6.283;if(Math.abs(Math.sin(a))<.25&&Math.cos(a)>0)continue;const w=add(new T.BoxGeometry(3,1.4,1),stoneM,cx+Math.sin(a)*R,.7,cz+Math.cos(a)*R);w.rotation.y=a;col(cx+Math.sin(a)*R,cz+Math.cos(a)*R,1.4);
+   const w2=add(new T.BoxGeometry(3,2.6,1),wallM,cx+Math.sin(a)*(R+1.4),1.3,cz+Math.cos(a)*(R+1.4));w2.rotation.y=a}
+  for(let i=0;i<4;i++){const a=i/4*6.283+.785;const p=add(new T.CylinderGeometry(.5,.6,7,8),obs,cx+Math.sin(a)*(R+2),3.5,cz+Math.cos(a)*(R+2));fire(cx+Math.sin(a)*(R+2),7.3,cz+Math.cos(a)*(R+2),1.1)}
+  for(const s of[-1,1]){add(new T.CylinderGeometry(.12,.12,1.8,6),woodM,cx+s*5,.9,cz-3);add(new T.BoxGeometry(1.2,.18,.18),woodM,cx+s*5,1.4,cz-3);add(new T.SphereGeometry(.3,8,6),woodM,cx+s*5,2,cz-3)}
+  UND.arena={x:cx,z:cz}}
+ // ===== ٧) ساحة العبور (جنوب، عند المدخل) =====
+ disc(X,Z+47,8);
+ // ===== ٨) الأحياء السكنيّة (جنوب غرب وجنوب شرق) =====
+ const houses=[[-34,30,.6],[-44,22,1.1],[-26,42,.2],[-46,40,.9],[-18,30,-.2],[34,32,-.6],[44,24,-1.1],[26,42,-.2],[46,42,-.9],[20,30,.2],[-14,-24,.4],[14,-24,-.4]];
+ houses.forEach(([hx,hz,ry],i)=>{const w=6+(i%3),d=5,h=4+(i%2)*1.8;const g=new T.Group();g.position.set(X+hx,0,Z+hz);g.rotation.y=ry;root.add(g);
+  add(new T.BoxGeometry(w,h,d),stoneM,0,h/2,0,g);add(new T.BoxGeometry(w+.4,.4,d+.4),obs,0,.2,0,g);const rf=add(new T.ConeGeometry(Math.max(w,d)*.78,3.6+(i%2),4),roofM,0,h+1.8+(i%2)*.5,0,g);rf.rotation.y=Math.PI/4;
+  for(const cx of[-1,1])for(const cz of[-1,1])add(new T.ConeGeometry(.12,.9,5),obs,cx*w/2,h+.4,cz*d/2,g);add(new T.BoxGeometry(1.4,2.4,.15),doorM,0,1.2,d/2+.05,g);
+  for(const wx of[-w/3,w/3])add(new T.PlaneGeometry(.9,1.1),winM,wx,h*.6,d/2+.06,g,true);const ch=add(new T.BoxGeometry(.8,2.4,.8),stoneM,w/3,h+1.5,-d/4,g);UND.chim.push(ch);col(X+hx,Z+hz,Math.max(w,d)*.58)});
+ // رايات على السور وجماجم متناثرة
+ for(let i=0;i<20;i++){const a=i/20*6.283+.15,bx=X+Math.sin(a)*(WR-1.4),bz=Z+Math.cos(a)*(WR-1.4);if(Math.abs(Math.sin(a)*WR)<8)continue;const b=add(new T.PlaneGeometry(1.6,3.4),i%2?clothR:clothB,bx,3,bz);b.rotation.y=a+Math.PI}
  // جبال بركانيّة وبركان
  const mm=new T.MeshStandardMaterial({color:'#100c0c',roughness:1,flatShading:true});
- for(let i=0;i<40;i++){const a=i/40*6.283+Math.random()*.08,R=130+Math.random()*50,h=40+Math.random()*60,w=30+Math.random()*25;const ge=new T.ConeGeometry(w,h,9,6),pa=ge.attributes.position;
+ for(let i=0;i<44;i++){const a=i/44*6.283+Math.random()*.08,R=175+Math.random()*55,h=45+Math.random()*65,w=32+Math.random()*26;const ge=new T.ConeGeometry(w,h,9,6),pa=ge.attributes.position;
   for(let k=0;k<pa.count;k++){const y=pa.getY(k),f=1-(y+h/2)/h;if(f>.03){pa.setX(k,pa.getX(k)*(1+(Math.random()-.5)*.45));pa.setZ(k,pa.getZ(k)*(1+(Math.random()-.5)*.45))}}ge.computeVertexNormals();const m=new T.Mesh(ge,mm);m.position.set(X+Math.cos(a)*R,h/2-3,Z+Math.sin(a)*R);root.add(m)}
- const vol=new T.Mesh(new T.CylinderGeometry(14,60,90,14,1,true),mm);vol.position.set(X+10,42,Z-170);root.add(vol);const crater=new T.Mesh(new T.CircleGeometry(14,20),new T.MeshBasicMaterial({color:'#ff5a0a'}));crater.rotation.x=-Math.PI/2;crater.position.set(X+10,86.5,Z-170);root.add(crater);UND.vol={x:X+10,y:88,z:Z-170};
- const vl=new T.PointLight('#ff4a0a',3,160);vl.position.set(X+10,95,Z-170);root.add(vl)}
+ const vol=new T.Mesh(new T.CylinderGeometry(16,70,105,14,1,true),mm);vol.position.set(X+10,49,Z-215);root.add(vol);const crater=new T.Mesh(new T.CircleGeometry(16,20),new T.MeshBasicMaterial({color:'#ff5a0a'}));crater.rotation.x=-Math.PI/2;crater.position.set(X+10,101,Z-215);root.add(crater);UND.vol={x:X+10,y:103,z:Z-215};
+ const vl=new T.PointLight('#ff4a0a',3,200);vl.position.set(X+10,110,Z-215);root.add(vl)}
+
 function underLook(){const fc='#2a0d08';scene.background=new T.Color(fc);scene.fog.color.set(fc);scene.fog.near=40;scene.fog.far=210;hemi.color.set('#ff9a80');hemi.groundColor&&hemi.groundColor.set('#3a0a04');hemi.intensity=.6;sun.color.set('#ff8a5a');sun.intensity=.55;pLight.intensity=0;
  sky.visible=true;clouds.visible=false;skyMat.uniforms.top.value.set('#080202');skyMat.uniforms.bot.value.set('#7a1a08');if(STARSG)STARSG.material.opacity=0}
 function hideSpecialRoots(){[TW&&TW.root,CINE&&CINE.root,SKY&&SKY.root].forEach(r=>{if(r)r.visible=false})}
 function enterUnder(instant){buildUnder();const go=()=>{if(P.mount)dismount(true);const all=new Set([...(G.mons||[]),...(G.worldMons||[])]);all.forEach(m=>{try{removeMon(m)}catch(e){}});G.mons=[];G.worldMons=null;hideSpecialRoots();
-  G.scene='under';UND.root.visible=true;underLook();P.x=UNC.x;P.z=UNC.z+41;P.yaw=Math.PI;G.camYaw=Math.PI;P.st=P.st||{};P.st.under=1;P.underOK=1;snapCam();toast(tr('underIn'));try{hud()}catch(e){}saveGame()};
+  G.scene='under';UND.root.visible=true;underLook();P.x=UNC.x;P.z=UNC.z+(UMI+UMO)/2;P.yaw=Math.PI;G.camYaw=Math.PI;P.st=P.st||{};P.st.under=1;P.underOK=1;snapCam();toast(tr('underIn'));try{hud()}catch(e){}saveGame()};
  if(instant)go();else fadeTo(go)}
 function leaveUnder(){if(UND.root)UND.root.visible=false;hemi.groundColor&&hemi.groundColor.set('#5a4a3a');setCaveLook(false)}
 function exitUnderToMoon(){fadeTo(()=>{leaveUnder();G.mons=[];G.scene='moon';setRegionLook('moon');P.x=0;P.z=REG.moon.cz+5;P.yaw=Math.PI;G.camYaw=P.yaw;try{startCamps()}catch(e){}snapCam();toast(tr('arrived',tr('moonN')));saveGame()})}
 function collideUnder(e,rad){const dx=e.x-UNC.x,dz=e.z-UNC.z,d=Math.hypot(dx,dz);
- if(d>34.6&&d<42.6){const onBridge=Math.abs(dx)<2.3&&Math.abs(Math.abs(dz)-38.75)<4.2;if(!onBridge){const t=d<38.6?34.6:42.6;e.x=UNC.x+dx/d*t;e.z=UNC.z+dz/d*t}}
- if(d>110){e.x=UNC.x+dx/d*110;e.z=UNC.z+dz/d*110}
- for(const R of UND.rivers||[]){const c=Math.cos(R.rot),s=Math.sin(R.rot),lx=(e.x-R.x)*c-(e.z-R.z)*s,lz=(e.x-R.x)*s+(e.z-R.z)*c;if(Math.abs(lx)<4.3&&Math.abs(lz)<R.len/2){const nx=Math.sign(lx||1)*4.3;e.x=R.x+nx*c+lz*s;e.z=R.z-nx*s+lz*c}}}
+ if(d>UMI-1.2&&d<UMO+1.2){const onBridge=Math.abs(dx)<2.8&&Math.abs(Math.abs(dz)-(UMI+UMO)/2)<(UMO-UMI)/2+2;if(!onBridge){const t=d<(UMI+UMO)/2?UMI-1.2:UMO+1.2;e.x=UNC.x+dx/d*t;e.z=UNC.z+dz/d*t}}
+ if(d>155){e.x=UNC.x+dx/d*155;e.z=UNC.z+dz/d*155}
+ for(const R of UND.rivers||[]){const c=Math.cos(R.rot),s=Math.sin(R.rot),lx=(e.x-R.x)*c-(e.z-R.z)*s,lz=(e.x-R.x)*s+(e.z-R.z)*c;if(Math.abs(lx)<4.8&&Math.abs(lz)<R.len/2){const nx=Math.sign(lx||1)*4.8;e.x=R.x+nx*c+lz*s;e.z=R.z-nx*s+lz*c}}}
 function updUnder(dt){if(!UND.built)return;UND.lava.forEach((t,i)=>{t.offset.x+=dt*(i?0:.012);t.offset.y+=dt*(i?.05:.006)});if(UND.fpl)UND.fpl.intensity=2.4+Math.sin(G.t*4)*.5;
- if(Math.hypot(P.x-UNC.x,P.z-UNC.z)<16&&!P.dead)P.hp=Math.min(maxHp(),P.hp+10*dt);
- if(Math.random()<dt*(MOBILE?10:22)){const a=Math.random()*6.28,rr=Math.random()*34;emit(P.x+Math.cos(a)*rr,P.y+6+Math.random()*10,P.z+Math.sin(a)*rr,(Math.random()-.5)*.4,-.6,(Math.random()-.5)*.4,6,.12,Math.random()<.7?'#6a6262':'#ff6a1a',0,0,2)}
- if(Math.random()<dt*8){const a=Math.random()*6.283,r=36+Math.random()*5.5;emit(UNC.x+Math.cos(a)*r,.2,UNC.z+Math.sin(a)*r,0,1.2+Math.random()*1.5,0,1.4,.2,Math.random()<.5?'#ffcf4a':'#ff5a0a',-.3,.5)}
+ if(Math.hypot(P.x-UNC.x,P.z-UNC.z)<18&&!P.dead)P.hp=Math.min(maxHp(),P.hp+10*dt);
+ if(Math.random()<dt*(MOBILE?10:22)){const a=Math.random()*6.28,rr=Math.random()*40;emit(P.x+Math.cos(a)*rr,P.y+6+Math.random()*10,P.z+Math.sin(a)*rr,(Math.random()-.5)*.4,-.6,(Math.random()-.5)*.4,6,.12,Math.random()<.7?'#6a6262':'#ff6a1a',0,0,2)}
+ if(Math.random()<dt*8){const a=Math.random()*6.283,r=UMI+Math.random()*(UMO-UMI);emit(UNC.x+Math.cos(a)*r,.2,UNC.z+Math.sin(a)*r,0,1.2+Math.random()*1.5,0,1.4,.2,Math.random()<.5?'#ffcf4a':'#ff5a0a',-.3,.5)}
  if(Math.random()<dt*3){emit(UNC.x+(Math.random()-.5)*4,1.2,UNC.z+(Math.random()-.5)*4,0,2.5+Math.random()*2,0,1.6,.3,'#ffb02a',-.5,.4)}
  if(UND.vol&&Math.random()<dt*4){const v=UND.vol;emit(v.x+(Math.random()-.5)*12,v.y,v.z+(Math.random()-.5)*12,(Math.random()-.5)*2,5+Math.random()*4,(Math.random()-.5)*2,6,6,'#3a2a2a',-.4,.1,2)}
  for(const c of UND.chim||[])if(Math.random()<dt*.8){const p=new T.Vector3();c.getWorldPosition(p);emit(p.x,p.y+1.3,p.z,.2,1,0,4,1.1,'#2a2222',-.1,.2,2)}
@@ -4916,13 +4941,13 @@ LINES.ashmerch={first:()=>tr('am_first',P.name),again:()=>tr('am_again',P.name),
 LINES.ashpriest={first:()=>tr('ap_first',P.name),again:()=>tr('ap_again',P.name),story:()=>tr('ap_story'),opts:[['apheal','apHeal',1],['story','oStory'],['bye','oBye']]};
 LINES.ashportal={first:()=>tr('at_first',P.name),again:()=>tr('at_again',P.name),story:()=>tr('at_story'),opts:[['atback','atBack',1],['story','oStory'],['bye','oBye']]};
 {const U=(key,role,lx,lz,app)=>NPC_DEF.push({key,role,region:'under',x:UNC.x+lx,z:UNC.z+lz,y0:0,app});
- U('ashGuardN','ashguard',3.5,25,{sex:'m',hair:'#1a1414',outfit:'#3a0a0a',skin:'#c89a80',eye:'#ff5a1a',accent:'#ff3a0a',hs:2,ac:1});
- U('ashSmithN','ashsmith',-11,-6,{sex:'m',hair:'#2a1a14',outfit:'#2a1a12',skin:'#b8866a',eye:'#ffb02a',accent:'#ff7a1a',hs:3});
- U('ashMerchN','ashmerch',11,-6,{sex:'f',hair:'#e8e0d8',outfit:'#4a0a2a',skin:'#e8c4b0',eye:'#c040ff',accent:'#ff4a8a'});
- U('ashPriestN','ashpriest',0,-12,{sex:'m',hair:'#f2ece4',outfit:'#5a1a0a',skin:'#d9a888',eye:'#ffcf4a',accent:'#ffd080',hs:1});
- U('ashPortalN','ashportal',-5,25,{sex:'f',hair:'#14121c',outfit:'#1a0a1a',skin:'#e0c0b0',eye:'#ff3a2a',accent:'#ff3a2a',hs:2,ac:1})}
+ U('ashGuardN','ashguard',5,45,{sex:'m',hair:'#1a1414',outfit:'#3a0a0a',skin:'#c89a80',eye:'#ff5a1a',accent:'#ff3a0a',hs:2,ac:1});
+ U('ashSmithN','ashsmith',-38,6,{sex:'m',hair:'#2a1a14',outfit:'#2a1a12',skin:'#b8866a',eye:'#ffb02a',accent:'#ff7a1a',hs:3});
+ U('ashMerchN','ashmerch',40,8,{sex:'f',hair:'#e8e0d8',outfit:'#4a0a2a',skin:'#e8c4b0',eye:'#c040ff',accent:'#ff4a8a'});
+ U('ashPriestN','ashpriest',32,-30,{sex:'m',hair:'#f2ece4',outfit:'#5a1a0a',skin:'#d9a888',eye:'#ffcf4a',accent:'#ffd080',hs:1});
+ U('ashPortalN','ashportal',-5,47,{sex:'f',hair:'#14121c',outfit:'#1a0a1a',skin:'#e0c0b0',eye:'#ff3a2a',accent:'#ff3a2a',hs:2,ac:1})}
 // بوّابة العودة بجوار حارس العبور
-{const _bu=buildUnder;buildUnder=function(){const first=!UND.built;_bu();if(first){try{const g=makeGate('#ff3a14','#2a1a1a');g.scale.setScalar(.72);g.position.set(UNC.x-9,0,UNC.z+26);g.rotation.y=Math.PI/2;UND.root.add(g);UNDERCOLS.push({x:UNC.x-9,z:UNC.z+26,r:1.2})}catch(e){}}}}
+{const _bu=buildUnder;buildUnder=function(){const first=!UND.built;_bu();if(first){try{const g=makeGate('#ff3a14','#2a1a1a');g.scale.setScalar(.72);g.position.set(UNC.x-10,0,UNC.z+47);g.rotation.y=Math.PI/2;UND.root.add(g);UNDERCOLS.push({x:UNC.x-10,z:UNC.z+47,r:1.2})}catch(e){}}}}
 
 {const _ul=updateLook;updateLook=function(dt){if(G.scene==='under')return;return _ul(dt)}}
 {const _om=openMap;openMap=function(){if(G.scene==='under'){toast(tr('underMap'));return}return _om.apply(this,arguments)}}
@@ -4944,19 +4969,19 @@ LINES.ashsmith.opts=[['smsoon','asForge',1],['story','oStory'],['bye','oBye']];
 ALCH.alchU1={sh:'shM1',list:['eHeal2','eRevive2','eRegen','eMana'],col:'#ff4a6a'};ALCH.alchU2={sh:'shM3',list:['ePower2','eGuard2','eSpeed2'],col:'#ff7a2a'};
 for(const r of['alchU1','alchU2'])LINES[r]={first:()=>tr('alc2First',P.name),again:()=>tr('alc2Again',P.name),story:()=>tr('alc2Story'),opts:[['elx2','oElx',1],['story','oStory'],['bye','oBye']]};
 {const U=(key,role,lx,lz,app)=>NPC_DEF.push({key,role,region:'under',x:UNC.x+lx,z:UNC.z+lz,y0:0,app});
- U('ashGuildN','ashguild',-14,8,{sex:'m',hair:'#3a2a20',outfit:'#4a1a0a',skin:'#d0a080',eye:'#ffcf4a',accent:'#e8b84a',hs:1});
- U('ashAlch1N','alchU1',14,8,{sex:'f',hair:'#ff7a5a',outfit:'#3a0a1a',skin:'#f0c8b0',eye:'#ff4a6a',accent:'#ff4a6a'});
- U('ashAlch2N','alchU2',9,-13,{sex:'m',hair:'#f0e8e0',outfit:'#5a2a0a',skin:'#c89070',eye:'#ff7a2a',accent:'#ffb02a'});
- U('ashInnN','ashinn',-9,-13,{sex:'f',hair:'#2a1a1a',outfit:'#6a2a1a',skin:'#e8c0a0',eye:'#ffb02a',accent:'#ffcf4a'})}
+ U('ashGuildN','ashguild',-32,-33,{sex:'m',hair:'#3a2a20',outfit:'#4a1a0a',skin:'#d0a080',eye:'#ffcf4a',accent:'#e8b84a',hs:1});
+ U('ashAlch1N','alchU1',47,8,{sex:'f',hair:'#ff7a5a',outfit:'#3a0a1a',skin:'#f0c8b0',eye:'#ff4a6a',accent:'#ff4a6a'});
+ U('ashAlch2N','alchU2',33,8,{sex:'m',hair:'#f0e8e0',outfit:'#5a2a0a',skin:'#c89070',eye:'#ff7a2a',accent:'#ffb02a'});
+ U('ashInnN','ashinn',30,24,{sex:'f',hair:'#2a1a1a',outfit:'#6a2a1a',skin:'#e8c0a0',eye:'#ffb02a',accent:'#ffcf4a'})}
 NPC_DEF.push({key:'abGuideN',role:'abguide',region:'moon',x:-3.2,z:REG.moon.cz-32,app:{sex:'f',hair:'#1a0a0a',outfit:'#3a0606',skin:'#e0c0b0',eye:'#ff5a1a',accent:'#ff3a0a',hs:2,ac:1}});
 setTimeout(()=>{for(const n of NPCS){if(n.region==='under'){n.home=Math.atan2(UNC.x-n.x,UNC.z-n.z);UNDERCOLS.push({x:n.x,z:n.z,r:.5})}if(n.role==='abguide'){n.hx=n.x;n.lab=WLABELS.find(l=>l.key==='abGuideN')}}},0);
 setInterval(()=>{const n=NPCS.find(x=>x.role==='abguide');if(!n||!P)return;const on=(P.towerBest||0)>=50||!!P.underOK;n.g.visible=on;n.x=on?n.hx:n.hx+9000;if(n.lab)n.lab.x=n.x},800);
 /* ---------- صيد العالم السفليّ ومهامّه (المستوى 210 → 300) ---------- */
 const UZONES=[
- {id:'uz1',dx:60,dz:72,R:20,lv:[210,225],kinds:['fireOrc','demonKnight'],n:6,ar:'سهول الرماد',en:'Ash Plains'},
- {id:'uz2',dx:-74,dz:48,R:20,lv:[225,245],kinds:['mgolem','vbear','swolf'],n:7,ar:'غابة العظام',en:'Bone Thicket'},
- {id:'uz3',dx:82,dz:-22,R:20,lv:[245,270],kinds:['voidKnight','shadowArcher','cgolem'],n:7,ar:'حقول الحمم',en:'Lava Fields'},
- {id:'uz4',dx:-4,dz:-78,R:20,lv:[270,295],kinds:['demonKnight','voidKnight','mgolem'],n:8,ar:'عرين النار',en:'Fire Den',boss:{kind:'hellAlpha',lv:300,t:300}}];
+ {id:'uz1',dx:85,dz:95,R:20,lv:[210,225],kinds:['fireOrc','demonKnight'],n:6,ar:'سهول الرماد',en:'Ash Plains'},
+ {id:'uz2',dx:-110,dz:60,R:20,lv:[225,245],kinds:['mgolem','vbear','swolf'],n:7,ar:'غابة العظام',en:'Bone Thicket'},
+ {id:'uz3',dx:120,dz:-35,R:20,lv:[245,270],kinds:['voidKnight','shadowArcher','cgolem'],n:7,ar:'حقول الحمم',en:'Lava Fields'},
+ {id:'uz4',dx:-5,dz:-118,R:20,lv:[270,295],kinds:['demonKnight','voidKnight','mgolem'],n:8,ar:'عرين النار',en:'Fire Den',boss:{kind:'hellAlpha',lv:300,t:300}}];
 Object.assign(STR.ar,{uq_hunt:'صيد {0}',uq_huntD:'اهزم {0} من وحوش «{1}» (المستوى {2}–{3}) خارج أسوار بلدة الرماد.',uq_boss:'سيّد الجمر',uq_bossD:'اهزم ألفا الجحيم (المستوى {0}) في «عرين النار». يعود للظهور كلّ خمس دقائق.',ug_first:'أهلًا يا {0}، هذه نقابة الرماد. مهامّ العالم السفليّ تبدأ من المستوى 210؛ اخرج من الأسوار واصطد في الأراضي المحيطة بالبلدة.',uBossUp:'🔥 ظهر ألفا الجحيم في عرين النار!'});
 Object.assign(STR.en,{uq_hunt:'Hunt: {0}',uq_huntD:'Defeat {0} monsters of «{1}» (level {2}–{3}) outside the walls of Ash Hollow.',uq_boss:'Ember Lord',uq_bossD:'Defeat the Hell Alpha (level {0}) in «Fire Den». It returns every five minutes.',ug_first:'Welcome, {0}, to the Ash Guild. Underworld quests start at level 210; go beyond the walls and hunt the lands around the town.',uBossUp:'🔥 The Hell Alpha appeared in the Fire Den!'});
 UZONES.forEach(z=>{STR.ar['uzL_'+z.id]=`${z.ar} · المستوى ${z.lv[0]}–${z.lv[1]}`;STR.en['uzL_'+z.id]=`${z.en} · level ${z.lv[0]}–${z.lv[1]}`});
@@ -4966,7 +4991,7 @@ UZONES.forEach(z=>{STR.ar['uzL_'+z.id]=`${z.ar} · المستوى ${z.lv[0]}–$
 {const _qt=qTitle;qTitle=function(q){if(q.type==='uhunt'){const z=UZONES.find(x=>x.id===q.zone);return tr('uq_hunt',LANG==='en'?z.en:z.ar)}if(q.type==='uboss')return tr('uq_boss');return _qt(q)}}
 {const _qd=qDesc;qDesc=function(q){if(q.type==='uhunt'){const z=UZONES.find(x=>x.id===q.zone);return tr('uq_huntD',q.need,LANG==='en'?z.en:z.ar,z.lv[0],z.lv[1])}if(q.type==='uboss')return tr('uq_bossD',300);return _qd(q)}}
 LINES.ashguild.opts=[['quests','oQuests',1],['story','oStory'],['bye','oBye']];
-function buildUSpots(){if(UND.spots)return;UND.spots=[];const bad=(x,z)=>{const d=Math.hypot(x-UNC.x,z-UNC.z);if(d<47||d>104)return true;for(const R of UND.rivers||[]){const c=Math.cos(R.rot),s=Math.sin(R.rot),lx=(x-R.x)*c-(z-R.z)*s,lz=(x-R.x)*s+(z-R.z)*c;if(Math.abs(lx)<7&&Math.abs(lz)<R.len/2+3)return true}return false};
+function buildUSpots(){if(UND.spots)return;UND.spots=[];const bad=(x,z)=>{const d=Math.hypot(x-UNC.x,z-UNC.z);if(d<UMO+6||d>150)return true;for(const R of UND.rivers||[]){const c=Math.cos(R.rot),s=Math.sin(R.rot),lx=(x-R.x)*c-(z-R.z)*s,lz=(x-R.x)*s+(z-R.z)*c;if(Math.abs(lx)<7&&Math.abs(lz)<R.len/2+3)return true}return false};
  UZONES.forEach((Z,zi)=>{const r=rng(zi*97+13),cx=UNC.x+Z.dx,cz=UNC.z+Z.dz;let k=0;for(let t=0;t<400&&k<Z.n;t++){const a=r()*6.283,d=Math.sqrt(r())*Z.R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(bad(x,z))continue;UND.spots.push({zone:Z.id,kind:Z.kinds[k%Z.kinds.length],lv:Z.lv[0]+Math.floor(r()*(Z.lv[1]-Z.lv[0]+1)),x,z,m:null,t:0});k++}
   if(Z.boss)UND.spots.push({zone:Z.id,boss:1,kind:Z.boss.kind,lv:Z.boss.lv,x:cx,z:cz,m:null,t:0,re:Z.boss.t});
   wlabel('uzL_'+Z.id,cx,6,cz,'','under',70);
@@ -4976,6 +5001,24 @@ function uQuestTick(s){qInit();for(const id in G.q){const st=G.q[id],q=QBY[id];i
  for(const s of UND.spots){if(s.m&&(s.m.dead||!G.mons.includes(s.m))){if(s.m.dead&&!s.m._uq){s.m._uq=1;uQuestTick(s)}s.m=null;s.t=s.re||45}if(s.m)continue;s.t-=dt;const d=Math.hypot(P.x-s.x,P.z-s.z);
   if(s.t<=0&&d<95&&d>14){const m=spawnMon(s.kind,s.x,s.z,s.lv);m.hx=s.x;m.hz=s.z;m.yaw=Math.random()*6;if(s.boss){m.elite=true;toast(tr('uBossUp'))}s.m=m}}}}
 {const _lu=leaveUnder;leaveUnder=function(){(G.mons||[]).forEach(m=>{try{removeMon(m)}catch(e){}});G.mons=[];if(UND.spots)UND.spots.forEach(s=>{s.m=null;s.t=0});return _lu()}}
+/* ---------- أقوياء بلدة الرماد: سكّان يتجوّلون ومتبارزان في الحلبة ---------- */
+const UWALK_DEF=[
+ {ar:'فارس الجحيم',en:'Hell Knight',lv:420,app:{sex:'m',hair:'#0e0a0a',outfit:'#2a0606',skin:'#c89a80',eye:'#ff3a1a',accent:'#ff3a0a',hs:2,ac:1},path:[[0,24],[-38,14],[-32,-28],[0,-34],[32,-28],[40,18]]},
+ {ar:'ساحرة الرماد',en:'Ash Witch',lv:385,app:{sex:'f',hair:'#e8e2dc',outfit:'#3a0a2a',skin:'#e8c8b8',eye:'#c040ff',accent:'#ff4a8a'},path:[[40,0],[28,24],[0,22],[-28,24],[-40,0],[-20,-20],[20,-20]]},
+ {ar:'صيّاد الجمر',en:'Ember Hunter',lv:360,app:{sex:'m',hair:'#3a1a0a',outfit:'#4a2a0a',skin:'#b8866a',eye:'#ffb02a',accent:'#ffb02a',hs:3},path:[[0,40],[22,30],[38,36],[22,30],[0,22],[-22,30],[-38,36],[-22,30]]},
+ {ar:'حارسة البركان',en:'Volcano Warden',lv:450,app:{sex:'f',hair:'#14121c',outfit:'#1a0a0a',skin:'#d9b0a0',eye:'#ff5a1a',accent:'#ffcf4a',hs:2,ac:1},path:[[-20,-40],[0,-36],[20,-40],[26,-22],[0,-22],[-26,-22]]},
+ {ar:'سيّاف الظلّ',en:'Shadow Blade',lv:400,app:{sex:'m',hair:'#1a1a22',outfit:'#0e0e14',skin:'#d0a888',eye:'#a0a0ff',accent:'#6a6aff',hs:1},path:[[-42,-6],[-24,-12],[0,-24],[24,-12],[42,-6],[24,10],[0,24],[-24,10]]}];
+const UDUEL=[{ar:'المبارز الأحمر',en:'Crimson Duelist',lv:470,app:{sex:'m',hair:'#2a0a0a',outfit:'#5a0808',skin:'#c89a80',eye:'#ff3a1a',accent:'#ff7a1a',hs:2},x:-2.2,z:0,yaw:Math.PI/2},
+ {ar:'المبارزة السوداء',en:'Black Duelist',lv:465,app:{sex:'f',hair:'#f0ece6',outfit:'#101014',skin:'#e8c8b8',eye:'#ff3a6a',accent:'#ff3a6a',ac:1},x:2.2,z:0,yaw:-Math.PI/2}];
+function uTag(txt,lv){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.font='bold 40px Tajawal,Cairo,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.85)';const s=txt+' · '+(LANG==='en'?'Lv ':'مستوى ')+lv;x.strokeText(s,256,48);x.fillStyle='#ffb05a';x.fillText(s,256,48);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthWrite:false,transparent:true}));sp.scale.set(4.2,.8,1);sp.position.y=3.05;return sp}
+function buildUWalkers(){if(UND.walkers)return;UND.walkers=[];
+ UWALK_DEF.forEach((d,i)=>{const g=buildHero(d.app);g.add(uTag(LANG==='en'?d.en:d.ar,d.lv));UND.root.add(g);const p=d.path.map(([x,z])=>[UNC.x+x,UNC.z+z]);g.position.set(p[0][0],0,p[0][1]);UND.walkers.push({g,p,k:1,wait:Math.random()*2,spd:2.2+i*.15})});
+ const A=UND.arena;UDUEL.forEach(d=>{const g=buildHero(d.app);g.add(uTag(LANG==='en'?d.en:d.ar,d.lv));g.position.set(A.x+d.x,0,A.z+d.z);g.rotation.y=d.yaw;UND.root.add(g);UND.walkers.push({g,duel:1,t:Math.random()*2,act:null})})}
+function updUWalkers(dt){if(!UND.walkers)buildUWalkers();for(const w of UND.walkers){if(w.duel){w.t-=dt;if(w.t<=0){w.act={type:Math.random()<.5?'slash1':'slash2',t:0,dur:.55};w.t=.9+Math.random()*.8}if(w.act){w.act.t+=dt;if(w.act.t>=w.act.dur)w.act=null}animHero(w.g,dt,{spd:0,t:G.t,act:w.act});continue}
+ if(w.wait>0){w.wait-=dt;animHero(w.g,dt,{spd:0,t:G.t});continue}const [tx,tz]=w.p[w.k],g=w.g,dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);
+ if(d<.4){w.k=(w.k+1)%w.p.length;if(Math.random()<.35)w.wait=1.5+Math.random()*3;continue}const st=Math.min(d,w.spd*dt);g.position.x+=dx/d*st;g.position.z+=dz/d*st;g.rotation.y+=angTo(g.rotation.y,Math.atan2(dx,dz))*Math.min(1,dt*6);animHero(g,dt,{spd:w.spd,t:G.t})}}
+{const _uw=updUnder;updUnder=function(dt){_uw(dt);if(UND.built&&UND.arena)updUWalkers(dt)}}
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
