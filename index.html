@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206133153">
+<meta name="woe-build" content="20261206133418">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -3246,7 +3246,8 @@ function buildStall(k,x,z,col){const R=REG[k],cz=R.cz,wx=x,wz=z+cz,ry=Math.atan2
 /* ---------- درجات الندرة والحدّادون ---------- */
 const RAR={rare:{c:'#4fa8ff',r:1},leg:{c:'#ff9a2a',r:2},myth:{c:'#e04fff',r:3},og:{c:'#ffd700',r:4}};
 const rarTag=W=>W&&W.rar?`<span class="rarT" style="--rc:${RAR[W.rar].c}">${tr('rar_'+W.rar)}</span> `:'';
-const RAR_TOWN={frost:['rare','leg',.2],ember:['leg','myth',.16],moon:['myth','og',.1]};
+// [الدرجة الأساسيّة، الدرجة الأعلى، فرصة ظهور كلّ قطعة أساسيّة، فرصة ظهور قطعة من الدرجة الأعلى] — تتجدّد كلّ ساعة ونصف
+const RAR_TOWN={frost:['rare','leg',.5,.06],ember:['leg','myth',.35,.05],moon:['myth','og',.2,.02]};
 const cwR=(rar,ar,en,atk,fx,rec,days,fee,look)=>{cw(rar,ar,en,atk,fx,rec,days,fee,look);WEAPONS[WEAPONS.length-1].rar=rar;CR[CR.length-1].rar=rar};
 cwR('rare','سيف الفضّة الزرقاء','Azure Silver Sword',112,'bleed',{silver:6,mithril:3,iron:6},1,3000,{blade:'#dfeaff',guard:'#4fa8ff',grip:'#1a2a4a',gem:'#4fa8ff',rune:'#7cc8ff',L:1.32});
 cwR('rare','كاتانا الميثريل','Mithril Katana',120,'freeze',{mithril:5,copper:6,silver:3},1,3400,{blade:'#e6fbff',guard:'#7fd0e0',grip:'#1a2a3a',gem:'#bff4ff',L:1.38,w:.058});
@@ -3262,7 +3263,7 @@ cwR('og','نصل الأدامنتيوم الأوّل','First Adamant Blade',402,
 cwR('og','عصا الخلق','Staff of Creation',362,'drain',{starCore:3,adamant:4,gold:6},4,76000,{type:'staff',L:1.8,shaft:'#ffffff',gem:'#ffd700',blade:'#ffd700',guard:'#7cf2ff',grip:'#2a1a40'});
 CR.forEach(c=>{if(c.rar)c.town='rar'});
 const ROT2=1.5*3600*1000;
-function stockOf(town){const T_=RAR_TOWN[town];if(!T_)return null;const slot=Math.floor(Date.now()/ROT2),r=rng(slot*31+TILE.indexOf(town)*7+3),base=CR.filter(c=>c.rar===T_[0]),up=CR.filter(c=>c.rar===T_[1]);r();const L=[...base];let lucky=false;if(r()<T_[2]){L.push(up[Math.floor(r()*up.length)]);lucky=true}L.lucky=lucky;return L}
+function stockOf(town){const T_=RAR_TOWN[town];if(!T_)return null;const slot=Math.floor(Date.now()/ROT2),r=rng(slot*31+TILE.indexOf(town)*7+3),base=CR.filter(c=>c.rar===T_[0]),up=CR.filter(c=>c.rar===T_[1]);r();const L=base.filter(()=>r()<T_[2]);if(!L.length)L.push(base[Math.floor(r()*base.length)]);let lucky=false;if(r()<T_[3]){L.push(up[Math.floor(r()*up.length)]);lucky=true}L.lucky=lucky;return L}
 function forgeList(town){const st=stockOf(town);if(!st)return CR.filter(c=>c.town===town);const o=G.orders&&G.orders[town];if(o&&!st.includes(CR[o.c]))st.unshift(CR[o.c]);return st}
 function stockNote(town){const st=stockOf(town);if(!st)return '';return `<p class="qst">${tr('stockNote',fmtReal(ROT2-(Date.now()%ROT2)))}</p>${st.lucky?`<p class="qst ready">${tr('luckyNote')}</p>`:''}`}
 
