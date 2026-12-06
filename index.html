@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261206133418">
+<meta name="woe-build" content="20261206133614">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4603,7 +4603,7 @@ Object.assign(STR.en,{storeBtn:'🛒 Store',storeT:'Royal Store',storeSub:'Speci
 const STORE_DEMO={feat:{art:'👑',t:'باقة المغامر الأسطوريّ',L:['50,000 ذهبة','سيف «نصل الصقيع»','3 بطاقات VIP لتغيير الاسم','حجر ترويض ذهبيّ ×3'],p:149,old:299},
  tabs:[
   [{art:'💰',t:'كيس ذهب',d:'10,000 ذهبة',p:15},{art:'💰',t:'صندوق ذهب',d:'35,000 ذهبة',bon:'+15% مجّانًا',p:45,hot:1,badge:'best'},{art:'🏆',t:'خزنة الملوك',d:'100,000 ذهبة',bon:'+30% مجّانًا',p:99,badge:'val'},{art:'🎫',t:'بطاقة VIP',d:'بطاقة تغيير الاسم',p:25,badge:'new'}],
-  [{art:'🪙',t:'حفنة ذهب',d:'5,000 ذهبة',p:10},{art:'💰',t:'كيس ذهب',d:'12,000 ذهبة',bon:'+20%',p:20},{art:'💰',t:'صندوق ذهب',d:'35,000 ذهبة',bon:'+40%',p:45,hot:1,badge:'best'},{art:'🏆',t:'خزنة الملوك',d:'100,000 ذهبة',bon:'+60%',p:99,badge:'val'}],
+  [{art:'💰',t:'حفنة ذهب',d:'5,000 ذهبة',p:10},{art:'💰',t:'كيس ذهب',d:'12,000 ذهبة',bon:'+20%',p:20},{art:'💰',t:'صندوق ذهب',d:'35,000 ذهبة',bon:'+40%',p:45,hot:1,badge:'best'},{art:'🏆',t:'خزنة الملوك',d:'100,000 ذهبة',bon:'+60%',p:99,badge:'val'}],
   [{art:'🎁',t:'باقة البداية',d:'سيف الفارس + درع جلديّ + 20 خبز',p:20,badge:'new'},{art:'🐺',t:'باقة الرفيق',d:'ذئب أليف مستوى 20 + حصان بنّيّ',p:35},{art:'🛡️',t:'باقة الفارس',d:'درع الفارس + ترس الفارس',p:40,hot:1,badge:'best'},{art:'⚔️',t:'باقة الأبطال',d:'ناب التنّين + 3 أحجار ترويض',p:65}],
   [{art:'🎫',t:'بطاقة VIP',d:'تغيير اسم البطل مرّة واحدة',p:25},{art:'🎫',t:'3 بطاقات VIP',d:'تغيير الاسم 3 مرّات',bon:'وفّر 25%',p:55,hot:1,badge:'val'},{art:'✨',t:'شارة VIP',d:'إطار ذهبيّ لاسمك في لوحة الأبطال',p:30,badge:'new'}]]};
 function storeLeft(){const d=new Date(),e=new Date(d);e.setHours(24,0,0,0);const s=Math.max(0,(e-d)/1000|0),h=s/3600|0,m=(s%3600)/60|0;return `${h}:${String(m).padStart(2,'0')}`}
