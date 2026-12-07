@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261207183452">
+<meta name="woe-build" content="20261207184123">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -2231,9 +2231,9 @@ function qProgress(type,town,dg){qInit();for(const id in G.q){const s=G.q[id],q=
 function questOpenFor(dg){qInit();return Object.keys(G.q).some(id=>{const q=QBY[id];return q&&q.type==='clear'&&q.dg===dg&&G.q[id].st==='active'})}
 function openGuild(town){qInit();const draw=()=>{const list=QUESTS.filter(q=>q.town===town);
  openModal(`<h2 class="h">${tr('guildT',townName(town))}</h2><p>${tr('guildP')}</p><div class="tlist">${list.map(q=>{const s=G.q[q.id],done=G.qDone[q.id]||0;const st=s?(s.st==='ready'?`<span class="qst ready">${tr('qReadyS')}</span>`:`<span class="qst">${tr('qActiveS')} · ${tr('qProg',Math.min(s.n,q.need),q.need)}</span>`):'';
-  const btn=!s?`<button class="btn pri" data-acc="${q.id}">${tr('acceptQ')}</button>`:s.st==='ready'?`<button class="btn pri" data-turn="${q.id}">${tr('turnIn')}</button>`:q.type==='clear'?`<button class="btn" data-enter="${q.dg}">${tr('enterNow')}</button>`:'';
+  const btn=!s?(q.band&&(P.lvl<q.band[0]||P.lvl>q.band[1])?`<button class="btn" disabled style="opacity:.55">${tr('qBand',q.band[0],q.band[1])}</button>`:`<button class="btn pri" data-acc="${q.id}">${tr('acceptQ')}</button>`):s.st==='ready'?`<button class="btn pri" data-turn="${q.id}">${tr('turnIn')}</button>`:q.type==='clear'?`<button class="btn" data-enter="${q.dg}">${tr('enterNow')}</button>`:'';
   return `<div class="tcard${s&&s.st==='ready'?' here':''}"><div><b>${qTitle(q)}</b><small>${qDesc(q)}</small><small class="qrw">${tr('qReward',q.gold,q.xp)}${done?' · '+tr('qTimes',done):''}</small>${st}</div>${btn}</div>`}).join('')}</div><div class="acts"><button class="btn" data-x>${tr('closeB')}</button></div>`,b=>{
-  b.querySelectorAll('[data-acc]').forEach(e=>e.onclick=()=>{G.q[e.dataset.acc]={st:'active',n:0};toast(qTitle(QBY[e.dataset.acc])+' ✔');saveGame();draw()});
+  b.querySelectorAll('[data-acc]').forEach(e=>e.onclick=()=>{{const q=QBY[e.dataset.acc];if(q.band&&(P.lvl<q.band[0]||P.lvl>q.band[1])){toast(tr('qBand',q.band[0],q.band[1]));return}}G.q[e.dataset.acc]={st:'active',n:0};toast(qTitle(QBY[e.dataset.acc])+' ✔');saveGame();draw()});
   b.querySelectorAll('[data-turn]').forEach(e=>e.onclick=()=>{const q=QBY[e.dataset.turn];delete G.q[q.id];G.qDone[q.id]=(G.qDone[q.id]||0)+1;P.gold+=q.gold;gainXp(q.xp);toast(tr('qGot',q.gold,q.xp));burst(P.x,P.y+1.3,P.z,22,['#ffcf4a','#ffffff'],5,.8,.7,2);setAct('victory',1.2);saveGame();draw()});
   b.querySelectorAll('[data-enter]').forEach(e=>e.onclick=()=>{closeModal();enterDungeon(DGBY[e.dataset.enter])});
   b.querySelector('[data-x]').onclick=closeModal})};draw()}
@@ -5031,6 +5031,8 @@ UZONES.forEach(z=>{STR.ar['uzL_'+z.id]=`${z.ar} · المستوى ${z.lv[0]}–$
 {const _qt=qTitle;qTitle=function(q){if(q.type==='uhunt'){const z=UZONES.find(x=>x.id===q.zone);return tr('uq_hunt',LANG==='en'?z.en:z.ar)}if(q.type==='uboss')return tr('uq_boss');return _qt(q)}}
 {const _qd=qDesc;qDesc=function(q){if(q.type==='uhunt'){const z=UZONES.find(x=>x.id===q.zone);return tr('uq_huntD',q.need,LANG==='en'?z.en:z.ar,z.lv[0],z.lv[1])}if(q.type==='uboss')return tr('uq_bossD',300);return _qd(q)}}
 LINES.ashguild.opts=[['quests','oQuests',1],['story','oStory'],['bye','oBye']];
+UZONES.forEach(z=>{QBY['under_'+z.id].band=[z.lv[0],z.lv[1]]});QBY.under_boss.band=[295,320];
+Object.assign(STR.ar,{qBand:'🔒 للمستوى {0}–{1} فقط'});Object.assign(STR.en,{qBand:'🔒 Level {0}–{1} only'});
 function buildUSpots(){if(UND.spots)return;UND.spots=[];const bad=(x,z)=>{const d=Math.hypot(x-UNC.x,z-UNC.z);if(d<UMO+6||d>150)return true;for(const R of UND.rivers||[]){const c=Math.cos(R.rot),s=Math.sin(R.rot),lx=(x-R.x)*c-(z-R.z)*s,lz=(x-R.x)*s+(z-R.z)*c;if(Math.abs(lx)<7&&Math.abs(lz)<R.len/2+3)return true}return false};
  UZONES.forEach((Z,zi)=>{const r=rng(zi*97+13),cx=UNC.x+Z.dx,cz=UNC.z+Z.dz;let k=0;for(let t=0;t<400&&k<Z.n;t++){const a=r()*6.283,d=Math.sqrt(r())*Z.R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(bad(x,z))continue;UND.spots.push({zone:Z.id,kind:Z.kinds[k%Z.kinds.length],lv:Z.lv[0]+Math.floor(r()*(Z.lv[1]-Z.lv[0]+1)),x,z,m:null,t:0});k++}
   if(Z.boss)UND.spots.push({zone:Z.id,boss:1,kind:Z.boss.kind,lv:Z.boss.lv,x:cx,z:cz,m:null,t:0,re:Z.boss.t});
