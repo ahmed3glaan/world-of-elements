@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261207171546">
+<meta name="woe-build" content="20261207182712">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -4888,7 +4888,7 @@ function buildUnder(){if(UND.built)return;UND.built=true;const root=new T.Group(
  const disc=(x,z,r,m)=>{const d=new T.Mesh(new T.CircleGeometry(r,48),m||cobM);d.rotation.x=-Math.PI/2;d.position.set(x,.012,z);d.receiveShadow=true;root.add(d);const rg=new T.Mesh(new T.RingGeometry(r-.25,r+.35,48),glowM);rg.rotation.x=-Math.PI/2;rg.position.set(x,.025,z);root.add(rg)};
  const road=(x1,z1,x2,z2,w)=>{const L=Math.hypot(x2-x1,z2-z1),ct2=cobbleTex();ct2.repeat.set(1,L/5);const r=new T.Mesh(new T.PlaneGeometry(w,L),new T.MeshStandardMaterial({map:ct2,roughness:.9,emissive:'#1a0400',emissiveIntensity:.4}));r.rotation.x=-Math.PI/2;r.rotation.z=-Math.atan2(x2-x1,z2-z1);r.position.set(X+(x1+x2)/2,.008,Z+(z1+z2)/2);r.receiveShadow=true;root.add(r)};
  // الطرق من الساحة إلى الأحياء
- [[0,56],[-40,4],[40,8],[-30,-38],[30,-38],[0,-50],[-34,32],[34,34]].forEach(([x,z])=>road(0,0,x,z,4.5));
+ [[0,56],[-40,4],[40,8],[-30,-38],[30,-38],[0,-58],[34,-14],[-34,32],[34,34]].forEach(([x,z])=>road(0,0,x,z,4.5));
  disc(X,Z,18);
  // خندق الحمم وأنهار خارجها
  const lt=lavaTex();lt.repeat.set(16,2);UND.lava=[lt];const lavaM=new T.MeshBasicMaterial({map:lt});const moat=new T.Mesh(new T.RingGeometry(M1,M2,128,1),lavaM);moat.rotation.x=-Math.PI/2;moat.position.set(X,.02,Z);root.add(moat);
@@ -4929,8 +4929,8 @@ function buildUnder(){if(UND.built)return;UND.built=true;const root=new T.Group(
  {const cx=X+32,cz=Z-40;disc(cx,cz,11);for(let i=0;i<4;i++){add(new T.BoxGeometry(14-i*3,1.6,12-i*3),i%2?obs:stoneM,cx,.8+i*1.6,cz-3)}const top=add(new T.CylinderGeometry(1,1.4,1,8),goldM,cx,7,cz-3);fire(cx,7.8,cz-3,2.2);
   const tl=new T.PointLight('#ffb03a',2.4,26);tl.position.set(cx,10,cz-3);root.add(tl);for(const s of[-1,1]){add(new T.CylinderGeometry(.5,.6,6,10),obs,cx+s*5,3,cz+5);fire(cx+s*5,6.4,cz+5,1)}col(cx,cz-3,7.6);col(cx-5,cz+5,.8);col(cx+5,cz+5,.8)}
  // ===== ٦) حلبة الأقوياء (شمال) =====
- {const cx=X,cz=Z-50,R=10;const sand=new T.Mesh(new T.CircleGeometry(R,40),new T.MeshStandardMaterial({color:'#4a2a1a',roughness:1}));sand.rotation.x=-Math.PI/2;sand.position.set(cx,.015,cz);root.add(sand);
-  const n=22;for(let i=0;i<n;i++){const a=i/n*6.283;if(Math.abs(Math.sin(a))<.25&&Math.cos(a)>0)continue;const w=add(new T.BoxGeometry(3,1.4,1),stoneM,cx+Math.sin(a)*R,.7,cz+Math.cos(a)*R);w.rotation.y=a;col(cx+Math.sin(a)*R,cz+Math.cos(a)*R,1.4);
+ {const cx=X+44,cz=Z-16,R=8;const sand=new T.Mesh(new T.CircleGeometry(R,40),new T.MeshStandardMaterial({color:'#4a2a1a',roughness:1}));sand.rotation.x=-Math.PI/2;sand.position.set(cx,.015,cz);root.add(sand);
+  const n=22;for(let i=0;i<n;i++){const a=i/n*6.283;if(Math.sin(a)<-.8)continue;const w=add(new T.BoxGeometry(3,1.4,1),stoneM,cx+Math.sin(a)*R,.7,cz+Math.cos(a)*R);w.rotation.y=a;col(cx+Math.sin(a)*R,cz+Math.cos(a)*R,1.4);
    const w2=add(new T.BoxGeometry(3,2.6,1),wallM,cx+Math.sin(a)*(R+1.4),1.3,cz+Math.cos(a)*(R+1.4));w2.rotation.y=a}
   for(let i=0;i<4;i++){const a=i/4*6.283+.785;const p=add(new T.CylinderGeometry(.5,.6,7,8),obs,cx+Math.sin(a)*(R+2),3.5,cz+Math.cos(a)*(R+2));fire(cx+Math.sin(a)*(R+2),7.3,cz+Math.cos(a)*(R+2),1.1)}
   for(const s of[-1,1]){add(new T.CylinderGeometry(.12,.12,1.8,6),woodM,cx+s*5,.9,cz-3);add(new T.BoxGeometry(1.2,.18,.18),woodM,cx+s*5,1.4,cz-3);add(new T.SphereGeometry(.3,8,6),woodM,cx+s*5,2,cz-3)}
@@ -5057,7 +5057,7 @@ function buildUWalkers(){if(UND.walkers)return;UND.walkers=[];
  const A=UND.arena;UDUEL.forEach(d=>{const g=buildHero(d.app);g.add(uTag(LANG==='en'?d.en:d.ar,d.lv));g.position.set(A.x+d.x,0,A.z+d.z);g.rotation.y=d.yaw;UND.root.add(g);UND.walkers.push({g,duel:1,t:Math.random()*2,act:null})})}
 function updUWalkers(dt){if(!UND.walkers)buildUWalkers();for(const w of UND.walkers){if(w.duel){w.t-=dt;if(w.t<=0){w.act={type:Math.random()<.5?'slash1':'slash2',t:0,dur:.55};w.t=.9+Math.random()*.8}if(w.act){w.act.t+=dt;if(w.act.t>=w.act.dur)w.act=null}animHero(w.g,dt,{spd:0,t:G.t,act:w.act});continue}
  if(w.wait>0){w.wait-=dt;animHero(w.g,dt,{spd:0,t:G.t});continue}const [tx,tz]=w.p[w.k],g=w.g,dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);
- if(d<.4){w.k=(w.k+1)%w.p.length;if(Math.random()<.35)w.wait=1.5+Math.random()*3;continue}const st=Math.min(d,w.spd*dt);g.position.x+=dx/d*st;g.position.z+=dz/d*st;g.rotation.y+=angTo(g.rotation.y,Math.atan2(dx,dz))*Math.min(1,dt*6);animHero(g,dt,{spd:w.spd,t:G.t})}}
+ if(d<.4){w.k=(w.k+1)%w.p.length;if(Math.random()<.35)w.wait=1.5+Math.random()*3;continue}const st=Math.min(d,w.spd*dt);g.position.x+=dx/d*st;g.position.z+=dz/d*st;g.rotation.y+=angTo(g.rotation.y,Math.atan2(dx,dz))*Math.min(1,dt*6);animHero(g,dt,{spd:.62,t:G.t+w.spd})}}
 {const _uw=updUnder;updUnder=function(dt){_uw(dt);if(UND.built&&UND.arena)updUWalkers(dt)}}
 /* ========== منجم الجحيم (العالم السفليّ): ٥ طوابق — 220 / 250 / 280 / 340 / 400 ========== */
 Object.assign(MATS,{ashStone:{reg:'hmine',kind:'ore',col:'#a89a8e',name:{ar:'حجر الرماد',en:'Ash Stone'}},basaltB:{reg:'hmine',kind:'ore',col:'#4a4a58',name:{ar:'البازلت الأسود',en:'Black Basalt'}},
