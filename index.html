@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261207183217">
+<meta name="woe-build" content="20261207183452">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -5005,7 +5005,7 @@ Object.assign(STR.en,{abGuideN:'Abyss Guide',agd_first:'You defeated the tower b
 LINES.abguide={first:()=>tr('agd_first',P.name),again:()=>tr('agd_again',P.name),story:()=>tr('agd_story'),opts:[['abgo','abGo',1],['story','oStory'],['bye','oBye']]};
 LINES.ashguild={first:()=>tr('ug_first',P.name),again:()=>tr('ug_again',P.name),story:()=>tr('ug_story'),opts:[['uquests','oQuests',1],['story','oStory'],['bye','oBye']]};
 LINES.ashinn={first:()=>tr('ui_first',P.name),again:()=>tr('ui_again',P.name),story:()=>tr('ui_story'),opts:[['buy','oBuy',1],['story','oStory'],['bye','oBye']]};SHOPN.ashinn='ashInnN';
-LINES.ashsmith.opts=[['smsoon','asForge',1],['story','oStory'],['bye','oBye']];
+LINES.ashsmith.opts=[['craft','oCraft',1],['story','oStory'],['bye','oBye']];
 ALCH.alchU1={sh:'shM1',list:['eHeal2','eRevive2','eRegen','eMana'],col:'#ff4a6a'};ALCH.alchU2={sh:'shM3',list:['ePower2','eGuard2','eSpeed2'],col:'#ff7a2a'};
 for(const r of['alchU1','alchU2'])LINES[r]={first:()=>tr('alc2First',P.name),again:()=>tr('alc2Again',P.name),story:()=>tr('alc2Story'),opts:[['elx2','oElx',1],['story','oStory'],['bye','oBye']]};
 {const U=(key,role,lx,lz,app)=>NPC_DEF.push({key,role,region:'under',x:UNC.x+lx,z:UNC.z+lz,y0:0,app});
@@ -5203,6 +5203,18 @@ function updUVal(dt){if(!UVL.built)return;UVL.lava.offset.y+=dt*.05;gateAnim(UVL
  const sk=new T.Mesh(new T.SphereGeometry(.9,14,10),new T.MeshStandardMaterial({color:'#d4c6ac'}));sk.position.set(dx,9.4,dz+1.1);UND.root.add(sk);const gl=new T.Mesh(GEO.plane,addMat('#ff4a10',{map:glowTex,opacity:.7}));gl.position.set(dx,4,dz);gl.scale.setScalar(7);UND.root.add(gl);GLOWS.push(gl);
  const l=new T.PointLight('#ff4a10',2,18);l.position.set(dx,4,dz+3);UND.root.add(l);wlabel('uvDoor',dx,11.5,dz,'','under',70)}}
 {const _uu=updUnder;updUnder=function(dt){_uu(dt);if(UND.vdoor&&!P.dead&&Math.abs(P.x-UND.vdoor.x)<3&&Math.abs(P.z-UND.vdoor.z)<1.2)enterUVal()}}
+/* ---------- مسبك الحمم: أسلحة العالم السفليّ عند الحدّاد الملعون ---------- */
+{const U=(ar,en,atk,fx,rec,days,fee,look)=>{cw('under',ar,en,atk,fx,rec,days,fee,look);CR[CR.length-1].always=1;WEAPONS[WEAPONS.length-1].uw=1};
+ U('نصل الرماد','Ash Blade',300,'bleed',{ashStone:12,soul:3,lavaDrop:4},1,120000,{blade:'#8a7e78',guard:'#2a1a1a',grip:'#1a0f0a',gem:'#ff5a1a',rune:'#ff7a2a',L:1.3,w:.085});
+ U('عصا الجمر','Ember Staff',290,'burn',{ashStone:10,emberCry:6,soul:3},1,120000,{type:'staff',L:1.6,shaft:'#2a1a1a',gem:'#ff6a1a',blade:'#ff6a1a',guard:'#3a1a10',grip:'#1a0f0a'});
+ U('سيف البازلت الأسود','Black Basalt Sword',340,'bleed',{basaltB:14,emberCry:6,soul:5,lavaDrop:6},2,200000,{blade:'#2a2a34',guard:'#ff4a10',grip:'#1a0a0a',gem:'#ff3a0a',rune:'#ff5a1a',L:1.38,w:.095});
+ U('منجل الأرواح','Soul Reaper',360,'drain',{basaltB:10,cursedObs:6,soul:8},2,260000,{blade:'#9adfff',guard:'#2a1a3a',grip:'#140a1a',gem:'#9adfff',rune:'#c0f0ff',L:1.42,w:.1});
+ U('عصا السَّبَج الملعون','Cursed Obsidian Staff',370,'freeze',{cursedObs:10,emberCry:8,soul:8,lavaDrop:8},2,300000,{type:'staff',L:1.7,shaft:'#140a1a',gem:'#9a3aff',blade:'#9a3aff',guard:'#2a1040',grip:'#0a0510'});
+ U('سيف قلب البركان','Volcano Heart Sword',400,'burn',{volHeart:2,cursedObs:12,soul:15,lavaDrop:12},3,500000,{blade:'#3a0a06',guard:'#ffcf4a',grip:'#1a0a0a',gem:'#ffe24a',rune:'#ff8a1a',L:1.5,w:.11})}
+{const _ca=craftAvail;craftAvail=function(c,list){if(c.always)return true;return _ca(c,list)}}
+{const _sn=smithName;smithName=function(t){if(t==='under')return tr('ashSmithN');return _sn(t)}}
+Object.assign(STR.ar,{as_again:'سندان الحمم ساخنٌ يا {0}. اجمع معادن منجم الجحيم وأرواح الوحوش وقطرات الحمم، وأنا أصنع لك ما لم تره عين.'});
+Object.assign(STR.en,{as_again:'The lava anvil is hot, {0}. Gather Hell Mine ores, monster souls and lava drops, and I will forge you what no eye has seen.'});
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
