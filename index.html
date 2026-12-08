@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261208125725">
+<meta name="woe-build" content="20261208125922">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -1408,7 +1408,7 @@ function maxHp(){return Math.round((90+(P.lvl-1)*18)*(P.pas&&P.pas.wh?1.3:1))}fu
 function powerOn(){return P.buffT>0&&P.el.id==='fire'}
 function dmg(){let d=10+(P.lvl-1)*3+WEAPONS[P.weapon].atk;if(P.el.id==='fire')d*=1.1;if(P.el.awk)d*=1.2;if(P.awT>0)d*=1.5;if(P.buffT>0&&P.el.kit&&P.el.kit.buff==='power')d*=1.45;if(P.buffT>0&&P.el.kit&&P.el.kit.buff==='drain')d*=1.3;if(powerOn())d*=1.8;if(P.pas&&P.pas.bs)d*=1.3;if(P.eb&&P.eb.pow)d*=1.5;if(P.eb&&P.eb.pow2)d*=2;if(P.eb&&P.eb.pow3)d*=3;return d}
 function defense(){return ARMORS[P.armor].def+SHIELDS[P.shield].def}
-const need=l=>Math.round(26*Math.pow(l,1.45));
+const need=l=>Math.round(52*Math.pow(l,1.5));
 // منصّات البوّابات الحجريّة: يقف البطل فوقها لا داخلها
 const PADS=[];function padH(x,z){let best=-1e9;for(const p of PADS){if(p.sc!==G.scene||p.g&&!p.g.visible)continue;const r=Math.hypot(x-p.x,z-p.z);if(r>3.5)continue;const o=r<2.4?.75:r<2.6?lerp(.75,.45,(r-2.4)/.2):r<3.2?.45:lerp(.45,0,(r-3.2)/.3);best=Math.max(best,p.y0+o)}return best}
 function groundY(x,z){if(G.scene==='cave')return Math.max(0,padH(x,z));const _g=groundY0(x,z);return Math.max(_g,padH(x,z))}
@@ -1708,7 +1708,7 @@ function exitCave(){fadeTo(()=>{toWorld();{const dv=TOWN.caveDir;P.x=MOUTH.x-dv.
 
 /* ===== الهدف ===== */
 function goal(){if(!P.dash)return{text:tr('g1',tr('trainN'),tr('dashN'))+(P.gold<15?tr('needGold'):''),x:6,z:-6,region:'world'};
- if(P.weapon<1)return{text:tr('g2',LX(WEAPONS[1].name),tr('smithN'))+(P.gold<40?tr('needGold2'):''),x:SMITH.npc.x,z:SMITH.npc.z,region:'world'};
+ if(P.weapon<1)return{text:tr('g2',LX(WEAPONS[1].name),tr('smithN'))+(P.gold<WEAPONS[1].price?tr('needGold2'):''),x:SMITH.npc.x,z:SMITH.npc.z,region:'world'};
  if(!G.boss)return goalDg('slime');
  G.gd=G.gd||{};if(!G.gd.valley)return{text:tr('gGuard',tr('guard_valley'),townName('valley')),...GUARDPOST('valley'),region:'valley'};
  if(!P.ult)return{text:tr('g6'),x:ARIA.x,z:ARIA.z,region:'valley'};
@@ -2617,7 +2617,7 @@ function updArrows(dt){if(!G.eproj)return;for(const a of G.eproj){a.life-=dt;a.g
   if(P&&!P.dead&&Math.hypot(p.x-P.x,p.z-P.z)<.7&&p.y-P.y<2.4){a.life=0;hurt(a.dmg,'arrow')}if(G.scene==='cave'&&!DGL.some(r=>inRect(r,p.x,p.z,.2)))a.life=0;if(a.life<=0){scene.remove(a.g);burst(p.x,p.y,p.z,5,[a.col,'#ffffff'],3,.3,.4,1)}}G.eproj=G.eproj.filter(a=>a.life>0)}
 // الغنائم
 const LOOT=[];
-function dropLoot(m){const S=BEAST[m.kind];if(S.drop==null)return;const rate=S.dropRate||(m.elite||m.dgBoss?.45:.09);if(Math.random()>rate)return;const g=buildSword(S.drop);const holder=new T.Group();holder.add(g);g.rotation.set(-Math.PI/2,0,0);g.position.y=.2;
+function dropLoot(m){const S=BEAST[m.kind];if(S.drop==null)return;const rate=(S.dropRate||(m.elite||m.dgBoss?.45:.09))*.6;if(Math.random()>rate)return;const g=buildSword(S.drop);const holder=new T.Group();holder.add(g);g.rotation.set(-Math.PI/2,0,0);g.position.y=.2;
  const beam=new T.Mesh(new T.CylinderGeometry(.12,.3,3.2,10,1,true),addMat('#ffcf4a',{opacity:.35}));beam.position.y=1.6;holder.add(beam);holder.position.set(m.x,groundY(m.x,m.z)+.6,m.z);scene.add(holder);LOOT.push({g:holder,w:S.drop,src:m.kind,x:m.x,z:m.z,t:120,scene:G.scene})}
 function updLoot(dt){for(const l of LOOT){l.t-=dt;l.g.rotation.y+=dt*1.8;l.g.position.y=groundY(l.x,l.z)+.6+Math.sin(G.t*3)*.12;if(Math.random()<dt*4)emit(l.x,l.g.position.y+.4,l.z,0,1.2,0,.8,.4,'#ffcf4a',0,1);
   if(!l.taken&&P&&!P.dead&&Math.hypot(P.x-l.x,P.z-l.z)<1.3&&!G.paused){l.taken=true;showLoot(l)}if(l.t<=0)l.taken=true}
@@ -5271,6 +5271,13 @@ setInterval(()=>{if(!P||G.mode!=='play'||P.tut==null||P.tut>=99)return;if(modal.
 setInterval(()=>{if(TUT.step<0||!$('#tutBox').classList.contains('on'))return;TUT.hideT-=.5;if(TUT.hideT<=0&&!$('#tutBox').classList.contains('talk')){$('#tutBox').classList.remove('on');if(P&&P.tut!=null&&P.tut<99)$('#tutMini').classList.add('on')}},500);
 // اللاعب الجديد فقط يبدأ الإرشاد
 {const _go=$('#mGo').onclick;$('#mGo').onclick=function(){const r=_go.apply(this,arguments);if(P&&P.lvl<=TRIAL_LV&&!P.dash)P.tut=0;return r}}
+/* ========== الصعوبة: مستويات أبطأ، وحوش أقوى، ذهب أقلّ، أسعار أغلى، مهامّ أطول ========== */
+const HARD={hp:1.6,dmg:1.35,gold:.7,price:2,qNeed:2,drop:.6};
+{const _sm=spawnMon;spawnMon=function(kind,x,z,lv){const m=_sm(kind,x,z,lv);if(m&&!m.hard){m.hard=1;m.hp=m.maxHp=Math.round(m.maxHp*HARD.hp);m.dmg*=HARD.dmg;m.gold=Math.round((m.gold||0)*HARD.gold)}return m}}
+[WEAPONS,ARMORS,SHIELDS].forEach(L=>L.forEach(it=>{if(it.price&&!it.uw)it.price=Math.round(it.price*HARD.price)}));
+FOODS.forEach(f=>{if(f.price&&!(f.tier>=9))f.price=Math.round(f.price*HARD.price)});
+CR.forEach(c=>{if(c.fee&&c.town!=='under')c.fee=Math.round(c.fee*HARD.price)});
+QUESTS.forEach(q=>{if(q.type==='hunt'||q.type==='herb')q.need=Math.ceil(q.need*HARD.qNeed)});
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
