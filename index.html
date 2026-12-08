@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261207184123">
+<meta name="woe-build" content="20261208125725">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -2190,7 +2190,7 @@ function travel(to){closeModal();fadeTo(()=>{G.mons.forEach(removeMon);G.mons=[]
 function setRegionLook(reg){return;const L=reg==='world'||!REG[reg]?WLOOK:REG[reg].look;skyMat.uniforms.top.value.set(L.top);skyMat.uniforms.bot.value.set(L.bot);scene.fog.color.set(L.fog);scene.background.set(L.bg);hemi.color.set(L.hemi);hemi.intensity=L.hi;sun.color.set(L.sun);sun.intensity=L.si;NEWR.forEach(k=>REG[k].root.visible=k===reg)}
 
 // الحفظ التلقائيّ
-function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,ncard:P.ncard||0,grD:(P.grD||[]).slice(-200),el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,horseA:P.horseA,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{},skRAt:P.skRAt||0,abMet:P.abMet||0};
+function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,tut:P.tut,ncard:P.ncard||0,grD:(P.grD||[]).slice(-200),el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,horseA:P.horseA,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{},skRAt:P.skRAt||0,abMet:P.abMet||0};
  localStorage.setItem('woe-save',JSON.stringify({v:2,app,p,scene:G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'?'under':INSIDE()?(G.dg?G.dg.town:'world'):G.scene,g:{tod:G.tod||0,day:G.day||0,orders:G.orders||{},gd:G.gd||{},q:G.q||{},qDone:G.qDone||{},dgClear:G.dgClear||{},met:G.met,boss:G.boss,visitedValley:G.visitedValley,golemKills:G.golemKills||0,visited:G.visited||{},bk:G.bk||{}}}))}catch(e){}}
 function loadSave(){try{const r=localStorage.getItem('woe-save'),s=JSON.parse(r||'null');if(s&&s.p&&!(s.v>=2)){localStorage.setItem('woe-save-trial',r);localStorage.removeItem('woe-save');return null}return s&&s.p?s:null}catch(e){return null}}
 function contGame(){const S=loadSave();if(!S)return;Object.assign(app,S.app||{});app.el=S.p.el;$('#mName').value=S.p.name;rebuildHero();$('#mGo').onclick();closeModal();
@@ -5217,6 +5217,60 @@ function updUVal(dt){if(!UVL.built)return;UVL.lava.offset.y+=dt*.05;gateAnim(UVL
 {const _sn=smithName;smithName=function(t){if(t==='under')return tr('ashSmithN');return _sn(t)}}
 Object.assign(STR.ar,{as_again:'سندان الحمم ساخنٌ يا {0}. اجمع معادن منجم الجحيم وأرواح الوحوش وقطرات الحمم، وأنا أصنع لك ما لم تره عين.'});
 Object.assign(STR.en,{as_again:'The lava anvil is hot, {0}. Gather Hell Mine ores, monster souls and lava drops, and I will forge you what no eye has seen.'});
+/* ========== المرشد الصوتيّ للّاعب الجديد في بلدة الفجر ========== */
+Object.assign(STR.ar,{tutN:'المرشد',tutSkip:'إنهاء الإرشاد',tutAgain:'🔊 أعِد',
+ tut0:'أهلًا بك يا {0} في عالم العناصر! أنا المرشد، وسأدلّك على الطريق خطوةً خطوة. حرّك بطلك، واتبع الشعاع الذهبيّ؛ فهو يشير دائمًا إلى هدفك.',
+ tut1:'اذهب أوّلًا إلى المعلّم ليون في الساحة. اقترب منه واضغط «تحدّث»، ثمّ تعلّم منه مهارة الاندفاع.',
+ tut2:'أحسنت! الآن اذهب إلى حدّادة برونو، واشترِ سيفك الأوّل من قائمة السيوف.',
+ tut2g:'ذهبك لا يكفي لشراء السيف. اخرج من البلدة واصطد الذئاب في الشرق لتجمع الذهب، ثمّ عُد إلى برونو.',
+ tut3:'سيفٌ رائع! الآن ادخل قاعة نقابة المغامرين، وقف أمام لوحة المهامّ، واقبل مهمّة «{0}».',
+ tut4:'ممتاز! اخرج من البوّابة الخشبيّة، واتبع الشعاع الذهبيّ إلى «{0}». اضغط زرّ «ضربة» لتهاجم الوحوش، واهزم {1} في آخرها.',
+ tut4o:'ممتاز! أنجز مهمّتك: {0} وحين تنتهي عُد إلى النقابة.',
+ tut5:'انتصرت! ارجع الآن إلى لوحة المهامّ في النقابة لتستلم مكافأتك من الذهب والخبرة.',
+ tut6:'رائع يا بطل! هكذا تسير اللعبة: تأخذ مهمّة، وتنجزها، ثمّ تستلم مكافأتك. من الآن انظر إلى الهدف في أعلى الشاشة واتبع الشعاع الذهبيّ. بالتوفيق!',
+ tutG5:'عُد إلى لوحة المهامّ في النقابة لتستلم مكافأتك'});
+Object.assign(STR.en,{tutN:'Guide',tutSkip:'End guide',tutAgain:'🔊 Repeat',
+ tut0:'Welcome to the World of Elements, {0}! I am your guide, and I will show you the way step by step. Move your hero and follow the golden beam; it always points to your goal.',
+ tut1:'First, go to Master Leon in the square. Walk up to him, press "Talk", then learn the Dash skill from him.',
+ tut2:'Well done! Now go to Bruno\'s smithy and buy your first sword from the sword list.',
+ tut2g:'You do not have enough gold for the sword. Leave town and hunt the wolves to the east to collect gold, then come back to Bruno.',
+ tut3:'A great sword! Now enter the Adventurers\' Guild hall, stand at the quest board, and accept the «{0}» quest.',
+ tut4:'Excellent! Leave through the wooden gate and follow the golden beam to «{0}». Press "Attack" to fight the monsters, and defeat {1} at the end.',
+ tut4o:'Excellent! Complete your quest: {0} When you finish, return to the guild.',
+ tut5:'Victory! Now go back to the guild quest board to collect your gold and experience reward.',
+ tut6:'Great job, hero! This is how the game works: take a quest, complete it, then collect your reward. From now on, look at the goal at the top of the screen and follow the golden beam. Good luck!',
+ tutG5:'Return to the guild quest board to collect your reward'});
+{const css=document.createElement('style');css.textContent=`#tutBox{position:fixed;left:50%;bottom:118px;transform:translateX(-50%) translateY(12px);width:min(560px,92vw);display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:rgba(14,18,44,.94);border:1.5px solid rgba(255,207,74,.7);box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:16;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;direction:rtl}
+#tutBox.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+#tutBox .av{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#fff6,#ffcf4a 45%,#b0741a);box-shadow:0 0 0 2px #ffcf4a55}
+#tutBox.talk .av{animation:tutPulse .9s ease-in-out infinite}@keyframes tutPulse{50%{box-shadow:0 0 0 7px #ffcf4a33}}
+#tutBox b{color:#ffcf4a;font-size:14px}#tutBox p{margin:3px 0 8px;font-size:15px;line-height:1.65;color:#fff}
+#tutBox .ac{display:flex;gap:8px}#tutBox button{font:700 12px Tajawal,sans-serif;padding:5px 12px;border-radius:99px;border:1px solid rgba(255,207,74,.5);background:rgba(255,207,74,.12);color:#ffe9a8;cursor:pointer}
+#tutMini{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:16;display:none;font:800 13px Tajawal,sans-serif;padding:6px 14px;border-radius:99px;background:rgba(14,18,44,.9);border:1.5px solid rgba(255,207,74,.7);color:#ffe9a8;cursor:pointer}
+#tutMini.on{display:block}`;document.head.appendChild(css);
+ const b=document.createElement('div');b.id='tutBox';b.innerHTML=`<div class="av">🧭</div><div style="flex:1"><b id="tutNm"></b><p id="tutTx"></p><div class="ac"><button id="tutRe"></button><button id="tutSk"></button></div></div>`;document.body.appendChild(b);
+ const mi=document.createElement('div');mi.id='tutMini';mi.textContent='🧭';document.body.appendChild(mi)}
+const TUT={step:-1,said:-1,hideT:0,txt:'',voice:null};
+function tutVoicePick(){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG==='en'?'en':'ar'));TUT.voice=vs.find(v=>/google|maged|hamed|tarik|laila|zariyah|salma/i.test(v.name))||vs[0]||null}catch(e){}}
+try{if(window.speechSynthesis){tutVoicePick();speechSynthesis.onvoiceschanged=tutVoicePick}}catch(e){}
+function tutSpeak(t){const box=$('#tutBox');try{if(!window.speechSynthesis||!SND.on){box.classList.remove('talk');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG==='en'?'en-US':'ar-SA';if(!TUT.voice)tutVoicePick();if(TUT.voice)u.voice=TUT.voice;u.rate=LANG==='en'?.95:.9;u.pitch=1.05;u.volume=1;u.onend=()=>{box.classList.remove('talk');TUT.hideT=Math.min(TUT.hideT,6)};box.classList.add('talk');speechSynthesis.speak(u)}catch(e){}}
+function tutShow(t){TUT.txt=t;$('#tutNm').textContent=tr('tutN');$('#tutTx').textContent=t;$('#tutRe').textContent=tr('tutAgain');$('#tutSk').textContent=tr('tutSkip');$('#tutBox').classList.add('on');$('#tutMini').classList.remove('on');TUT.hideT=Math.max(14,t.length*.09+6);tutSpeak(t)}
+function tutEnd(){P.tut=99;TUT.step=-1;try{speechSynthesis.cancel()}catch(e){}$('#tutBox').classList.remove('on');$('#tutMini').classList.remove('on');saveGame()}
+$('#tutRe').onclick=()=>{if(TUT.txt)tutShow(TUT.txt)};$('#tutSk').onclick=tutEnd;$('#tutMini').onclick=()=>{if(TUT.txt)tutShow(TUT.txt)};
+function tutWorldQ(){qInit();const id=Object.keys(G.q).find(k=>QBY[k]&&QBY[k].town==='world');return id?{q:QBY[id],s:G.q[id]}:null}
+function tutAnyDone(){qInit();return Object.keys(G.qDone).some(k=>QBY[k]&&QBY[k].town==='world'&&G.qDone[k]>0)}
+// تحديد الخطوة الحاليّة من حالة اللاعب
+function tutCalc(){const s=P.tut;if(s===0)return Math.hypot(P.x,P.z-4)>4?1:0;if(!P.dash)return 1;if(P.weapon<1)return 2;const wq=tutWorldQ();
+ if(s>=5||tutAnyDone())return tutAnyDone()?6:5;if(!wq)return G.boss?6:3;if(wq.s.st==='ready')return 5;return 4}
+function tutText(st){const sl=DGBY.slime;if(st===0)return tr('tut0',P.name);if(st===1)return tr('tut1');if(st===2)return P.gold<WEAPONS[1].price?tr('tut2')+' '+tr('tut2g'):tr('tut2');if(st===3)return tr('tut3',tr('dg_slime'));
+ if(st===4){const wq=tutWorldQ();if(wq&&wq.q.type==='clear'){const d=DGBY[wq.q.dg];return tr('tut4',tr('dg_'+d.id),tr(d.boss))}return tr('tut4o',wq?qDesc(wq.q):'')}if(st===5)return tr('tut5');return tr('tut6')}
+{const _g=goal;goal=function(){if(P&&P.tut!=null&&P.tut<99&&TUT.step===5&&GUILDS.dawn){const g=GUILDS.dawn;return{text:tr('tutG5'),x:g.board?g.board.x:g.x,z:g.board?g.board.z:g.z,region:'world'}}return _g()}}
+setInterval(()=>{if(!P||G.mode!=='play'||P.tut==null||P.tut>=99)return;if(modal.classList.contains('on'))return;if(G.scene!=='world'&&G.scene!=='cave')return;
+ const st=Math.max(tutCalc(),P.tut===0?0:1);if(st!==TUT.step){TUT.step=st;if(st>0)P.tut=st;tutShow(tutText(st));if(st===6){P.tut=99;setTimeout(()=>{$('#tutBox').classList.remove('on')},Math.max(16000,TUT.txt.length*110))}}
+ else if(st===2&&TUT.said!==(P.gold>=WEAPONS[1].price?21:20)){TUT.said=P.gold>=WEAPONS[1].price?21:20;if(TUT.said===21&&TUT.txt.includes(tr('tut2g')))tutShow(tr('tut2'))}},500);
+setInterval(()=>{if(TUT.step<0||!$('#tutBox').classList.contains('on'))return;TUT.hideT-=.5;if(TUT.hideT<=0&&!$('#tutBox').classList.contains('talk')){$('#tutBox').classList.remove('on');if(P&&P.tut!=null&&P.tut<99)$('#tutMini').classList.add('on')}},500);
+// اللاعب الجديد فقط يبدأ الإرشاد
+{const _go=$('#mGo').onclick;$('#mGo').onclick=function(){const r=_go.apply(this,arguments);if(P&&P.lvl<=TRIAL_LV&&!P.dash)P.tut=0;return r}}
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
