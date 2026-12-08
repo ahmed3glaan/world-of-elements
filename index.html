@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261208125922">
+<meta name="woe-build" content="20261208134855">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -1412,8 +1412,8 @@ const need=l=>Math.round(52*Math.pow(l,1.5));
 // منصّات البوّابات الحجريّة: يقف البطل فوقها لا داخلها
 const PADS=[];function padH(x,z){let best=-1e9;for(const p of PADS){if(p.sc!==G.scene||p.g&&!p.g.visible)continue;const r=Math.hypot(x-p.x,z-p.z);if(r>3.5)continue;const o=r<2.4?.75:r<2.6?lerp(.75,.45,(r-2.4)/.2):r<3.2?.45:lerp(.45,0,(r-3.2)/.3);best=Math.max(best,p.y0+o)}return best}
 function groundY(x,z){if(G.scene==='cave')return Math.max(0,padH(x,z));const _g=groundY0(x,z);return Math.max(_g,padH(x,z))}
-function groundY0(x,z){if(G.scene==='tower'||G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley')return 0;if(G.scene==='sky')return skyH(x,z);if(G.scene==='mine')return mineH(x,z);if(G.scene==='wild')return gridH(WH,WC.x-110,WC.z-110,220,220,MOBILE?70:100,MOBILE?70:100,x,z);const h=x>300?0:meshH(x,z);{const R=REG[G.scene];if(R&&R.river){const lz=z-R.cz;if(Math.abs(lz)<1.6){const t=(x-R.river.f(0)+4.5)/9;if(t>0&&t<1)return Math.max(h,Math.sin(t*Math.PI)*.9+.13)}}}return h}
-const colsOf=k=>k==='world'?COLS:REG[k].cols;const COLL=()=>{if(G.scene==='cave')return CAVECOLS;if(G.scene==='wild')return WILDCOLS;if(G.scene==='mine')return MINECOLS;if(G.scene==='tower')return TOWERCOLS;if(G.scene==='sky')return SKYCOLS;if(G.scene==='under')return UNDERCOLS;if(G.scene==='hmine')return HMCOLS;if(G.scene==='uvalley')return UVCOLS;const i=tileIdx(P.z),t=P.z-i*400,a=colsOf(TILE[i]);if(Math.abs(t)>184){const j=clamp(i+Math.sign(t),0,4);if(j!==i)return a.concat(colsOf(TILE[j]))}return a};
+function groundY0(x,z){if(G.scene==='tower'||G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='under2')return 0;if(G.scene==='sky')return skyH(x,z);if(G.scene==='mine')return mineH(x,z);if(G.scene==='wild')return gridH(WH,WC.x-110,WC.z-110,220,220,MOBILE?70:100,MOBILE?70:100,x,z);const h=x>300?0:meshH(x,z);{const R=REG[G.scene];if(R&&R.river){const lz=z-R.cz;if(Math.abs(lz)<1.6){const t=(x-R.river.f(0)+4.5)/9;if(t>0&&t<1)return Math.max(h,Math.sin(t*Math.PI)*.9+.13)}}}return h}
+const colsOf=k=>k==='world'?COLS:REG[k].cols;const COLL=()=>{if(G.scene==='cave')return CAVECOLS;if(G.scene==='wild')return WILDCOLS;if(G.scene==='mine')return MINECOLS;if(G.scene==='tower')return TOWERCOLS;if(G.scene==='sky')return SKYCOLS;if(G.scene==='under')return UNDERCOLS;if(G.scene==='hmine')return HMCOLS;if(G.scene==='uvalley')return UVCOLS;if(G.scene==='under2')return U2COLS;const i=tileIdx(P.z),t=P.z-i*400,a=colsOf(TILE[i]);if(Math.abs(t)>184){const j=clamp(i+Math.sign(t),0,4);if(j!==i)return a.concat(colsOf(TILE[j]))}return a};
 
 /* ===== النصوص فوق المشهد ===== */
 const lab=$('#lab'),_v=new T.Vector3();
@@ -1622,11 +1622,11 @@ function spawnField(){return;if(G.mons.filter(m=>m.kind==='slime').length>=4)ret
 
 /* ===== الحركة والتصادم ===== */
 function collide(e,rad){guardRing(e);const L=COLL();for(const c of L){const dx=e.x-c.x,dz=e.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){e.x=c.x+dx/d*m;e.z=c.z+dz/d*m}}
- if(G.scene==='cave'){collideDungeon(e,rad)}else if(G.scene==='under'){collideUnder(e,rad)}else if(G.scene==='hmine'){collideHMine(e,rad)}else if(G.scene==='uvalley'){collideUVal(e,rad)}else if(G.scene==='sky'){collideSky(e,rad)}else if(G.scene==='tower'){const dx=e.x-TWC.x,dz=e.z-TWC.z,d=Math.hypot(dx,dz);if(d>22.5){e.x=TWC.x+dx/d*22.5;e.z=TWC.z+dz/d*22.5}}else if(G.scene==='mine'){collideMine(e,rad)}else if(G.scene==='wild'){const dx=e.x-WC.x,dz=e.z-WC.z,d=Math.hypot(dx,dz);if(d>86){e.x=WC.x+dx/d*86;e.z=WC.z+dz/d*86}}
+ if(G.scene==='cave'){collideDungeon(e,rad)}else if(G.scene==='under'){collideUnder(e,rad)}else if(G.scene==='hmine'){collideHMine(e,rad)}else if(G.scene==='uvalley'){collideUVal(e,rad)}else if(G.scene==='under2'){collideU2(e,rad)}else if(G.scene==='sky'){collideSky(e,rad)}else if(G.scene==='tower'){const dx=e.x-TWC.x,dz=e.z-TWC.z,d=Math.hypot(dx,dz);if(d>22.5){e.x=TWC.x+dx/d*22.5;e.z=TWC.z+dz/d*22.5}}else if(G.scene==='mine'){collideMine(e,rad)}else if(G.scene==='wild'){const dx=e.x-WC.x,dz=e.z-WC.z,d=Math.hypot(dx,dz);if(d>86){e.x=WC.x+dx/d*86;e.z=WC.z+dz/d*86}}
  else{if(e.x>53)e.x=53;if(e.x<-53)e.x=-53;if(e.z<-128)e.z=-128;if(e.z>1728)e.z=1728;const R=REG[TILE[tileIdx(e.z)]];if(!R){const dl=Math.hypot(e.x-LAKE.x,e.z-LAKE.z);if(dl<LAKE.r-.3){e.x=LAKE.x+(e.x-LAKE.x)/dl*(LAKE.r-.3);e.z=LAKE.z+(e.z-LAKE.z)/dl*(LAKE.r-.3)}}else if(R.river){const lz=e.z-R.cz;if(Math.abs(lz)<75){const rx=R.river.f(lz),rd=e.x-rx;if(Math.abs(rd)<4.3&&Math.abs(lz)<1.7){if(Math.abs(lz)>1.05)e.z=R.cz+Math.sign(lz)*1.05}else if(Math.abs(rd)<3)e.x=rx+Math.sign(rd||1)*3}}}waterBlock(e)}
 // لا أحد يمشي على الماء: الماء الأعمق من ٣٠ سم يمنع المرور (اللاعب والحصان والوحوش)
 function waterLvl(x,z){if(G.scene==='wild')return -.43;if(Math.hypot(x-40,z-792)<8)return -.1;return -.35}
-function waterBlock(e){if(G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='cave'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky')return;if(groundY(e.x,e.z)<waterLvl(e.x,e.z)-.3){if(e._wx!=null){e.x=e._wx;e.z=e._wz}}else{e._wx=e.x;e._wz=e.z}}
+function waterBlock(e){if(G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='under2'||G.scene==='cave'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky')return;if(groundY(e.x,e.z)<waterLvl(e.x,e.z)-.3){if(e._wx!=null){e.x=e._wx;e.z=e._wz}}else{e._wx=e.x;e._wz=e.z}}
 function nearest(range){let b=null,bd=range;for(const m of G.mons){if(m.pvpN||m.guard==='pvpD'&&!G.duel)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<bd){bd=d;b=m}}return b}
 
 /* ===== القتال ===== */
@@ -1694,7 +1694,7 @@ function dash(){if(!P||G.paused||P.dead||G.mode!=='play'||!P.dash)return;if(P.mo
  P.mp-=6;P.dashCd=2.2;P.inv=.35;P.dodgeW=.3;dodgeCheck();const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);for(let i=0;i<8;i++){P.x+=fx*.5;P.z+=fz*.5;collide(P,.45);emit(P.x,P.y+1.3,P.z,0,0,0,.35,1.8,P.el.c,0,0)}}
 function die(){if(P.dead)return;if(tryRevive())return;P.dead=true;hero.visible=false;SHIELD.visible=false;burst(P.x,P.y+1.3,P.z,26,[P.el.c,'#ffffff'],7,.9,.7,3);const pen=deathPenalty();
  setTimeout(()=>openModal(`<h2 class="h">${tr('deathT')}</h2><p>${tr('deathP',esc(P.name),pen)}</p><p>${tr('deathP2','<b>'+townName(G.dg?G.dg.town:G.scene)+'</b>')}</p><div class="acts"><button class="btn pri" data-x>${tr('cont')}</button></div>`,b=>b.querySelector('[data-x]').onclick=()=>{respawn();closeModal()},true),800)}
-function respawn(){if(G.scene==='cave')leaveDungeon();if(G.scene==='wild')leaveWild();if(G.scene==='mine')leaveMine();if(G.scene==='tower'){leaveTower();P.x=-16;P.z=REG.moon.cz+2}if(G.scene==='uvalley'){leaveUVal();G.scene='under';buildUnder();UND.root.visible=true;underLook()}if(G.scene==='hmine'){leaveHMine();G.scene='under';buildUnder();UND.root.visible=true;underLook()}if(G.scene==='under'){P.x=UNC.x;P.z=UNC.z+6;P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;G.camYaw=Math.PI;snapCam();return}if(G.scene==='sky')leaveSky();{const t=G.scene==='cave'?(G.dg?G.dg.town:'world'):safeTown(P.z);P.x=0;P.z=TOWN_CZ[t]+5;G.scene=t}P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;for(const m of[...G.mons])if(Math.hypot(m.x-P.x,m.z-P.z)<18){m.dead=true;removeMon(m);G.mons=G.mons.filter(x=>x!==m)}G.camYaw=Math.PI;snapCam()}
+function respawn(){if(G.scene==='cave')leaveDungeon();if(G.scene==='wild')leaveWild();if(G.scene==='mine')leaveMine();if(G.scene==='tower'){leaveTower();P.x=-16;P.z=REG.moon.cz+2}if(G.scene==='under2'&&!P.u2Gate){leaveU2();buildUnder();G.scene='under';UND.root.visible=true;underLook()}if(G.scene==='under2'){P.x=U2C.x+6;P.z=U2C.z+10;P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;snapCam();return}if(G.scene==='uvalley'){leaveUVal();G.scene='under';buildUnder();UND.root.visible=true;underLook()}if(G.scene==='hmine'){leaveHMine();G.scene='under';buildUnder();UND.root.visible=true;underLook()}if(G.scene==='under'){P.x=UNC.x;P.z=UNC.z+6;P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;G.camYaw=Math.PI;snapCam();return}if(G.scene==='sky')leaveSky();{const t=G.scene==='cave'?(G.dg?G.dg.town:'world'):safeTown(P.z);P.x=0;P.z=TOWN_CZ[t]+5;G.scene=t}P.hp=maxHp();P.mp=Math.max(P.mp,maxMp()*.5);P.dead=false;P.inv=2;P.buffT=0;P.act=null;P.air=0;P.vy=0;hero.visible=true;hero.userData.blade.material=hero.userData.blade.userData.base;for(const m of[...G.mons])if(Math.hypot(m.x-P.x,m.z-P.z)<18){m.dead=true;removeMon(m);G.mons=G.mons.filter(x=>x!==m)}G.camYaw=Math.PI;snapCam()}
 const SHIELD=new T.Group();SHIELD.visible=false;scene.add(SHIELD);mesh(GEO.bubble,addMat('#8fd6ff',{opacity:.22}),0,SHIELD,0,1.25,0);for(let k=0;k<4;k++)mesh(GEO.shard,M('#cfefff'),1.08,SHIELD,0,0,0).scale.set(.8,1.6,.8);
 
 /* ===== المغارة ===== */
@@ -1777,7 +1777,7 @@ function openDialog(n){if(G.paused&&!dState)return;G.paused=true;$('#talk').clas
  $('#dPor').textContent=nm.replace(/^(المعلّم|Master)\s+/,'')[0];$('#dPor').style.background=n.app.outfit;$('#dName').textContent=nm;dState={n,full:'',shown:0};say((first?L.first:L.again)(n),true);dlg.classList.add('on')}
 function say(text,withOpts){dState.full=text;dState.shown=0;dState.withOpts=withOpts;$('#dText').textContent='';$('#dOpts').innerHTML=''}
 function dlgOpts(){const n=dState.n,L=LINES[n.role];const o=$('#dOpts');o.innerHTML=L.opts.filter(x=>!(x[0]==='learn'&&P.dash)&&!(x[0]==='abcross'&&!((P.towerBest||0)>=50||P.underOK))&&!(x[0]==='ult'&&P.ult)&&!(x[0]==='med'&&P.med)&&!(x[0]==='pas'&&P.pas&&P.pas[PAS[n.role].id])).map(x=>`<button data-o="${x[0]}" class="${x[2]?'pri':''}">${x[0]==='ult'?tr('oUlt',LX(P.el.ult)):x[0]==='pas'?tr('oPas',tr(PAS[n.role].nk),PAS[n.role].price):tr(x[1])}</button>`).join('');
- o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bye'){closeDialog();return}if(k==='quests'){closeDialog();openGuild(n.region);return}if(k==='ride'){closeDialog();openCarriage();return}if(k==='tame'){closeDialog();openTamer();return}if(k==='wgo'){closeDialog();wildGo();return}if(k==='stable'){closeDialog();openStable(n.region);return}if(k==='story'){say(L.story(),true);return}if(k==='ubuy'){closeDialog();openShop(null,false,['fAsh1','fAsh2','fAsh3','fAsh4'],'shUInn');return}if(k==='apheal'){P.hp=maxHp();P.mp=maxMp();sfx('level');burst(P.x,P.y+1.2,P.z,24,['#ffcf4a','#ff7a2a','#ffffff'],4,.8,.5,2);say(tr('apHealed'),true);return}if(k==='atback'){closeDialog();exitUnderToMoon();return}if(k==='abgo'){if(P.gold<ABYSS_FEE){say(tr('abNoGold'),true);return}P.gold-=ABYSS_FEE;sfx('coin');toast(tr('abPaid'));closeDialog();enterUnder();return}if(k==='uquests'){closeDialog();openGuild('moon');return}if(k==='smsoon'){say(tr('asSoon',P.name),true);return}
+ o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bye'){closeDialog();return}if(k==='quests'){closeDialog();openGuild(n.region);return}if(k==='ride'){closeDialog();openCarriage();return}if(k==='tame'){closeDialog();openTamer();return}if(k==='wgo'){closeDialog();wildGo();return}if(k==='stable'){closeDialog();openStable(n.region);return}if(k==='story'){say(L.story(),true);return}if(k==='ubuy'){closeDialog();openShop(null,false,['fAsh1','fAsh2','fAsh3','fAsh4'],'shUInn');return}if(k==='fixbr'){if(P.bridgeFixed){say(tr('asFixAlready',P.name),true);return}const mt=P.mats||{},hb=mt.basaltB||0,he=mt.emberCry||0;if(hb<BR_NEED.basaltB||he<BR_NEED.emberCry){say(tr('asFixNeed',BR_NEED.basaltB,BR_NEED.emberCry,hb,he),true);return}mt.basaltB-=BR_NEED.basaltB;mt.emberCry-=BR_NEED.emberCry;P.bridgeFixed=1;sfx('level');burst(P.x,P.y+1.3,P.z,26,['#ffcf4a','#ff7a1a','#ffffff'],5,.8,.6,2);saveGame();say(tr('asFixDone',P.name),true);return}if(k==='u2back'){closeDialog();exitU2();return}if(k==='apheal'){P.hp=maxHp();P.mp=maxMp();sfx('level');burst(P.x,P.y+1.2,P.z,24,['#ffcf4a','#ff7a2a','#ffffff'],4,.8,.5,2);say(tr('apHealed'),true);return}if(k==='atback'){closeDialog();exitUnderToMoon();return}if(k==='abgo'){if(P.gold<ABYSS_FEE){say(tr('abNoGold'),true);return}P.gold-=ABYSS_FEE;sfx('coin');toast(tr('abPaid'));closeDialog();enterUnder();return}if(k==='uquests'){closeDialog();openGuild('moon');return}if(k==='smsoon'){say(tr('asSoon',P.name),true);return}
   if(k==='buy'){closeDialog();openShop(SHOPN[n.role]||'shopN');return}if(k==='elx'){closeDialog();openShop(null,true);return}if(k==='elx2'){closeDialog();const A=ALCH[n.role];openShop(null,true,A.list,A.sh);return}if(k==='mine'){closeDialog();enterMine(n.region);return}if(k==='pick'){closeDialog();openPicks(n.role);return}if(k==='tw1'){closeDialog();enterTower(1);return}if(k==='skyGo'){closeDialog();enterSky();return}if(k==='skyBack'){closeDialog();exitSky();return}if(k==='dstone'){closeDialog();openDragonShop();return}if(k==='twc'){closeDialog();enterTower(Math.min(50,(P.towerBest||0)+1));return}if(k==='craft'){closeDialog();openForge(n.region);return}if(k==='arms'){closeDialog();const sm=SMITHS[n.role]||SMITHS.smith;openSmith(sm[0],sm[1],sm[2]);return}
   if(k==='pas'){const A=PAS[n.role];if(P.lvl<A.lv){say(tr('needLvN',A.lv),true);return}if(P.gold<A.price){say(tr('notEnough2',A.price-P.gold),true);return}P.gold-=A.price;P.pas=P.pas||{};P.pas[A.id]=true;if(A.id==='wh')P.hp=maxHp();toast(tr('learned',tr(A.nk)));burst(P.x,P.y+1.3,P.z,20,[A.c,'#ffffff'],5,.8,.7,2);say(tr('pasLearned',tr(A.nk)),true);saveGame();return}
   if(k==='ult'){if(P.lvl<6){say(tr('needLv'),true);return}if(P.gold<200){say(tr('notEnough2',200-P.gold),true);return}P.gold-=200;P.ult=true;buildSkills();$('#a3').classList.add('pop');toast(tr('learned',LX(P.el.ult)));say(tr('ultLearned',LX(P.el.ult)),true);return}
@@ -2191,11 +2191,11 @@ function setRegionLook(reg){return;const L=reg==='world'||!REG[reg]?WLOOK:REG[re
 
 // الحفظ التلقائيّ
 function saveGame(){if(!P||G.mode!=='play'||P.dead)return;try{const p={name:P.name,tut:P.tut,ncard:P.ncard||0,grD:(P.grD||[]).slice(-200),el:P.el.id,lvl:P.lvl,xp:P.xp,gold:P.gold,weapon:P.weapon,armor:P.armor,shield:P.shield,ult:P.ult,med:P.med,food:P.food,dash:P.dash,kills:P.kills,pas:P.pas||{},herbs:P.herbs||{},bag:P.bag||null,qe:P.qe,mats:P.mats||{},tame:P.tame,pets:P.pets,petA:P.petA,horses:P.horses,horseA:P.horseA,stones:P.stones,pick:P.pick,towerBest:P.towerBest,tmaps:P.tmaps,ach:P.ach,title:P.title,st:P.st,fish:P.fish,sk:P.sk||{},skRAt:P.skRAt||0,abMet:P.abMet||0};
- localStorage.setItem('woe-save',JSON.stringify({v:2,app,p,scene:G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'?'under':INSIDE()?(G.dg?G.dg.town:'world'):G.scene,g:{tod:G.tod||0,day:G.day||0,orders:G.orders||{},gd:G.gd||{},q:G.q||{},qDone:G.qDone||{},dgClear:G.dgClear||{},met:G.met,boss:G.boss,visitedValley:G.visitedValley,golemKills:G.golemKills||0,visited:G.visited||{},bk:G.bk||{}}}))}catch(e){}}
+ localStorage.setItem('woe-save',JSON.stringify({v:2,app,p,scene:G.scene==='under2'?'under2':G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'?'under':INSIDE()?(G.dg?G.dg.town:'world'):G.scene,g:{tod:G.tod||0,day:G.day||0,orders:G.orders||{},gd:G.gd||{},q:G.q||{},qDone:G.qDone||{},dgClear:G.dgClear||{},met:G.met,boss:G.boss,visitedValley:G.visitedValley,golemKills:G.golemKills||0,visited:G.visited||{},bk:G.bk||{}}}))}catch(e){}}
 function loadSave(){try{const r=localStorage.getItem('woe-save'),s=JSON.parse(r||'null');if(s&&s.p&&!(s.v>=2)){localStorage.setItem('woe-save-trial',r);localStorage.removeItem('woe-save');return null}return s&&s.p?s:null}catch(e){return null}}
 function contGame(){const S=loadSave();if(!S)return;Object.assign(app,S.app||{});app.el=S.p.el;$('#mName').value=S.p.name;rebuildHero();$('#mGo').onclick();closeModal();
  Object.assign(P,S.p,{el:ELS[S.p.el]});P.pets=P.pets||[];P.horses=P.horses||[];P.stones=P.stones||{};P.tmaps=P.tmaps||[];P.ach=P.ach||{};P.st=P.st||{};P.fish=P.fish||{};P.sk=P.sk||{};if(P.petA==null)P.petA=-1;checkAwaken(true);setTimeout(petSpawn,300);P.pas=P.pas||{};P.food=FOODS.map((f,i)=>(S.p.food||[])[i]||0);Object.assign(G,{met:S.g.met||{},boss:!!S.g.boss,visitedValley:!!S.g.visitedValley,golemKills:S.g.golemKills||0,visited:S.g.visited||{},bk:S.g.bk||{},q:S.g.q||{},qDone:S.g.qDone||{},dgClear:S.g.dgClear||{},tod:S.g.tod||.12,gd:S.g.gd||{},day:S.g.day||0,orders:S.g.orders||{}});for(const k in G.visited)if(G.visited[k])G.gd[k]=true;
- P.hp=maxHp();P.mp=maxMp();gearRefresh();buildSkills();if(S.scene&&S.scene!=='world'&&REG[S.scene]){G.mons.forEach(removeMon);G.mons=[];G.scene=S.scene;setRegionLook(S.scene);P.x=0;P.z=REG[S.scene].cz+5;startCamps()}snapCam();toast(tr('welcomeBack',P.name));if(S.scene==='under'&&typeof enterUnder==='function')setTimeout(()=>enterUnder(true),50)}
+ P.hp=maxHp();P.mp=maxMp();gearRefresh();buildSkills();if(S.scene&&S.scene!=='world'&&REG[S.scene]){G.mons.forEach(removeMon);G.mons=[];G.scene=S.scene;setRegionLook(S.scene);P.x=0;P.z=REG[S.scene].cz+5;startCamps()}snapCam();toast(tr('welcomeBack',P.name));if(S.scene==='under'&&typeof enterUnder==='function')setTimeout(()=>enterUnder(true),50);if(S.scene==='under2'&&typeof enterU2==='function')setTimeout(()=>enterU2(true),50)}
 function refreshCont(){const S=loadSave(),b=$('#mCont');if(!b)return;const pn=b.closest('.panel');if(S){b.style.display='';b.textContent=tr('contSave',S.p.name,S.p.lvl);pn&&pn.classList.add('hasSave');if(G.mode!=='play'&&refreshCont.k!==S.p.name+S.p.el){refreshCont.k=S.p.name+S.p.el;try{Object.assign(app,S.app||{});app.el=S.p.el;rebuildHero()}catch(e){}}}else{b.style.display='none';pn&&pn.classList.remove('hasSave')}}
 setInterval(()=>{if(G.mode==='play'&&!G.paused)saveGame()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
 
@@ -2223,7 +2223,7 @@ const QUESTS=[];const TIERLV={world:12,valley:37,frost:62,ember:87,moon:112};
 {const TOP=Math.max(...DUNGEONS.map(d=>d.lv[1])),R50=v=>Math.max(50,Math.round(v/50)*50),curve=l=>15000*Math.pow(l/TOP,1.6);
  for(const q of QUESTS){if(q.type==='clear'){const d=DUNGEONS.find(x=>x.id===q.dg);q.gold=Math.max(q.gold,R50(curve(d.lv[1])))}else{const L=TIERLV[q.town];q.gold=Math.max(q.gold,R50(curve(L)*(q.type==='herb'?.2:.3)))}}}
 const QBY=Object.fromEntries(QUESTS.map(q=>[q.id,q]));const DGBY=Object.fromEntries(DUNGEONS.map(d=>[d.id,d]));
-function townName(t){if(t==='world')return tr('town');if(t==='under'||t==='hmine'||t==='uvalley')return tr('underN');if(t==='tower')t='moon';if(REG[t])return tr(REG[t].nameK);try{const s=safeTown(P.z);if(s&&s!==t&&(s==='world'||REG[s]))return townName(s)}catch(e){}return tr('town')}
+function townName(t){if(t==='world')return tr('town');if(t==='under'||t==='hmine'||t==='uvalley')return tr('underN');if(t==='under2')return tr('u2N');if(t==='tower')t='moon';if(REG[t])return tr(REG[t].nameK);try{const s=safeTown(P.z);if(s&&s!==t&&(s==='world'||REG[s]))return townName(s)}catch(e){}return tr('town')}
 function qTitle(q){return q.type==='herb'?tr('q_herb',tr('herb_'+q.town)):q.type==='hunt'?tr('q_hunt'):tr('q_clear',tr('dg_'+q.dg))}
 function qDesc(q){if(q.type==='herb')return tr('q_herbD',q.need,tr('herb_'+q.town));if(q.type==='hunt')return tr('q_huntD',q.need);const d=DGBY[q.dg];return tr('q_clearD',tr('dg_'+d.id),d.lv[0],d.lv[1],tr(d.boss==='king'?'king':d.boss),d.bossLv)}
 function qInit(){G.q=G.q||{};G.qDone=G.qDone||{};G.dgClear=G.dgClear||{};P.herbs=P.herbs||{}}
@@ -2715,7 +2715,7 @@ function buildFood(i){const f=FOODS[i],g=new T.Group(),L=(c,o)=>new T.MeshLamber
   if(f.fx==='revive')for(const s of[-1,1])add(new T.ConeGeometry(.12,.35,4),Pm('#e8b84a',90),s*.42,.6,0,1,1,.3,0,0,-s*1.2)}}
  return g}
 // مستوى البلدة الحاليّة
-const TIER=()=>Math.max(0,TILE.indexOf(G.dg?G.dg.town:G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'||G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'?'moon':G.scene==='cave'?'world':G.scene));
+const TIER=()=>Math.max(0,TILE.indexOf(G.dg?G.dg.town:G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'||G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='under2'?'moon':G.scene==='cave'?'world':G.scene));
 function foodOwned(i){return(P.food[i]||0)>0}
 function bestOf(type){let b=-1,bv=-1;FOODS.forEach((f,i)=>{if(f.type===type&&foodOwned(i)){const v=f.hp+f.mp;if(v>bv){bv=v;b=i}}});return b}
 function quickElx(){if(P.qe!=null&&foodOwned(P.qe)&&FOODS[P.qe].fx!=='revive')return P.qe;let b=-1;FOODS.forEach((f,i)=>{if(f.type==='elx'&&f.fx!=='revive'&&foodOwned(i)&&b<0)b=i});return b}
@@ -2845,7 +2845,7 @@ function cutMat(m){if(!m||m.userData.cut)return;m.userData.cut=1;const prev=m.on
   sh.fragmentShader='uniform vec3 uHeroP;\nvarying vec3 vCutWP;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','{vec3 cd=uHeroP-cameraPosition;float cl=length(cd);vec3 cn=cd/max(cl,.001);vec3 rp=vCutWP-cameraPosition;float t=dot(rp,cn);if(length(rp)<1.6)discard;if(t>0.&&t<cl-.5){float dl=length(rp-cn*t);float k=dl/1.9;if(k<1.&&fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>k*k)discard;}}\n#include <clipping_planes_fragment>')};
  m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|cut';m.needsUpdate=true}
 function applyCutouts(root){(root||scene).traverse(o=>{if(!o.isMesh||!o.geometry||!o.material||o.material.flatShading)return;const g=o.geometry,p=g.parameters||{};if((g.type==='IcosahedronGeometry'&&p.radius>=.8)||(g.type==='ConeGeometry'&&p.radius>=.7&&p.height>=1.2)||(g.type==='CylinderGeometry'&&p.height>=2.5&&p.radiusBottom>=.2&&p.radiusBottom<=.8&&o.isInstancedMesh))(Array.isArray(o.material)?o.material:[o.material]).forEach(cutMat)})}
-function INSIDE(){return G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='cave'||G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'}
+function INSIDE(){return G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='under2'||G.scene==='cave'||G.scene==='wild'||G.scene==='mine'||G.scene==='tower'||G.scene==='sky'}
 /* ======================================================================
    إضافات كبيرة: صحوة العنصر، غابة الحيوانات والترويض والرفاق، الحصان،
    الطقس، الصيد، الإنجازات والألقاب، الموسيقى والأصوات
@@ -2934,7 +2934,7 @@ function musicTick(){const c=SND.ctx;if(!c||!SND.on)return;let th=MTH[SND.theme]
   if(Math.random()<th.mel&&st%2===0){SND.mp=(SND.mp==null?2:SND.mp)+Math.floor(Math.random()*3)-1;SND.mp=clamp(SND.mp,0,th.sc.length*2-1);const o=Math.floor(SND.mp/th.sc.length),n=th.sc[SND.mp%th.sc.length]+o*12+12;tone(NF(R+n),t,sd*(Math.random()<.3?4:2),th.lead,th.lead==='sawtooth'?.03:.06,m,.02)}
   if(th.bells&&st===8&&Math.random()<.6)tone(NF(R+24+th.sc[Math.floor(Math.random()*th.sc.length)]),t,1.6,'sine',.04,m,.005);
   SND.next+=sd;SND.step++}}
-function musicWant(){if(!P||G.mode!=='play')return 'town';if(G.scene==='cave')return DG.bossUp&&!DG.bossDead?'boss':'cave';if(G.scene==='wild')return 'wild';if(G.scene==='tower')return 'boss';if(G.scene==='sky')return 'wild';if(G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley')return 'cave';if(G.mons.some(m=>m.elite&&m.angry&&Math.hypot(m.x-P.x,m.z-P.z)<25))return 'boss';const i=tileIdx(P.z);return Math.hypot(P.x,P.z-i*400)<42?'town':'field'}
+function musicWant(){if(!P||G.mode!=='play')return 'town';if(G.scene==='cave')return DG.bossUp&&!DG.bossDead?'boss':'cave';if(G.scene==='wild')return 'wild';if(G.scene==='tower')return 'boss';if(G.scene==='sky')return 'wild';if(G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='under2')return 'cave';if(G.mons.some(m=>m.elite&&m.angry&&Math.hypot(m.x-P.x,m.z-P.z)<25))return 'boss';const i=tileIdx(P.z);return Math.hypot(P.x,P.z-i*400)<42?'town':'field'}
 function setSnd(on){SND.on=on;try{localStorage.setItem('woe-snd',on?'1':'0')}catch(e){}if(SND.master)SND.master.gain.value=on?1:0;const b=document.getElementById('btnSnd');if(b)b.textContent=on?'🔊':'🔇';toast(tr(on?'sndOn':'sndOff'))}
 
 /* ---------- صحوة العنصر ---------- */
@@ -4990,8 +4990,8 @@ LINES.ashportal={first:()=>tr('at_first',P.name),again:()=>tr('at_again',P.name)
 {const _bu=buildUnder;buildUnder=function(){const first=!UND.built;_bu();if(first){try{const g=makeGate('#ff3a14','#2a1a1a');g.scale.setScalar(.72);g.position.set(UNC.x-10,0,UNC.z+47);g.rotation.y=Math.PI/2;UND.root.add(g);UNDERCOLS.push({x:UNC.x-10,z:UNC.z+47,r:1.2})}catch(e){}}}}
 
 {const _ul=updateLook;updateLook=function(dt){if(G.scene==='under')return;return _ul(dt)}}
-{const _om=openMap;openMap=function(){if(G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'){toast(tr('underMap'));return}return _om.apply(this,arguments)}}
-{const _tv=travel;travel=function(to){if(G.scene==='uvalley')leaveUVal();if(G.scene==='hmine')leaveHMine();if(G.scene==='under')leaveUnder();return _tv.apply(this,arguments)}}
+{const _om=openMap;openMap=function(){if(G.scene==='under'||G.scene==='hmine'||G.scene==='uvalley'||G.scene==='under2'){toast(tr('underMap'));return}return _om.apply(this,arguments)}}
+{const _tv=travel;travel=function(to){if(G.scene==='uvalley')leaveUVal();if(G.scene==='under2')leaveU2();if(G.scene==='hmine')leaveHMine();if(G.scene==='under')leaveUnder();return _tv.apply(this,arguments)}}
 /* ---------- مرشد الهاوية في مدينة القمر + أهل بلدة الرماد ---------- */
 const ABYSS_FEE=25000;
 Object.assign(STR.ar,{abGuideN:'مرشد الهاوية',agd_first:'لقد هزمتَ زعيم البرج يا {0}، وفُتح لك الطريق. هل تريد الانتقال إلى العالم السفليّ؟ أجرة العبور '+ABYSS_FEE.toLocaleString('en')+' ذهبة.',agd_again:'هل تريد الانتقال إلى العالم السفليّ يا {0}؟ أجرة العبور '+ABYSS_FEE.toLocaleString('en')+' ذهبة.',agd_story:'أنا من يحمل الأبطال عبر الهاوية. لا أعبر بأحدٍ مجّانًا؛ فالنار هناك تأكل من لا يدفع.',abGo:'انقلني ('+ABYSS_FEE.toLocaleString('en')+' ذهبة)',abNoGold:'لا تملك ما يكفي من الذهب. أجرة العبور '+ABYSS_FEE.toLocaleString('en')+' ذهبة.',abPaid:'💰 دفعتَ '+ABYSS_FEE.toLocaleString('en')+' ذهبة أجرةَ العبور',
@@ -5005,7 +5005,7 @@ Object.assign(STR.en,{abGuideN:'Abyss Guide',agd_first:'You defeated the tower b
 LINES.abguide={first:()=>tr('agd_first',P.name),again:()=>tr('agd_again',P.name),story:()=>tr('agd_story'),opts:[['abgo','abGo',1],['story','oStory'],['bye','oBye']]};
 LINES.ashguild={first:()=>tr('ug_first',P.name),again:()=>tr('ug_again',P.name),story:()=>tr('ug_story'),opts:[['uquests','oQuests',1],['story','oStory'],['bye','oBye']]};
 LINES.ashinn={first:()=>tr('ui_first',P.name),again:()=>tr('ui_again',P.name),story:()=>tr('ui_story'),opts:[['buy','oBuy',1],['story','oStory'],['bye','oBye']]};SHOPN.ashinn='ashInnN';
-LINES.ashsmith.opts=[['craft','oCraft',1],['story','oStory'],['bye','oBye']];
+LINES.ashsmith.opts=[['smsoon','asForge',1],['story','oStory'],['bye','oBye']];
 ALCH.alchU1={sh:'shM1',list:['eHeal2','eRevive2','eRegen','eMana'],col:'#ff4a6a'};ALCH.alchU2={sh:'shM3',list:['ePower2','eGuard2','eSpeed2'],col:'#ff7a2a'};
 for(const r of['alchU1','alchU2'])LINES[r]={first:()=>tr('alc2First',P.name),again:()=>tr('alc2Again',P.name),story:()=>tr('alc2Story'),opts:[['elx2','oElx',1],['story','oStory'],['bye','oBye']]};
 {const U=(key,role,lx,lz,app)=>NPC_DEF.push({key,role,region:'under',x:UNC.x+lx,z:UNC.z+lz,y0:0,app});
@@ -5132,6 +5132,123 @@ function updHMine(dt){if(!HMN.built)return;HMN.lava.offset.x+=dt*.03;HMN.lava.of
 {const _qt=uQuestTick;uQuestTick=function(s){hmLoot();return _qt(s)}}
 /* مدينة السحاب موقوفة مؤقّتًا: لا قائد للسلّم السماويّ في مدينة القمر ولا دخول إليها */
 {const i=NPC_DEF.findIndex(n=>n.role==='skygate');if(i>=0)NPC_DEF.splice(i,1)}enterSky=function(){};
+/* ========== العالم السفليّ — البلدة الثانية: «حصن السَّبَج» + عائق «الجسر المنهار» ========== */
+Object.assign(STR.ar,{u2N:'حصن السَّبَج',u2In:'🟣 وصلتَ إلى حصن السَّبَج',u2Goal:'العالم السفليّ — حصن السَّبَج',u2Back:'عُدتَ إلى بلدة الرماد',
+ brokenBr:'🌉 الجسر المنهار — كلّم الحدّاد الملعون في بلدة الرماد لإصلاحه',fixedBr:'🌉 الجسر إلى حصن السَّبَج',brBlocked:'الجسر منهار! كلّم الحدّاد الملعون في بلدة الرماد لإصلاحه.',
+ asFix:'أصلِح الجسر المنهار',asFixNeed:'لإصلاح الجسر إلى حصن السَّبَج أحتاج: {0} من البازلت الأسود و{1} من بلّور الجمر، من منجم الجحيم. معك الآن {2} و{3}.',asFixDone:'أصلحتُ الجسر يا {0}! الطريق إلى حصن السَّبَج مفتوحٌ لك الآن إلى الأبد.',asFixAlready:'الجسر سليم يا {0}، والطريق إلى حصن السَّبَج مفتوح.',
+ u2GuardN:'حارس السَّبَج',u2PortalN:'حارسة الجسر',u2PriestN:'كاهنة البنفسج',
+ u2g_first:'أهلًا بك في حصن السَّبَج يا {0}. لم يعبر أحدٌ الجسر منذ انهياره، وها أنت تفعل. هذا الحصن أقسى من بلدة الرماد بكثير.',u2g_again:'ابقَ يقظًا يا {0}؛ فظلال الحصن لا تنام.',u2g_story:'بُني هذا الحصن من زجاج البركان الأسود، ونارُه بنفسجيّة لأنّها تحرق الأرواح لا الأجساد.',
+ u2p_first:'أنا حارسة الجسر يا {0}. أستطيع أن أعيدك إلى بلدة الرماد متى شئت.',u2p_again:'إلى أين يا {0}؟',u2p_story:'كان الجسر يربط البلدتين منذ ألف عام، حتى ضربه زلزال البركان.',u2Back2:'أعِدني إلى بلدة الرماد',
+ u2h_first:'أنا كاهنة البنفسج يا {0}. نارُنا تشفي من يستحقّ.',u2h_again:'تعال لأشفيك يا {0}.',u2h_story:'النار البنفسجيّة لا تحرق إلّا الأرواح الشرّيرة.'});
+Object.assign(STR.en,{u2N:'Obsidian Keep',u2In:'🟣 You reached the Obsidian Keep',u2Goal:'The Underworld — Obsidian Keep',u2Back:'Back in Ash Hollow',
+ brokenBr:'🌉 The Broken Bridge — ask the Cursed Smith in Ash Hollow to repair it',fixedBr:'🌉 Bridge to the Obsidian Keep',brBlocked:'The bridge is broken! Ask the Cursed Smith in Ash Hollow to repair it.',
+ asFix:'Repair the broken bridge',asFixNeed:'To repair the bridge to the Obsidian Keep I need {0} Black Basalt and {1} Ember Crystals from the Hell Mine. You have {2} and {3}.',asFixDone:'I repaired the bridge, {0}! The way to the Obsidian Keep is open to you forever.',asFixAlready:'The bridge is sound, {0}; the way to the Obsidian Keep is open.',
+ u2GuardN:'Obsidian Warden',u2PortalN:'Bridge Keeper',u2PriestN:'Violet Priestess',
+ u2g_first:'Welcome to the Obsidian Keep, {0}. No one crossed the bridge since it fell, yet here you are. This keep is far harsher than Ash Hollow.',u2g_again:'Stay alert, {0}; the keep\'s shadows never sleep.',u2g_story:'This keep was built from black volcanic glass. Its fire is violet because it burns souls, not bodies.',
+ u2p_first:'I am the Bridge Keeper, {0}. I can take you back to Ash Hollow whenever you wish.',u2p_again:'Where to, {0}?',u2p_story:'The bridge joined the two towns for a thousand years, until the volcano\'s quake struck it.',u2Back2:'Take me back to Ash Hollow',
+ u2h_first:'I am the Violet Priestess, {0}. Our fire heals those who deserve it.',u2h_again:'Come, let me heal you, {0}.',u2h_story:'Violet fire burns only wicked souls.'});
+const BR_NEED={basaltB:20,emberCry:10};
+const U2C={x:-4000,z:300},U2COLS=[],U2={built:false};
+// ---- الوادي والجسر المنهار غرب بلدة الرماد ----
+const CHASM={dx:-138,w:14,len:110,bz:10};
+{const _bu=buildUnder;buildUnder=function(){const first=!UND.built;_bu();if(!first)return;const X=UNC.x+CHASM.dx,Z=UNC.z;
+ const lt=lavaTex();lt.repeat.set(2,10);UND.lava.push(lt);const ch=new T.Mesh(new T.PlaneGeometry(CHASM.w,CHASM.len),new T.MeshBasicMaterial({map:lt}));ch.rotation.x=-Math.PI/2;ch.position.set(X,-.6,Z);UND.root.add(ch);
+ const cliff=new T.MeshStandardMaterial({color:'#120e0e',roughness:.9,flatShading:true});for(const sd of[-1,1])for(let i=0;i<22;i++){const z=Z-CHASM.len/2+i*(CHASM.len/21),m=new T.Mesh(new T.DodecahedronGeometry(1.6+Math.random(),0),cliff);m.position.set(X+sd*(CHASM.w/2+.6),-.4,z);m.scale.set(1,.7,1.6);UND.root.add(m)}
+ const pl=new T.PointLight('#ff5a10',2.4,40);pl.position.set(X,3,Z+CHASM.bz);UND.root.add(pl);
+ const obs=new T.MeshStandardMaterial({color:'#1a1416',roughness:.4,metalness:.3}),wood=new T.MeshStandardMaterial({color:'#2a1a12',roughness:.85});
+ // بقايا الجسر المنهار (طرفان) والجسر المصلَح (يظهر بعد الإصلاح)
+ const stubs=new T.Group();UND.root.add(stubs);for(const sd of[-1,1]){const st=new T.Mesh(new T.BoxGeometry(3.4,.4,5.4),obs);st.position.set(X+sd*(CHASM.w/2-2),.1,Z+CHASM.bz);st.rotation.z=sd*.08;stubs.add(st);
+  const p=new T.Mesh(new T.BoxGeometry(.5,3,.5),obs);p.position.set(X+sd*(CHASM.w/2+.6),1.5,Z+CHASM.bz-2.6);stubs.add(p);const p2=p.clone();p2.position.z=Z+CHASM.bz+2.6;stubs.add(p2)}
+ for(let i=0;i<5;i++){const pl2=new T.Mesh(new T.BoxGeometry(.9,.12,2.2),wood);pl2.position.set(X+(Math.random()-.5)*6,-.45,Z+CHASM.bz+(Math.random()-.5)*8);pl2.rotation.set(Math.random()*.4,Math.random()*3,Math.random()*.4);stubs.add(pl2)}
+ const br=new T.Group();br.visible=false;UND.root.add(br);const deck=new T.Mesh(new T.BoxGeometry(CHASM.w+4,.45,5.4),obs);deck.position.set(X,.15,Z+CHASM.bz);br.add(deck);for(const sd of[-1,1]){const r=new T.Mesh(new T.BoxGeometry(CHASM.w+4,.6,.3),obs);r.position.set(X,.65,Z+CHASM.bz+sd*2.55);br.add(r)}
+ for(let i=0;i<4;i++){const f=new T.Mesh(FLAME_GEO,flameMat('#3a0050','#a040ff','#e0b0ff'));f.scale.set(.5,.7,1);f.position.set(X-CHASM.w/2+i*CHASM.w/3,1.3,Z+CHASM.bz+(i%2?2.55:-2.55));f.frustumCulled=false;br.add(f);UND.flames.push(f)}
+ UND.bridge=br;UND.stubs=stubs;
+ // صورة الحصن البعيد خلف الوادي
+ const om=new T.MeshStandardMaterial({color:'#0e0a14',roughness:.3,metalness:.4,emissive:'#1a0030'});for(let i=0;i<7;i++){const h=18+Math.random()*26,s=new T.Mesh(new T.ConeGeometry(2.5+Math.random()*2,h,5),om);s.position.set(X-34-Math.random()*16,h/2,Z+CHASM.bz+(i-3)*7+Math.random()*3);UND.root.add(s)}
+ const vg=new T.PointLight('#a040ff',2.6,70);vg.position.set(X-40,14,Z+CHASM.bz);UND.root.add(vg);
+ UND.brLbl=wlabel('brokenBr',X+CHASM.w/2+3,4.2,Z+CHASM.bz,'','under',45)}}
+function bridgeSync(){if(!UND.bridge)return;const f=!!P.bridgeFixed;UND.bridge.visible=f;UND.stubs.visible=!f;if(UND.brLbl){const k=f?'fixedBr':'brokenBr';if(UND.brLbl.key!==k){UND.brLbl.key=k;UND.brLbl.el.textContent=tr(k)}}}
+{const _cu=collideUnder;collideUnder=function(e,rad){const X=UNC.x+CHASM.dx,Z=UNC.z;if(e.x<X+CHASM.w/2+1&&Math.abs(e.z-Z)<CHASM.len/2+2){const onBr=P.bridgeFixed&&Math.abs(e.z-(Z+CHASM.bz))<2.3;if(!onBr)e.x=X+CHASM.w/2+1}return _cu(e,rad)}}
+{const _uu=updUnder;updUnder=function(dt){_uu(dt);if(!UND.bridge)return;bridgeSync();const X=UNC.x+CHASM.dx,Z=UNC.z;
+ if(!P.dead&&Math.abs(P.z-(Z+CHASM.bz))<2.4&&P.x<X+CHASM.w/2+1.6){if(P.bridgeFixed){if(P.x<X-CHASM.w/2+2)enterU2()}else if(!UND.brT||G.t-UND.brT>4){UND.brT=G.t;toast(tr('brBlocked'))}}}}
+// الحدّاد يصلح الجسر
+LINES.ashsmith.opts=[['craft','oCraft',1],['fixbr','asFix'],['story','oStory'],['bye','oBye']];
+// ---- حصن السَّبَج ----
+function buildU2(){if(U2.built)return;U2.built=true;const root=new T.Group();root.visible=false;scene.add(root);U2.root=root;const X=U2C.x,Z=U2C.z,WR=48;
+ const add=(geo,mat,x,y,z,par)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(par||root).add(m);return m};const col=(x,z,r)=>U2COLS.push({x,z,r});
+ const obs=new T.MeshStandardMaterial({color:'#0c0a10',roughness:.15,metalness:.6,emissive:'#0a0014'}),obs2=new T.MeshStandardMaterial({color:'#1a1424',roughness:.25,metalness:.5}),vio=new T.MeshBasicMaterial({color:'#b050ff'}),winM=new T.MeshBasicMaterial({color:'#c070ff'});
+ const fl=[];U2.flames=fl;const fire=(x,y,z,s)=>{const f=new T.Mesh(FLAME_GEO,flameMat('#2a0040','#9a30ff','#f0c8ff'));f.scale.set(s,s*1.3,1);f.position.set(x,y,z);f.frustumCulled=false;root.add(f);fl.push(f)};
+ const gt=basaltTex('#0c0a0e',60);gt.repeat.set(40,40);const g=new T.Mesh(new T.CircleGeometry(220,80),new T.MeshStandardMaterial({map:gt,roughness:.6,metalness:.2}));g.rotation.x=-Math.PI/2;g.position.set(X,-.02,Z);g.receiveShadow=true;root.add(g);
+ const pz=new T.Mesh(new T.CircleGeometry(16,48),new T.MeshStandardMaterial({color:'#15101c',roughness:.15,metalness:.7}));pz.rotation.x=-Math.PI/2;pz.position.set(X,.01,Z);root.add(pz);const rg=new T.Mesh(new T.RingGeometry(15.8,16.6,64),vio);rg.rotation.x=-Math.PI/2;rg.position.set(X,.03,Z);root.add(rg);
+ // نهر نار بنفسجيّة حول الحصن
+ const vt=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#7a20ff');g.addColorStop(.5,'#d070ff');g.addColorStop(1,'#5a10c0');x.fillStyle=g;x.fillRect(0,0,256,256);for(let i=0;i<70;i++){x.fillStyle=`rgba(${20+Math.random()*30|0},0,${40+Math.random()*40|0},${.5+Math.random()*.4})`;x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,6+Math.random()*26,4+Math.random()*12,Math.random()*3,0,6.283);x.fill()}for(let i=0;i<40;i++){x.fillStyle='rgba(240,210,255,.6)';x.fillRect(Math.random()*256,Math.random()*256,2,2)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t})();vt.repeat.set(14,2);U2.lava=vt;const vm=new T.MeshBasicMaterial({map:vt});const mo=new T.Mesh(new T.RingGeometry(WR+4,WR+9,128),vm);mo.rotation.x=-Math.PI/2;mo.position.set(X,.02,Z);root.add(mo);
+ add(new T.BoxGeometry(9,.5,6),obs2,X+WR+6.5,.2,Z);
+ // السور: كتل سبج لامعة وأبراج مدبّبة
+ const N=60;for(let i=0;i<N;i++){const a=i/N*6.283,cx=Math.cos(a)*WR,cz=Math.sin(a)*WR;if(cx>WR-6&&Math.abs(cz)<6)continue;const w=add(new T.BoxGeometry(5.3,6+Math.sin(i*1.7)*1.2,1.6),obs,X+cx,3,Z+cz);w.rotation.y=-a+Math.PI/2;const sp=add(new T.ConeGeometry(.45,2.6,4),obs,0,4.2,0,w);col(X+cx,Z+cz,2.6)}
+ for(let i=0;i<10;i++){const a=i/10*6.283+.31,cx=Math.cos(a)*WR,cz=Math.sin(a)*WR;add(new T.CylinderGeometry(2,2.6,12,6),obs,X+cx,6,Z+cz);add(new T.ConeGeometry(2.6,8,6),obs,X+cx,16,Z+cz);fire(X+cx*.96,8.5,Z+cz*.96,1.3);col(X+cx,Z+cz,2.8)}
+ for(const sd of[-1,1]){add(new T.BoxGeometry(2,13,2),obs,X+WR,6.5,Z+sd*5);add(new T.ConeGeometry(1.2,5,4),obs,X+WR,15.5,Z+sd*5);col(X+WR,Z+sd*5,1.5)}add(new T.BoxGeometry(2,1.6,12),obs,X+WR,12.3,Z);
+ // القلعة المركزيّة (البرج الأسود) غرب الساحة
+ const cx=X-28,cz=Z;add(new T.BoxGeometry(16,12,16),obs,cx,6,cz);for(const [ox,oz] of [[-7,-7],[7,-7],[-7,7],[7,7]]){add(new T.CylinderGeometry(2.2,2.6,20,6),obs,cx+ox,10,cz+oz);add(new T.ConeGeometry(2.8,9,6),obs,cx+ox,24.5,cz+oz);fire(cx+ox,20.6,cz+oz,1)}
+ add(new T.CylinderGeometry(3.5,5,30,6),obs,cx,15,cz);add(new T.ConeGeometry(4.5,16,6),obs,cx,38,cz);const ct=add(new T.OctahedronGeometry(2,0),vio,cx,48,cz);U2.crystal=ct;
+ for(const oz of[-3,3])add(new T.PlaneGeometry(1.4,2.6),winM,cx+8.02,7,cz+oz).rotation.y=Math.PI/2;add(new T.BoxGeometry(.2,5,4),new T.MeshStandardMaterial({color:'#1a0f1a'}),cx+8.05,2.5,cz);col(cx,cz,11);
+ const kl=new T.PointLight('#a040ff',3,60);kl.position.set(cx,30,cz);root.add(kl);
+ // المسلّة البلّوريّة في الساحة
+ add(new T.CylinderGeometry(3.6,4,1,6),obs2,X,.5,Z);const mono=add(new T.OctahedronGeometry(2.2,0),vio,X,4.5,Z);mono.scale.set(.7,2.2,.7);U2.mono=mono;col(X,Z,4.2);const ml=new T.PointLight('#b050ff',2.6,30);ml.position.set(X,5,Z);root.add(ml);
+ // مبانٍ سوداء مدبّبة موزّعة
+ const B=[[10,-26,.2],[22,-18,.6],[28,-4,1.4],[24,14,1.9],[12,26,2.6],[-4,30,3.1],[-6,-32,-.2],[14,-36,.4],[34,20,2.2],[-14,22,2.9],[-12,-20,-.6],[36,-20,1.0]];
+ B.forEach(([bx,bz,ry],i)=>{const w=5+(i%3),d=5,h=6+(i%4)*1.5;const gg=new T.Group();gg.position.set(X+bx,0,Z+bz);gg.rotation.y=ry;root.add(gg);add(new T.BoxGeometry(w,h,d),obs,0,h/2,0,gg);
+  const r=add(new T.ConeGeometry(Math.max(w,d)*.72,5+(i%3)*2,4),obs2,0,h+2.6+(i%3),0,gg);r.rotation.y=Math.PI/4;for(const sx of[-1,1])add(new T.ConeGeometry(.3,3,4),obs,sx*w/2,h+1.3,0,gg);
+  for(const wx of[-w/4,w/4])add(new T.PlaneGeometry(.8,1.5),winM,wx,h*.6,d/2+.03,gg);col(X+bx,Z+bz,Math.max(w,d)*.6)});
+ for(let i=0;i<12;i++){const a=i/12*6.283+.1,lx=X+Math.cos(a)*14,lz=Z+Math.sin(a)*14;add(new T.CylinderGeometry(.1,.15,3.4,6),obs2,lx,1.7,lz);fire(lx,3.6,lz,.45)}
+ // جبال سوداء خلف الحصن
+ const mm=new T.MeshStandardMaterial({color:'#0a080c',roughness:1,flatShading:true});for(let i=0;i<36;i++){const a=i/36*6.283,R=150+Math.random()*50,h=50+Math.random()*60;const m=new T.Mesh(new T.ConeGeometry(30+Math.random()*20,h,7),mm);m.position.set(X+Math.cos(a)*R,h/2-3,Z+Math.sin(a)*R);root.add(m)}
+ // بوّابة العودة
+ const pg=makeGate('#b050ff','#1a1424');pg.scale.setScalar(.8);pg.position.set(X+WR-8,0,Z+10);pg.rotation.y=Math.PI/2;root.add(pg);col(X+WR-8,Z+10,1.2)}
+function u2Look(){const fc='#120818';scene.background=new T.Color(fc);scene.fog.color.set(fc);scene.fog.near=30;scene.fog.far=190;hemi.color.set('#c8a0ff');hemi.groundColor&&hemi.groundColor.set('#1a0a24');hemi.intensity=.55;sun.color.set('#d0a0ff');sun.intensity=.5;pLight.intensity=0;sky.visible=true;clouds.visible=false;skyMat.uniforms.top.value.set('#05020a');skyMat.uniforms.bot.value.set('#3a1060');if(STARSG)STARSG.material.opacity=0}
+function enterU2(instant){buildU2();const go=()=>{if(P.mount)dismount(true);(G.mons||[]).forEach(m=>{try{removeMon(m)}catch(e){}});G.mons=[];if(UND.spots)UND.spots.forEach(s=>{s.m=null;s.t=0});if(UND.root)UND.root.visible=false;
+ G.scene='under2';U2.root.visible=true;u2Look();P.x=U2C.x+48+6.5;P.z=U2C.z;P.yaw=-Math.PI/2;G.camYaw=-Math.PI/2;P.st=P.st||{};P.st.u2=1;snapCam();toast(tr('u2In'));try{hud()}catch(e){}saveGame()};if(instant)go();else fadeTo(go)}
+function leaveU2(){if(U2.root)U2.root.visible=false;hemi.groundColor&&hemi.groundColor.set('#5a4a3a')}
+function exitU2(){fadeTo(()=>{leaveU2();buildUnder();G.scene='under';UND.root.visible=true;underLook();P.x=UNC.x+CHASM.dx+CHASM.w/2+4;P.z=UNC.z+CHASM.bz;P.yaw=Math.PI/2;G.camYaw=P.yaw;snapCam();toast(tr('u2Back'));saveGame()})}
+function collideU2(e,rad){const dx=e.x-U2C.x,dz=e.z-U2C.z,d=Math.hypot(dx,dz);const onBr=dx>48&&Math.abs(dz)<2.6;if(d>51&&!onBr){e.x=U2C.x+dx/d*51;e.z=U2C.z+dz/d*51}if(onBr&&dx>58)e.x=U2C.x+58}
+function updU2(dt){if(!U2.built)return;U2.lava.offset.x+=dt*.012;U2.lava.offset.y+=dt*.008;if(U2.mono)U2.mono.rotation.y+=dt*.5;if(U2.crystal)U2.crystal.rotation.y+=dt*.8;
+ if(Math.hypot(P.x-U2C.x,P.z-U2C.z)<16&&!P.dead)P.hp=Math.min(maxHp(),P.hp+12*dt);
+ if(Math.random()<dt*(MOBILE?8:18)){const a=Math.random()*6.28,rr=Math.random()*36;emit(P.x+Math.cos(a)*rr,P.y+5+Math.random()*10,P.z+Math.sin(a)*rr,(Math.random()-.5)*.3,-.5,(Math.random()-.5)*.3,6,.12,Math.random()<.6?'#5a4a6a':'#c070ff',0,0,2)}
+ nearNpc=null;for(const n of NPCS){if(n.region!=='under2')continue;const d=Math.hypot(n.x-P.x,n.z-P.z);n.yaw+=angTo(n.yaw,d<7?Math.atan2(P.x-n.x,P.z-n.z):n.home||0)*Math.min(1,dt*5);n.g.rotation.y=n.yaw;animHero(n.g,dt,{spd:0,t:G.t+n.x});n.bub.position.y=3+Math.sin(G.t*3+n.x)*.1;n.bub.rotation.y=G.t*2;n.bub.visible=!G.met[n.role]||d<4;if(d<3.4)nearNpc=n}
+ const tb=$('#talk');if(nearNpc){if(!tb.classList.contains('on')||tb.dataset.n!==nearNpc.role+LANG){tb.classList.add('on');tb.dataset.n=nearNpc.role+LANG;tb.textContent=(MOBILE?'':'F · ')+tr('talk',npcName(nearNpc))}}else tb.classList.remove('on')}
+LINES.u2guard={first:()=>tr('u2g_first',P.name),again:()=>tr('u2g_again',P.name),story:()=>tr('u2g_story'),opts:[['story','oStory'],['bye','oBye']]};
+LINES.u2portal={first:()=>tr('u2p_first',P.name),again:()=>tr('u2p_again',P.name),story:()=>tr('u2p_story'),opts:[['u2back','u2Back2',1],['story','oStory'],['bye','oBye']]};
+LINES.u2priest={first:()=>tr('u2h_first',P.name),again:()=>tr('u2h_again',P.name),story:()=>tr('u2h_story'),opts:[['apheal','apHeal',1],['story','oStory'],['bye','oBye']]};
+{const U=(key,role,lx,lz,app)=>NPC_DEF.push({key,role,region:'under2',x:U2C.x+lx,z:U2C.z+lz,y0:0,app});
+ U('u2GuardN','u2guard',40,-5,{sex:'m',hair:'#0e0a14',outfit:'#1a0a2a',skin:'#d0b0a0',eye:'#c070ff',accent:'#b050ff',hs:2,ac:1});
+ U('u2PortalN','u2portal',40,14,{sex:'f',hair:'#e8e0f0',outfit:'#2a1040',skin:'#e8c8b8',eye:'#c070ff',accent:'#e0b0ff',hs:2});
+ U('u2PriestN','u2priest',8,-10,{sex:'f',hair:'#f0e8ff',outfit:'#3a1060',skin:'#e8c8b8',eye:'#e0b0ff',accent:'#ffffff',hs:1})}
+setTimeout(()=>{for(const n of NPCS)if(n.region==='under2'){n.home=Math.atan2(U2C.x-n.x,U2C.z-n.z);U2COLS.push({x:n.x,z:n.z,r:.5})}},0);
+/* ---------- سيّد الهاوية: ينزل من السماء عند مدخل حصن السَّبَج ولا يُدخَل الحصن إلّا بهزيمته ---------- */
+const U2B_LV=360;
+Object.assign(STR.ar,{u2BossN:'سيّد الهاوية',u2BossCome:'⚠️ شيءٌ ينزل من السماء…',u2BossLand:'🔥 سيّد الهاوية يسدّ باب الحصن! اهزمه لتدخل',u2BossWin:'🏆 هزمتَ سيّد الهاوية! أبواب حصن السَّبَج مفتوحة لك الآن',u2Locked:'لا تدخل الحصن قبل أن تهزم سيّد الهاوية!'});
+Object.assign(STR.en,{u2BossN:'Abyss Lord',u2BossCome:'⚠️ Something is descending from the sky…',u2BossLand:'🔥 The Abyss Lord blocks the keep! Defeat him to enter',u2BossWin:'🏆 You defeated the Abyss Lord! The gates of the Obsidian Keep are open to you',u2Locked:'You cannot enter the keep before defeating the Abyss Lord!'});
+const U2P={dx:64,R:8.5};
+{const _b2=buildU2;buildU2=function(){const first=!U2.built;_b2();if(!first)return;const X=U2C.x+U2P.dx,Z=U2C.z;
+ const pf=new T.Mesh(new T.CylinderGeometry(U2P.R,U2P.R+.6,.6,36),new T.MeshStandardMaterial({color:'#15101c',roughness:.2,metalness:.6}));pf.position.set(X,-.05,Z);pf.receiveShadow=true;U2.root.add(pf);
+ const rg=new T.Mesh(new T.RingGeometry(U2P.R-.5,U2P.R,48),new T.MeshBasicMaterial({color:'#b050ff'}));rg.rotation.x=-Math.PI/2;rg.position.set(X,.27,Z);U2.root.add(rg);
+ const br=new T.Mesh(new T.BoxGeometry(12,.5,6),new T.MeshStandardMaterial({color:'#1a1424',roughness:.25,metalness:.5}));br.position.set(U2C.x+53,.2,Z);U2.root.add(br)}}
+collideU2=function(e,rad){const dx=e.x-U2C.x,dz=e.z-U2C.z,d=Math.hypot(dx,dz);const onBr=dx>47&&dx<U2P.dx&&Math.abs(dz)<2.6,onPf=Math.hypot(dx-U2P.dx,dz)<U2P.R-.6;
+ if(!P.u2Gate&&e===P&&dx<51){e.x=U2C.x+51;if(!U2.lockT||G.t-U2.lockT>3){U2.lockT=G.t;toast(tr('u2Locked'))}}
+ if(d>51&&!onBr&&!onPf){if(dx>51&&Math.abs(dz)<12){const a=Math.atan2(dz,dx-U2P.dx),R=U2P.R-.6;if(Math.abs(dz)<2.6&&dx<U2P.dx){e.z=U2C.z+Math.sign(dz||1)*2.5}else{e.x=U2C.x+U2P.dx+Math.cos(a)*R;e.z=U2C.z+Math.sin(a)*R}}else{e.x=U2C.x+dx/d*51;e.z=U2C.z+dz/d*51}}};
+{const _e2=enterU2;enterU2=function(instant){_e2(instant);const after=()=>{P.x=U2C.x+U2P.dx+4;P.z=U2C.z;P.yaw=-Math.PI/2;G.camYaw=-Math.PI/2;snapCam();if(!P.u2Gate)u2BossStart()};if(instant)after();else{const iv=setInterval(()=>{if(G.scene==='under2'){clearInterval(iv);after()}},100)}}}
+function u2BossStart(){if(U2.bs)return;U2.bs={t:0,landed:false};const dm=makeDemon();dm.position.set(U2C.x+U2P.dx-3,70,U2C.z);dm.rotation.y=Math.PI/2;U2.root.add(dm);U2.bs.dm=dm;toast(tr('u2BossCome'));try{cineRumble(2.2,40,.4)}catch(e){}}
+function u2BossEnd(){const B=U2.bs;if(!B)return;if(B.m&&!B.m.dead){try{removeMon(B.m)}catch(e){}G.mons=G.mons.filter(x=>x!==B.m)}if(B.dm&&B.dm.parent)B.dm.parent.remove(B.dm);U2.bs=null}
+function updU2Boss(dt){const B=U2.bs;if(!B)return;B.t+=dt;const dm=B.dm;
+ if(!B.landed){const k=Math.min(1,B.t/2.4);dm.position.y=70*(1-k*k);if(Math.random()<.8)emit(dm.position.x,dm.position.y+3,dm.position.z,(Math.random()-.5)*2,2,(Math.random()-.5)*2,1.2,.6,Math.random()<.5?'#ff3a0a':'#b050ff',-.5,.3);
+  if(k>=1){B.landed=true;G.shake=1.4;try{cineRumble(1.2,30,.8);sfx('hit')}catch(e){}for(let i=0;i<4;i++)burst(dm.position.x,.5+i*.4,dm.position.z,26,['#ff3a0a','#b050ff','#ffcf4a'],7,1,.5,2);toast(tr('u2BossLand'));
+   const m=spawnMon('demonKnight',dm.position.x,dm.position.z,U2B_LV);m.elite=true;m.boss=true;m.r=1.7;m.hx=dm.position.x;m.hz=dm.position.z;m.bar.classList.add('boss');m.bar.querySelector('.mn').innerHTML=tr('u2BossN')+' <b>'+tr('lvShort',U2B_LV)+'</b>';
+   m.g.children.forEach(c=>c.visible=false);U2.root.remove(dm);dm.position.set(0,0,0);dm.rotation.y=0;m.g.add(dm);B.m=m;B.px=m.x;B.pz=m.z}
+  demonPose(dm,dt,{look:-.2});return}
+ const m=B.m;if(!m)return;if(m.dead||!G.mons.includes(m)){if(m.dead){P.u2Gate=1;toast(tr('u2BossWin'));sfx('level');saveGame()}U2.bs=null;return}
+ const mv=Math.hypot(m.x-B.px,m.z-B.pz)>.01;B.px=m.x;B.pz=m.z;const near=Math.hypot(m.x-P.x,m.z-P.z)<m.r+3.2;const ph=(G.t*1.1)%1;
+ demonPose(dm,dt,{walk:mv,raise:near?Math.min(1,ph/.55):0,strike:near&&ph>.55?Math.min(1,(ph-.55)/.15):0})}
+{const _u=updU2;updU2=function(dt){_u(dt);updU2Boss(dt)}}
+{const _l=leaveU2;leaveU2=function(){u2BossEnd();(G.mons||[]).forEach(m=>{try{removeMon(m)}catch(e){}});G.mons=[];return _l()}}
 /* ---------- أسعار العالم السفليّ: إكسيرات وطعام أقوى وأغلى بكثير ---------- */
 Object.assign(STR.ar,{x_heal3:'يعيد الحياة والمانا كاملتين، ثمّ يجدّد 8٪ من حياتك كلّ ثانية لمدّة 60 ث',x_regen3:'يجدّد 8٪ من حياتك كلّ ثانية لمدّة 90 ث',x_mregen3:'تمتلئ المانا بسرعة هائلة لمدّة 180 ث',x_spd3:'تجري أسرع بمرّتين لمدّة 180 ث',x_pow3:'ضرباتك أقوى بثلاث مرّات لمدّة 120 ث',x_grd3:'لا تتلقّى إلّا عُشر الضرر لمدّة 120 ث',x_rev3:'إن سقطتَ عدتَ بحياة كاملة ولا يصيبك شيءٌ 10 ث',
  shU1:'عطارة الجمر',shU2:'عطارة الحمم',shUInn:'مطبخ الرماد'});
@@ -5205,6 +5322,102 @@ function updUVal(dt){if(!UVL.built)return;UVL.lava.offset.y+=dt*.05;gateAnim(UVL
  const sk=new T.Mesh(new T.SphereGeometry(.9,14,10),new T.MeshStandardMaterial({color:'#d4c6ac'}));sk.position.set(dx,9.4,dz+1.1);UND.root.add(sk);const gl=new T.Mesh(GEO.plane,addMat('#ff4a10',{map:glowTex,opacity:.7}));gl.position.set(dx,4,dz);gl.scale.setScalar(7);UND.root.add(gl);GLOWS.push(gl);
  const l=new T.PointLight('#ff4a10',2,18);l.position.set(dx,4,dz+3);UND.root.add(l);wlabel('uvDoor',dx,11.5,dz,'','under',70)}}
 {const _uu=updUnder;updUnder=function(dt){_uu(dt);if(UND.vdoor&&!P.dead&&Math.abs(P.x-UND.vdoor.x)<3&&Math.abs(P.z-UND.vdoor.z)<1.2)enterUVal()}}
+/* ========== ساحة البوابات الأربع ومسالك المناطق (210 → 300) ========== */
+UVL.zone=0;UVL.Z=[];
+const UVZ_OFF=320,UVZW=[4.4,3.6,3.0,2.5],UVZCOL=['#ff9a3a','#d4c6ac','#ff5a1a','#9a3aff'];
+Object.assign(STR.ar,{uvHub:'ساحة البوابات الأربع',uvLock:'🔒 مستواك أقلّ من {0}؛ لا تستطيع دخول «{1}»',uvLava:'🔥 سقطتَ في الحمم!',uvZin:'⚔️ {0} · المستوى {1}–{2}',uvHubIn:'⚔️ ساحة البوابات: اختر بوابة منطقتك',uvBackHub:'↩ ساحة البوابات',uvToTown:'🏠 العودة إلى بلدة الرماد',uvEndG:'🏁 بوابة النهاية · بلدة الرماد',uvGoal:'وادي الأنقاض المحترقة — {0}',
+ uq_huntD:'اهزم {0} من وحوش «{1}» (المستوى {2}–{3}). ادخل وادي الأنقاض المحترقة، ثمّ بوابة «{1}» من ساحة البوابات الأربع.',
+ ug_first:'أهلًا يا {0}، هذه نقابة الرماد. لكلّ مهمّة مستوًى لا تُقبل إلّا فيه. اخرج من البوابة الشماليّة إلى وادي الأنقاض المحترقة، فتجد أربع بوابات؛ ادخل بوابة منطقة مهمّتك.'});
+Object.assign(STR.en,{uvHub:'Hall of Four Gates',uvLock:'🔒 Your level is below {0}; you cannot enter «{1}»',uvLava:'🔥 You fell into the lava!',uvZin:'⚔️ {0} · level {1}–{2}',uvHubIn:'⚔️ Hall of Gates: choose your zone\'s gate',uvBackHub:'↩ Hall of Gates',uvToTown:'🏠 Back to Ash Hollow',uvEndG:'🏁 End gate · Ash Hollow',uvGoal:'Valley of Burnt Ruins — {0}',
+ uq_huntD:'Defeat {0} monsters of «{1}» (level {2}–{3}). Enter the Valley of Burnt Ruins, then the «{1}» gate in the Hall of Four Gates.',
+ ug_first:'Welcome, {0}, to the Ash Guild. Each quest has a level band and can only be taken within it. Leave by the north gate to the Valley of Burnt Ruins, where four gates await; enter the gate of your quest\'s zone.'});
+function uvIn(sh,x,z,m){if(sh.c)return Math.hypot(x-sh.x,z-sh.z)<sh.r-m;const c=Math.cos(sh.a),s=Math.sin(sh.a),dx=x-sh.x,dz=z-sh.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<sh.w/2-m&&Math.abs(lz)<sh.l/2-m}
+function uvNear(sh,x,z){if(sh.c){const d=Math.hypot(x-sh.x,z-sh.z)||1,k=Math.min(d,sh.r-.6)/d;return[sh.x+(x-sh.x)*k,sh.z+(z-sh.z)*k]}const c=Math.cos(sh.a),s=Math.sin(sh.a),dx=x-sh.x,dz=z-sh.z;let lx=dx*c-dz*s,lz=dx*s+dz*c;lx=clamp(lx,-sh.w/2+.5,sh.w/2-.5);lz=clamp(lz,-sh.l/2+.5,sh.l/2-.5);return[sh.x+lx*c+lz*s,sh.z-lx*s+lz*c]}
+function uvOnFloor(x,z,m){const L=UVL.Z[UVL.zone];if(!L)return true;return L.sh.some(sh=>uvIn(sh,x,z,m))}
+function uvLayout(d){const Zd=UZONES[d-1],r=rng(777+d*31),ox=UVC.x+UVZ_OFF*d,oz=UVC.z,L={d,ox,oz,sh:[],gey:[],pads:[],spots:[],props:[]},w=UVZW[d-1];
+ const pad=(x,z,rr,kind)=>{const s={c:1,x,z,r:rr,pad:1,kind};L.sh.push(s);L.pads.push(s);return s};
+ let cur=pad(ox,oz,9,'start');L.start=cur;let dir=-Math.PI/2;
+ const segs=4;for(let k=0;k<segs;k++){const pieces=2+(d>=3?1:0)+(k>=2&&d>=2?1:0);let x=cur.x+Math.cos(dir)*(cur.r-1),z=cur.z+Math.sin(dir)*(cur.r-1),sg=r()<.5?-1:1;
+  for(let p=0;p<pieces;p++){const ang=dir+sg*(.32+.1*d)*(p%2?-1:1)*(p===0?.7:1),len=8+r()*4+d;const ex=x+Math.cos(ang)*len,ez=z+Math.sin(ang)*len;
+   const s={x:(x+ex)/2,z:(z+ez)/2,w,l:len+.8,a:Math.atan2(ex-x,ez-z)};L.sh.push(s);
+   const nG=d>=4?2:d>=2?1:(k%2);for(let g=0;g<nG;g++){const t=(g+1)/(nG+1);L.gey.push({x:x+(ex-x)*t,z:z+(ez-z)*t,ph:r()*3,P:3.6-.3*d})}
+   if(p<pieces-1)L.sh.push({c:1,x:ex,z:ez,r:w*.75});x=ex;z=ez}
+  const last=k===segs-1,ar=last&&d===4?16:12-d*.5,cx=x+Math.cos(dir)*(ar-1),cz=z+Math.sin(dir)*(ar-1);cur=pad(cx,cz,ar,last&&d===4?'throne':'arena');
+  const nS=2+(d>=3?1:0)+(last?1:0);for(let i=0;i<nS;i++){const a=r()*6.283,dd=3+r()*(ar-6);L.spots.push({zone:Zd.id,kind:Zd.kinds[(k+i)%Zd.kinds.length],lv:Zd.lv[0]+Math.floor(r()*(Zd.lv[1]-Zd.lv[0]+1)),x:cx+Math.cos(a)*dd,z:cz+Math.sin(a)*dd,m:null,t:0})}
+  if(last&&Zd.boss)L.spots.push({zone:Zd.id,boss:1,kind:Zd.boss.kind,lv:Zd.boss.lv,x:cx,z:cz-4,m:null,t:0,re:Zd.boss.t})}
+ // جسر قصير إلى منصّة بوابة النهاية
+ {const x=cur.x+Math.cos(dir)*(cur.r-1),z=cur.z+Math.sin(dir)*(cur.r-1),len=9;L.sh.push({x,z:z-len/2,w,l:len+1,a:0});L.gey.push({x,z:z-len/2,ph:1.3,P:3.4-.3*d});const e=pad(x,z-len-5,6,'end');L.end=e}
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const s of L.sh){const R=s.c?s.r:Math.max(s.w,s.l)/2+1;x0=Math.min(x0,s.x-R);x1=Math.max(x1,s.x+R);z0=Math.min(z0,s.z-R);z1=Math.max(z1,s.z+R)}L.bb={x0:x0-4,x1:x1+4,z0:z0-4,z1:z1+4};return L}
+function uvFloorMesh(root,sh,mat){let m;if(sh.c){m=new T.Mesh(new T.CylinderGeometry(sh.r,sh.r*.92,1.6,Math.max(20,Math.round(sh.r*5))),mat);m.position.set(sh.x,-.8,sh.z)}else{m=new T.Mesh(new T.BoxGeometry(sh.w,1.6,sh.l),mat);m.position.set(sh.x,-.8,sh.z);m.rotation.y=sh.a}m.receiveShadow=true;root.add(m);return m}
+function uvLavaPit(root,bb,r){const lt=lavaTex();const W=bb.x1-bb.x0+60,D=bb.z1-bb.z0+60;lt.repeat.set(W/24,D/24);UVL.lavas.push(lt);const lv=new T.Mesh(new T.PlaneGeometry(W,D),new T.MeshBasicMaterial({map:lt}));lv.rotation.x=-Math.PI/2;lv.position.set((bb.x0+bb.x1)/2,-1.1,(bb.z0+bb.z1)/2);root.add(lv);
+ const cl=new T.MeshStandardMaterial({color:'#100c0c',roughness:1,flatShading:true});const ring=(x,z)=>{const h=18+r()*28,m=new T.Mesh(new T.ConeGeometry(9+r()*7,h,7),cl);m.position.set(x,h/2-3,z);root.add(m)};
+ for(let x=bb.x0-24;x<=bb.x1+24;x+=13){ring(x,bb.z0-26-r()*6);ring(x,bb.z1+26+r()*6)}for(let z=bb.z0-24;z<=bb.z1+24;z+=13){ring(bb.x0-26-r()*6,z);ring(bb.x1+26+r()*6,z)}}
+function uvGeyser(root,g){const v=new T.Mesh(new T.CylinderGeometry(.9,1.1,.12,16),new T.MeshStandardMaterial({color:'#1a0a06',roughness:.8}));v.position.set(g.x,.05,g.z);root.add(v);
+ const gl=new T.Mesh(new T.RingGeometry(.5,1.05,20),new T.MeshBasicMaterial({color:'#ff4a10',transparent:true,opacity:.3,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.set(g.x,.13,g.z);root.add(gl);g.gl=gl;
+ const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff5a0a','#ffe0a0'));f.position.set(g.x,0,g.z);f.frustumCulled=false;f.visible=false;root.add(f);g.f=f}
+function uvProps(root,L,r){const d=L.d,st=new T.MeshStandardMaterial({color:'#2c2424',roughness:.9,flatShading:true}),bone=new T.MeshStandardMaterial({color:'#d4c6ac',roughness:.8}),wood=new T.MeshStandardMaterial({color:'#1a0e08',roughness:.9}),obs=new T.MeshStandardMaterial({color:'#1a1416',roughness:.35,metalness:.3});
+ const add=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;root.add(m);return m};
+ for(const p of L.pads){if(p.kind==='start'||p.kind==='end')continue;const n=p.kind==='throne'?10:6;for(let i=0;i<n;i++){const a=i/n*6.283+r()*.3,x=p.x+Math.cos(a)*(p.r-1.6),z=p.z+Math.sin(a)*(p.r-1.6);
+  // اترك فتحتَي الدخول والخروج (شمال وجنوب الساحة) خاليتين
+  if(Math.abs(Math.sin(a))>.8)continue;
+  if(d===1){const h=1.5+r()*5;const c=add(new T.CylinderGeometry(.7,.8,h,8),st,x,h/2,z);c.rotation.z=(r()-.5)*.3;UVCOLS.push({x,z,r:1})}
+  else if(d===2){const s=1.4+r()*1;const sk=add(new T.SphereGeometry(s,14,10),bone,x,s*.7,z);sk.scale.set(1,.9,1.15);sk.rotation.y=Math.atan2(p.x-x,p.z-z);for(const sd of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(s*.26,8,6),new T.MeshBasicMaterial({color:'#200000'}));e.position.set(sd*s*.38,s*.15,s*.9);sk.add(e)}UVCOLS.push({x,z,r:s})}
+  else if(d===3){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(p.x-x,p.z-z);root.add(g);const b=new T.Mesh(new T.BoxGeometry(2.8,1,1.3),wood);b.position.y=.5;g.add(b);for(const px of[-1.2,1.2]){const q=new T.Mesh(new T.BoxGeometry(.2,2.2,.2),wood);q.position.set(px,1.1,0);g.add(q)}const aw=new T.Mesh(new T.BoxGeometry(3.2,.08,1.8),wood);aw.position.y=2.2;aw.rotation.z=(r()-.5)*.6;g.add(aw);UVCOLS.push({x,z,r:1.6})}
+  else{const h=6+r()*4;add(new T.CylinderGeometry(.9,1,h,10),obs,x,h/2,z);UVCOLS.push({x,z,r:1.2})}}
+  const l=new T.PointLight(UVZCOL[d-1],1.6,34);l.position.set(p.x,6,p.z);root.add(l)}
+ if(d===4){const t=L.pads.find(p=>p.kind==='throne'),X=t.x-8,Z=t.z-5;add(new T.BoxGeometry(10,.8,4),obs,X,.4,Z);const th=add(new T.BoxGeometry(3.4,6,1.2),obs,X,3.5,Z-1);add(new T.ConeGeometry(.45,2.6,4),new T.MeshBasicMaterial({color:'#ff3a0a'}),X,7.6,Z-1);UVCOLS.push({x:X,z:Z,r:2.4});
+  for(const sd of[-1,1]){const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff4a0a','#ffd080'));f.scale.set(1.2,1.7,1);f.position.set(X+sd*5,1.6,Z);f.frustumCulled=false;root.add(f)}
+  // البوابة خلف العرش: يُلتفّ حول العرش جانبيًّا
+  }}
+function buildUZone(d){const L=uvLayout(d),root=new T.Group();root.visible=false;scene.add(root);L.root=root;const r=rng(9100+d);
+ const ft=basaltTex(['#1c1414','#1a1616','#201212','#151018'][d-1],200);ft.repeat.set(3,3);const fm=new T.MeshStandardMaterial({map:ft,roughness:.95});
+ for(const s of L.sh)uvFloorMesh(root,s,fm);uvLavaPit(root,L.bb,r);for(const g of L.gey)uvGeyser(root,g);uvProps(root,L,r);
+ const Zd=UZONES[d-1];const bg=makeGate('#ff7a3a','#2a1a1a');bg.scale.setScalar(.7);bg.position.set(L.start.x,0,L.start.z+7.5);root.add(bg);L.back=bg;wlabel('uvBackHub',L.start.x,5.6,L.start.z+7.5,'','uvalley',24);
+ const eg=makeGate('#ffcf4a','#2a1a1a');eg.scale.setScalar(.8);eg.position.set(L.end.x,0,L.end.z-2);root.add(eg);L.endG=eg;wlabel('uvEndG',L.end.x,6.2,L.end.z-2,'','uvalley',30);
+ const el=new T.PointLight('#ffcf4a',2,26);el.position.set(L.end.x,5,L.end.z);root.add(el);const sl=new T.PointLight('#ff7a3a',1.4,24);sl.position.set(L.start.x,5,L.start.z);root.add(sl);
+ STR.ar['uvZT'+d]=`${Zd.ar} · ${Zd.lv[0]}–${Zd.lv[1]}`;STR.en['uvZT'+d]=`${Zd.en} · ${Zd.lv[0]}–${Zd.lv[1]}`;wlabel('uvZT'+d,L.start.x,7,L.start.z-3,'','uvalley',30);
+ UVL.Z[d]=L;return L}
+buildUVal=function(){if(UVL.built)return;UVL.built=true;UVL.lavas=[];const root=new T.Group();root.visible=false;scene.add(root);UVL.root=root;const X=UVC.x,Z=UVC.z,r=rng(4242);
+ const hub={c:1,x:X,z:Z,r:20,pad:1,kind:'hub'};UVL.Z[0]={d:0,sh:[hub],pads:[hub],gey:[],spots:[],start:hub,root,bb:{x0:X-24,x1:X+24,z0:Z-24,z1:Z+24}};
+ const gt=basaltTex('#181010',200);gt.repeat.set(6,6);uvFloorMesh(root,hub,new T.MeshStandardMaterial({map:gt,roughness:.95}));uvLavaPit(root,UVL.Z[0].bb,r);
+ const obs=new T.MeshStandardMaterial({color:'#1a1416',roughness:.35,metalness:.3});
+ for(let i=0;i<12;i++){const a=i/12*6.283;if(Math.sin(a)<-.3)continue;const x=X+Math.cos(a)*18.5,z=Z+Math.sin(a)*18.5;if(Math.abs(x-X)<4&&z>Z)continue;const c=new T.Mesh(new T.CylinderGeometry(.6,.7,5,8),obs);c.position.set(x,2.5,z);c.castShadow=true;root.add(c);UVCOLS.push({x,z,r:.9});
+  const f=new T.Mesh(FLAME_GEO,flameMat('#7a0a00','#ff5a0a','#ffe0a0'));f.scale.set(.5,.6,1);f.position.set(x,5.4,z);f.frustumCulled=false;root.add(f)}
+ UVL.portals=[];UZONES.forEach((Zd,i)=>{const a=-Math.PI/2+(i-1.5)*.62,x=X+Math.cos(a)*15,z=Z+Math.sin(a)*15;const g=makeGate(UVZCOL[i],'#2a1a1a');g.scale.setScalar(.75);g.position.set(x,0,z);g.rotation.y=Math.atan2(X-x,Z-z);root.add(g);
+  const l=new T.PointLight(UVZCOL[i],1.5,16);l.position.set(x,4,z+2);root.add(l);STR.ar['uvP'+i]=`${Zd.ar} · ${Zd.lv[0]}–${Zd.lv[1]}`;STR.en['uvP'+i]=`${Zd.en} · ${Zd.lv[0]}–${Zd.lv[1]}`;wlabel('uvP'+i,x,i%2?9.2:6.4,z,'','uvalley',40);UVL.portals.push({x,z,g,i:i+1,Zd})});
+ const pg=makeGate('#ff3a14','#2a1a1a');pg.scale.setScalar(.7);UVL.gx=X;UVL.gz=Z+16;pg.position.set(UVL.gx,0,UVL.gz);pg.rotation.y=Math.PI;root.add(pg);UVL.gate=pg;wlabel('uvToTown',X,5.6,Z+16,'','uvalley',30);
+ const hl=new T.PointLight('#ff4a10',2.2,46);hl.position.set(X,10,Z);root.add(hl);
+ for(let d=1;d<=4;d++)buildUZone(d)};
+buildUSpots=function(){if(UND.spots)return;buildUVal();UND.spots=[];for(let d=1;d<=4;d++)UND.spots.push(...UVL.Z[d].spots)};
+function uvShow(z){for(let d=0;d<=4;d++){const L=UVL.Z[d];if(L&&L.root)L.root.visible=d===z}UVL.root.visible=z===0}
+function uvClearMons(){(G.mons||[]).forEach(m=>{try{removeMon(m)}catch(e){}});G.mons=[];if(UND.spots)UND.spots.forEach(s=>{s.m=null;s.t=0})}
+function uvPlace(z){const L=UVL.Z[z];UVL.zone=z;uvShow(z);if(z===0){P.x=UVC.x;P.z=UVC.z+10;P.yaw=Math.PI;G.camYaw=Math.PI}else{P.x=L.start.x;P.z=L.start.z-3;P.yaw=Math.PI;G.camYaw=Math.PI;UVL.cp={x:L.start.x,z:L.start.z}}P.air=0;P.vy=0;snapCam()}
+enterUVal=function(){if(UVL.busy)return;UVL.busy=1;buildUVal();buildUSpots();fadeTo(()=>{UVL.busy=0;if(P.mount)dismount(true);uvClearMons();if(UND.root)UND.root.visible=false;G.scene='uvalley';uvalLook();uvPlace(0);toast(tr('uvHubIn'))})};
+function enterUZone(d){if(UVL.busy)return;UVL.busy=1;const Zd=UZONES[d-1];fadeTo(()=>{UVL.busy=0;uvClearMons();uvPlace(d);toast(tr('uvZin',LANG==='en'?Zd.en:Zd.ar,Zd.lv[0],Zd.lv[1]))})}
+function uvToHub(){if(UVL.busy)return;UVL.busy=1;fadeTo(()=>{UVL.busy=0;uvClearMons();uvPlace(0);P.z=UVC.z-6;toast(tr('uvHubIn'))})}
+leaveUVal=function(){uvClearMons();for(let d=0;d<=4;d++){const L=UVL.Z[d];if(L&&L.root)L.root.visible=false}if(UVL.root)UVL.root.visible=false;UVL.zone=0};
+collideUVal=function(e,rad){const L=UVL.Z[UVL.zone];if(!L)return;const b=L.bb;e.x=clamp(e.x,b.x0,b.x1);e.z=clamp(e.z,b.z0,b.z1);
+ if(e!==P&&!L.sh.some(sh=>uvIn(sh,e.x,e.z,.3))){let best=null,bd=1e9;for(const sh of L.sh){const q=uvNear(sh,e.x,e.z),dd=Math.hypot(q[0]-e.x,q[1]-e.z);if(dd<bd){bd=dd;best=q}}if(best){e.x=best[0];e.z=best[1]}}
+ if(e===P&&UVL.zone===0){const d=Math.hypot(e.x-UVC.x,e.z-UVC.z);if(d>19){const k=19/d;e.x=UVC.x+(e.x-UVC.x)*k;e.z=UVC.z+(e.z-UVC.z)*k}}};
+uvZoneName=function(){if(UVL.zone===0)return tr('uvHub');const Zd=UZONES[UVL.zone-1];return LANG==='en'?Zd.en:Zd.ar};
+function uvTrueHurt(f){if(P.dead)return;const d=Math.round(maxHp()*f);P.hp-=d;sfx('hurt');ftext(P.x,P.y+2.8,P.z,'-'+d,'#ff6b1a');G.shake=.35;$('#hurt').style.opacity=1;setTimeout(()=>$('#hurt').style.opacity=0,160);if(P.hp<=0){P.hp=0;die()}}
+{const _ex=exitUVal;exitUVal=function(){if(UVL.busy)return;UVL.busy=1;setTimeout(()=>UVL.busy=0,420);return _ex()}}
+updUVal=function(dt){if(!UVL.built||UVL.busy)return;for(const t of UVL.lavas)t.offset.y+=dt*.04;buildUSpots();const z=UVL.zone,L=UVL.Z[z];
+ if(z===0){gateAnim(UVL.gate,true,dt);UVL.lockT=Math.max(0,(UVL.lockT||0)-dt);for(const p of UVL.portals){const ok=P.lvl>=p.Zd.lv[0];gateAnim(p.g,ok,dt);if(!P.dead&&Math.hypot(P.x-p.x,P.z-p.z)<1.7){if(ok){enterUZone(p.i);return}
+   const dx=P.x-UVC.x,dz=P.z-UVC.z,dd=Math.hypot(dx,dz)||1;P.x=p.x-(p.x-UVC.x)/14*2.2;P.z=p.z-(p.z-UVC.z)/14*2.2;if(!UVL.lockT){toast(tr('uvLock',p.Zd.lv[0],LANG==='en'?p.Zd.en:p.Zd.ar));sfx('hurt');UVL.lockT=2}}}
+  if(!P.dead&&Math.hypot(P.x-UVL.gx,P.z-UVL.gz)<1.8)exitUVal();return}
+ gateAnim(L.back,true,dt);gateAnim(L.endG,true,dt);
+ for(const s of L.spots){if(s.m&&(s.m.dead||!G.mons.includes(s.m))){if(s.m.dead&&!s.m._uq){s.m._uq=1;uQuestTick(s)}s.m=null;s.t=s.re||45}if(s.m)continue;s.t-=dt;const d=Math.hypot(P.x-s.x,P.z-s.z);
+  if(s.t<=0&&d<60&&d>10){const m=spawnMon(s.kind,s.x,s.z,s.lv);m.hx=s.x;m.hz=s.z;m.yaw=Math.random()*6;if(s.boss){m.elite=true;toast(tr('uBossUp'))}s.m=m}}
+ // الحِمَم المتفجّرة على الجسور
+ for(const g of L.gey){const ph=(G.t+g.ph)%g.P,er=ph<.9,warn=ph>g.P-1.1;g.f.visible=er;if(er){const k=Math.sin(ph/.9*Math.PI);g.f.scale.set(1.1,1+k*4,1);g.gl.material.opacity=.9;if(!g.hit&&!P.dead&&P.air<2.5&&Math.hypot(P.x-g.x,P.z-g.z)<1.4){g.hit=1;uvTrueHurt(.08+.03*L.d);P.vy=9;P.air=Math.max(P.air,.2);burst(P.x,P.y+1,P.z,18,['#ff5a0a','#ffcf4a'],6,.7,.6,2)}}
+  else{g.hit=0;g.gl.material.opacity=warn?.35+.4*Math.abs(Math.sin(G.t*14)):.18;if(warn&&Math.random()<dt*20)emit(g.x+(Math.random()-.5),.3,g.z+(Math.random()-.5),0,2+Math.random()*2,0,.5,.18,'#ff7a1a',0,0,2)}}
+ // نقاط الحفظ والسقوط في الحمم
+ for(const p of L.pads)if(Math.hypot(P.x-p.x,P.z-p.z)<p.r-1)UVL.cp={x:p.x,z:p.z};
+ if(!P.dead&&P.air<.15&&!uvOnFloor(P.x,P.z,.15)){burst(P.x,.2,P.z,24,['#ff5a0a','#ffcf4a','#3a1a10'],7,.8,.7,2);toast(tr('uvLava'));uvTrueHurt(.12);if(!P.dead){P.x=UVL.cp.x;P.z=UVL.cp.z;P.inv=1;P.air=0;P.vy=0;snapCam()}}
+ if(Math.random()<dt*10){const a=Math.random()*6.28,rr=Math.random()*30;emit(P.x+Math.cos(a)*rr,P.y+6+Math.random()*10,P.z+Math.sin(a)*rr,(Math.random()-.5)*.4,-.6,(Math.random()-.5)*.4,6,.12,Math.random()<.7?'#6a6262':'#ff6a1a',0,0,2)}
+ if(!P.dead&&Math.hypot(P.x-L.start.x,P.z-(L.start.z+7.5))<1.6)uvToHub();
+ if(!P.dead&&Math.hypot(P.x-L.end.x,P.z-(L.end.z-2))<1.8)exitUVal()};
 /* ---------- مسبك الحمم: أسلحة العالم السفليّ عند الحدّاد الملعون ---------- */
 {const U=(ar,en,atk,fx,rec,days,fee,look)=>{cw('under',ar,en,atk,fx,rec,days,fee,look);CR[CR.length-1].always=1;WEAPONS[WEAPONS.length-1].uw=1};
  U('نصل الرماد','Ash Blade',300,'bleed',{ashStone:12,soul:3,lavaDrop:4},1,120000,{blade:'#8a7e78',guard:'#2a1a1a',grip:'#1a0f0a',gem:'#ff5a1a',rune:'#ff7a2a',L:1.3,w:.085});
@@ -5332,7 +5545,7 @@ function update(dt){G.t+=dt;timeU.value=G.t;FLAMEU.value=G.t;waterTex.offset.x=G
   else if(P.el.id==='wind'){if(Math.random()<dt*20){const a=G.t*9+Math.random(),h=Math.random()*2;emit(P.x+Math.cos(a)*.8,P.y+.2+h,P.z+Math.sin(a)*.8,-Math.sin(a)*3,.6,Math.cos(a)*3,.4,.4,P.el.trail[Math.random()<.5?0:1],0,1)}}
   else if(P.el.id==='light'){P.auraT=(P.auraT||0)-dt;if(P.auraT<=0){P.auraT=.5;let hit=0;for(const m of[...G.mons])if(Math.hypot(m.x-P.x,m.z-P.z)<3.3+m.r){hitMon(m,dmg()*.5);hit++}if(hit)ringFx(P.x,P.z,'#ffe98a',3.3,.35)}if(Math.random()<dt*14){const a=Math.random()*6.28;emit(P.x+Math.cos(a)*1.6,P.y+.3+Math.random()*1.5,P.z+Math.sin(a)*1.6,0,.8,0,.8,.45,P.el.trail[Math.random()<.5?0:1],0,0,2)}}}
  if(!INSIDE()){const ns=TILE[tileIdx(P.z)];if(ns!==G.scene){G.scene=ns;G.visited=G.visited||{};G.visited[ns]=true;if(ns==='valley')G.visitedValley=true;toast(tr('enterLand',townName(ns)))}}updateLook(dt);
- if(G.scene==='wild'){$('#talk').classList.remove('on');nearNpc=null;updWild(dt)}else if(G.scene==='mine'){$('#talk').classList.remove('on');nearNpc=null;updMine(dt)}else if(G.scene==='tower'){$('#talk').classList.remove('on');nearNpc=null;updTower(dt)}else if(G.scene==='sky'){updSky(dt)}else if(G.scene==='under'){updUnder(dt)}else if(G.scene==='hmine'){updHMine(dt)}else if(G.scene==='uvalley'){updUVal(dt)}else if(G.scene!=='cave'){const W=G.scene==='world';
+ if(G.scene==='wild'){$('#talk').classList.remove('on');nearNpc=null;updWild(dt)}else if(G.scene==='mine'){$('#talk').classList.remove('on');nearNpc=null;updMine(dt)}else if(G.scene==='tower'){$('#talk').classList.remove('on');nearNpc=null;updTower(dt)}else if(G.scene==='sky'){updSky(dt)}else if(G.scene==='under'){updUnder(dt)}else if(G.scene==='hmine'){updHMine(dt)}else if(G.scene==='uvalley'){updUVal(dt)}else if(G.scene==='under2'){updU2(dt)}else if(G.scene!=='cave'){const W=G.scene==='world';
   if((W?Math.hypot(P.x,P.z)<9.5:Math.hypot(P.x,P.z-REG[G.scene].cz)<11)&&!P.dead)P.hp=Math.min(maxHp(),P.hp+10*dt);
   nearNpc=null;for(const n of NPCS){if(n.region!==G.scene)continue;const d=Math.hypot(n.x-P.x,n.z-P.z);n.yaw+=angTo(n.yaw,d<7?Math.atan2(P.x-n.x,P.z-n.z):n.home||0)*Math.min(1,dt*5);n.g.rotation.y=n.yaw;if(d<6&&!n.waved){n.waved=true;n.wave=1.6}n.wave-=dt;if(d>10)n.waved=false;
    animHero(n.g,dt,{spd:0,t:G.t+n.x,wave:n.wave>0});n.bub.position.y=3+Math.sin(G.t*3+n.x)*.1;n.bub.rotation.y=G.t*2;n.bub.visible=!G.met[n.role]||d<4;if(d<3.4)nearNpc=n}
@@ -5399,7 +5612,7 @@ function ambient(dt,c){if(G.scene==='frost'||G.scene==='ember')return;if(Math.ra
 function hud(){const set=(id,v,html)=>{if(hc[id]!==v){hc[id]=v;if(html)$('#'+id).innerHTML=v;else $('#'+id).textContent=v}};const mh=maxHp(),mm=maxMp();
  set('hLv',`${tr('lvl')} ${P.lvl} · ${elName(P.el)}`);set('hGold',P.gold+' '+tr('gold'));set('tHp',`${tr('hp')} ${Math.ceil(P.hp)} / ${mh}`);set('tMp',`${tr('mp')} ${Math.floor(P.mp)} / ${mm}`);
  $('#bHp').style.width=(P.hp/mh*100)+'%';$('#bMp').style.width=(P.mp/mm*100)+'%';$('#bXp').style.width=(P.xp/need(P.lvl)*100)+'%';
- set('qtrack',qTrackHtml(),true);set('hTod',todText());set('goal',`<em>${tr('goal')}</em> `+esc(G.scene==='cave'?dgGoalText():G.scene==='wild'?tr('wildGoal'):G.scene==='mine'?mineGoalText():G.scene==='tower'?towerGoalText():G.scene==='sky'?skyGoalText():G.scene==='under'?tr('underGoal'):G.scene==='uvalley'?tr('uvGoal',uvZoneName()):G.scene==='hmine'?tr('hmGoal',hmFloor(P.x,P.z)+1,STR[LANG]['hmF'+hmFloor(P.x,P.z)].split(' ').pop()):goal().text),true);
+ set('qtrack',qTrackHtml(),true);set('hTod',todText());set('goal',`<em>${tr('goal')}</em> `+esc(G.scene==='cave'?dgGoalText():G.scene==='wild'?tr('wildGoal'):G.scene==='mine'?mineGoalText():G.scene==='tower'?towerGoalText():G.scene==='sky'?skyGoalText():G.scene==='under'?tr('underGoal'):G.scene==='uvalley'?tr('uvGoal',uvZoneName()):G.scene==='under2'?tr('u2Goal'):G.scene==='hmine'?tr('hmGoal',hmFloor(P.x,P.z)+1,STR[LANG]['hmF'+hmFloor(P.x,P.z)].split(' ').pop()):goal().text),true);
  [0,1,2].forEach(i=>$('#a'+i+' .cd').style.height=(P.cd[i]/SK_CD[i]*100)+'%');$('#a3 .cd').style.height=((P.cd[4]||0)/SK_CD[3]*100)+'%';[0,1].forEach(k=>$('#a'+(5+k)+' .cd').style.height=((P.cd[5+k]||0)/ADV_CD[k]*100)+'%');$('#aDash .cd').style.height=(P.dashCd/2.2*100)+'%';
  hudFood()}
 function overlay(dt){for(const t of G.texts){t.t+=dt;t.y+=dt*1.3;const[x,y,ok]=scr(t.x,t.y,t.z);const s=t.t<.12?.6+t.t*3.4:1;t.el.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`;t.el.style.opacity=ok?Math.min(1,(1-t.t)*2.5):0}
