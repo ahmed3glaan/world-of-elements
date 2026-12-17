@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261208134855">
+<meta name="woe-build" content="20261217151539">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -5454,9 +5454,10 @@ Object.assign(STR.en,{tutN:'Guide',tutSkip:'End guide',tutAgain:'🔊 Repeat',
  tut6:'Great job, hero! This is how the game works: take a quest, complete it, then collect your reward. From now on, look at the goal at the top of the screen and follow the golden beam. Good luck!',
  tutG5:'Return to the guild quest board to collect your reward'});
 {const css=document.createElement('style');css.textContent=`#tutBox{position:fixed;left:50%;bottom:118px;transform:translateX(-50%) translateY(12px);width:min(560px,92vw);display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:rgba(14,18,44,.94);border:1.5px solid rgba(255,207,74,.7);box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:16;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;direction:rtl}
+#tutBox,#tutBox *{white-space:normal}#tutBox p{overflow-wrap:anywhere}
 #tutBox.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
 #tutBox .av{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#fff6,#ffcf4a 45%,#b0741a);box-shadow:0 0 0 2px #ffcf4a55}
-#tutBox.talk .av{animation:tutPulse .9s ease-in-out infinite}@keyframes tutPulse{50%{box-shadow:0 0 0 7px #ffcf4a33}}
+#tutBox.tspk .av{animation:tutPulse .9s ease-in-out infinite}@keyframes tutPulse{50%{box-shadow:0 0 0 7px #ffcf4a33}}
 #tutBox b{color:#ffcf4a;font-size:14px}#tutBox p{margin:3px 0 8px;font-size:15px;line-height:1.65;color:#fff}
 #tutBox .ac{display:flex;gap:8px}#tutBox button{font:700 12px Tajawal,sans-serif;padding:5px 12px;border-radius:99px;border:1px solid rgba(255,207,74,.5);background:rgba(255,207,74,.12);color:#ffe9a8;cursor:pointer}
 #tutMini{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:16;display:none;font:800 13px Tajawal,sans-serif;padding:6px 14px;border-radius:99px;background:rgba(14,18,44,.9);border:1.5px solid rgba(255,207,74,.7);color:#ffe9a8;cursor:pointer}
@@ -5466,7 +5467,7 @@ Object.assign(STR.en,{tutN:'Guide',tutSkip:'End guide',tutAgain:'🔊 Repeat',
 const TUT={step:-1,said:-1,hideT:0,txt:'',voice:null};
 function tutVoicePick(){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG==='en'?'en':'ar'));TUT.voice=vs.find(v=>/google|maged|hamed|tarik|laila|zariyah|salma/i.test(v.name))||vs[0]||null}catch(e){}}
 try{if(window.speechSynthesis){tutVoicePick();speechSynthesis.onvoiceschanged=tutVoicePick}}catch(e){}
-function tutSpeak(t){const box=$('#tutBox');try{if(!window.speechSynthesis||!SND.on){box.classList.remove('talk');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG==='en'?'en-US':'ar-SA';if(!TUT.voice)tutVoicePick();if(TUT.voice)u.voice=TUT.voice;u.rate=LANG==='en'?.95:.9;u.pitch=1.05;u.volume=1;u.onend=()=>{box.classList.remove('talk');TUT.hideT=Math.min(TUT.hideT,6)};box.classList.add('talk');speechSynthesis.speak(u)}catch(e){}}
+function tutSpeak(t){const box=$('#tutBox');try{if(!window.speechSynthesis||!SND.on){box.classList.remove('tspk');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG==='en'?'en-US':'ar-SA';if(!TUT.voice)tutVoicePick();if(TUT.voice)u.voice=TUT.voice;u.rate=LANG==='en'?.95:.9;u.pitch=1.05;u.volume=1;u.onend=()=>{box.classList.remove('tspk');TUT.hideT=Math.min(TUT.hideT,6)};box.classList.add('tspk');speechSynthesis.speak(u)}catch(e){}}
 function tutShow(t){TUT.txt=t;$('#tutNm').textContent=tr('tutN');$('#tutTx').textContent=t;$('#tutRe').textContent=tr('tutAgain');$('#tutSk').textContent=tr('tutSkip');$('#tutBox').classList.add('on');$('#tutMini').classList.remove('on');TUT.hideT=Math.max(14,t.length*.09+6);tutSpeak(t)}
 function tutEnd(){P.tut=99;TUT.step=-1;try{speechSynthesis.cancel()}catch(e){}$('#tutBox').classList.remove('on');$('#tutMini').classList.remove('on');saveGame()}
 $('#tutRe').onclick=()=>{if(TUT.txt)tutShow(TUT.txt)};$('#tutSk').onclick=tutEnd;$('#tutMini').onclick=()=>{if(TUT.txt)tutShow(TUT.txt)};
@@ -5481,7 +5482,7 @@ function tutText(st){const sl=DGBY.slime;if(st===0)return tr('tut0',P.name);if(s
 setInterval(()=>{if(!P||G.mode!=='play'||P.tut==null||P.tut>=99)return;if(modal.classList.contains('on'))return;if(G.scene!=='world'&&G.scene!=='cave')return;
  const st=Math.max(tutCalc(),P.tut===0?0:1);if(st!==TUT.step){TUT.step=st;if(st>0)P.tut=st;tutShow(tutText(st));if(st===6){P.tut=99;setTimeout(()=>{$('#tutBox').classList.remove('on')},Math.max(16000,TUT.txt.length*110))}}
  else if(st===2&&TUT.said!==(P.gold>=WEAPONS[1].price?21:20)){TUT.said=P.gold>=WEAPONS[1].price?21:20;if(TUT.said===21&&TUT.txt.includes(tr('tut2g')))tutShow(tr('tut2'))}},500);
-setInterval(()=>{if(TUT.step<0||!$('#tutBox').classList.contains('on'))return;TUT.hideT-=.5;if(TUT.hideT<=0&&!$('#tutBox').classList.contains('talk')){$('#tutBox').classList.remove('on');if(P&&P.tut!=null&&P.tut<99)$('#tutMini').classList.add('on')}},500);
+setInterval(()=>{if(TUT.step<0||!$('#tutBox').classList.contains('on'))return;TUT.hideT-=.5;if(TUT.hideT<=0&&!$('#tutBox').classList.contains('tspk')){$('#tutBox').classList.remove('on');if(P&&P.tut!=null&&P.tut<99)$('#tutMini').classList.add('on')}},500);
 // اللاعب الجديد فقط يبدأ الإرشاد
 {const _go=$('#mGo').onclick;$('#mGo').onclick=function(){const r=_go.apply(this,arguments);if(P&&P.lvl<=TRIAL_LV&&!P.dash)P.tut=0;return r}}
 /* ========== الصعوبة: مستويات أبطأ، وحوش أقوى، ذهب أقلّ، أسعار أغلى، مهامّ أطول ========== */
