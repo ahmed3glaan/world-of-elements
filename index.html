@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261217152500">
+<meta name="woe-build" content="20261217152708">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -1322,7 +1322,7 @@ function cityCore(B,cz,o){const R2=Math.PI/2,P0=o.parent,Y=(x,z)=>H(x,z+cz);
  // سكّان يتمشّون
  CITY_FOLK[o.key]=o.folk.map((ap,i)=>{const g=buildHero(ap);const u=g.userData;if(u.sword)u.sword.visible=false;P0.add(g);return{g,cz,a:i/o.folk.length*6.28,dir:i%2?1:-1,spd:(.9+i*.12)/18.9,r:18.9+(i%2?.9:-.9)}})}
 function updFolk(key,dt){const L=CITY_FOLK[key];if(!L)return;L.forEach(f=>{f.a+=f.dir*f.spd*dt;const x=Math.cos(f.a)*f.r,z=Math.sin(f.a)*f.r+f.cz;f.g.position.set(x,H(x,z),z);f.g.rotation.y=Math.atan2(-Math.sin(f.a)*f.dir,Math.cos(f.a)*f.dir);animHero(f.g,dt,{spd:.42,t:G.t+f.a})})}
-function cityFolk(outfits,hairs){const sk=['#ffe1cb','#e8b892','#f4c9a2','#d9a27a','#ffe1cb'];return outfits.map((c,i)=>({sex:i%2?'m':'f',hair:hairs[i%hairs.length],outfit:c,skin:sk[i],eye:['#2f855a','#5a3420','#3a6fb0'][i%3],accent:i%2?'#ffcf4a':'#ffffff'}))}
+function cityFolk(outfits,hairs){const sk=['#ffe1cb','#e8b892','#f4c9a2','#d9a27a','#ffe1cb'];return outfits.slice(0,3).map((c,i)=>({sex:i%2?'m':'f',hair:hairs[i%hairs.length],outfit:c,skin:sk[i],eye:['#2f855a','#5a3420','#3a6fb0'][i%3],accent:i%2?'#ffcf4a':'#ffffff'}))}
 // ساحة مركزيّة بنافورة لكلّ بلدة
 function cityFountain(B,cz,o){part(B,'wall'+o.key,LMat('wall'+o.key,{map:TX.stone,color:o.wall}),CYL,null,0,.3,cz,4.6,.6,4.6,0,0,0,[6,.6]);part(B,'wall'+o.key,LMat('wall'+o.key,{map:TX.stone,color:o.wall}),CYL8,null,0,1.05,cz,.7,1.5,.7,0,0,0,[1,1.5]);part(B,'wall'+o.key,LMat('wall'+o.key,{map:TX.stone,color:o.wall}),CYL,null,0,1.85,cz,1.8,.3,1.8,0,0,0,[2.5,.3]);
  for(const[r,y]of[[1.95,.61],[.75,2.01]]){const w=new T.Mesh(new T.CircleGeometry(r,24),o.waterMat);w.rotation.x=-Math.PI/2;w.position.set(0,y,cz);o.parent.add(w)}
@@ -4018,7 +4018,7 @@ Object.assign(STR.ar,{botSay:['هل من رفيقٍ إلى الغابة؟','سي
 Object.assign(STR.en,{botSay:['Anyone heading to the forest?','My sword needs sharpening!','Just bought new armor!','So many wolves today.','Heading back to town to rest.','Who wants to raid the cave?','What a great hunt!','I need some elixirs.','Did you see the gate guard?','The road is safe this morning.','Saving up for a stronger sword.','This beast is tough!'],
  botHi:'Hi {0}!',botBuy:'Bought {0}!',botItems:['armor','a shield','a sword','an elixir'],
  botNames:['Salim','Layla','Omar','Noor','Yusuf','Sara','Ziad','Hala','Tariq','Reem','Karim','Dina','Adam','Maryam','Hamza','Jana','Malik','Lina','Faris','Salma','Rami','Hana','Badr','Yasmin','Muadh','Raghad','Anas','Tala']});
-const BOT_TOWNS=['world','valley','frost','ember','moon'],BOT_N=MOBILE?9:16,BOTS={},BOTQ=[];
+const BOT_TOWNS=['world','valley','frost','ember','moon'],BOT_N=MOBILE?5:8,BOTS={},BOTQ=[];
 const botLvRange=k=>(typeof TOWNLV!=='undefined'&&TOWNLV[k])||[1,25];
 function townC(k){return{x:0,z:k==='world'?0:REG[k].cz}}
 function botApp(r){const sex=r()<.5?'m':'f',els=Object.keys(ELS),el=els[(r()*els.length)|0];return{sex,hair:HAIRS[(r()*HAIRS.length)|0],outfit:OUTFITS[(r()*OUTFITS.length)|0],skin:['#ffe1cb','#f4c9a2','#e8b892','#d9a27a','#b98060'][(r()*5)|0],eye:['#3a7bd5','#2f855a','#5a3420','#7cf2ff','#8a5cc0','#d69e2e'][(r()*6)|0],hs:(r()*4)|0,ac:r()<.15?((r()*3)|0)+1:0,el,accent:ELS[el].c}}
@@ -5054,7 +5054,7 @@ const UDUEL=[{ar:'المبارز الأحمر',en:'Crimson Duelist',lv:470,app:{
  {ar:'المبارزة السوداء',en:'Black Duelist',lv:465,app:{sex:'f',hair:'#f0ece6',outfit:'#101014',skin:'#e8c8b8',eye:'#ff3a6a',accent:'#ff3a6a',ac:1},x:2.2,z:0,yaw:-Math.PI/2}];
 function uTag(txt,lv){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.font='bold 40px Tajawal,Cairo,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.85)';const s=txt+' · '+(LANG==='en'?'Lv ':'مستوى ')+lv;x.strokeText(s,256,48);x.fillStyle='#ffb05a';x.fillText(s,256,48);
  const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthWrite:false,transparent:true}));sp.scale.set(4.2,.8,1);sp.position.y=3.05;return sp}
-function buildUWalkers(){if(UND.walkers)return;UND.walkers=[];
+function buildUWalkers(){if(UND.walkers)return;UND.walkers=[];if(UWALK_DEF.length>3)UWALK_DEF.length=3;
  UWALK_DEF.forEach((d,i)=>{const g=buildHero(d.app);g.add(uTag(LANG==='en'?d.en:d.ar,d.lv));UND.root.add(g);const p=d.path.map(([x,z])=>[UNC.x+x,UNC.z+z]);g.position.set(p[0][0],0,p[0][1]);UND.walkers.push({g,p,k:1,wait:Math.random()*2,spd:2.2+i*.15})});
  const A=UND.arena;UDUEL.forEach(d=>{const g=buildHero(d.app);g.add(uTag(LANG==='en'?d.en:d.ar,d.lv));g.position.set(A.x+d.x,0,A.z+d.z);g.rotation.y=d.yaw;UND.root.add(g);UND.walkers.push({g,duel:1,t:Math.random()*2,act:null})})}
 function updUWalkers(dt){if(!UND.walkers)buildUWalkers();for(const w of UND.walkers){if(w.duel){w.t-=dt;if(w.t<=0){w.act={type:Math.random()<.5?'slash1':'slash2',t:0,dur:.55};w.t=.9+Math.random()*.8}if(w.act){w.act.t+=dt;if(w.act.t>=w.act.dur)w.act=null}animHero(w.g,dt,{spd:0,t:G.t,act:w.act});continue}
