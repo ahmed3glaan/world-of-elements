@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261217161351">
+<meta name="woe-build" content="20261217164626">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -1596,14 +1596,15 @@ function startCamps(){for(const c of ALLCAMPS()){c.timers=[];c.active=false}}
 function updCamps(dt){for(const c of ALLCAMPS()){const dd=Math.hypot(P.x-c.x,P.z-c.z);if(!c.active){if(dd<75){c.active=true;c.timers=[];for(let i=0;i<c.n;i++)campSpawn(c,i)}continue}if(dd>125){c.active=false;c.timers=[];for(const m of[...G.mons])if(m.camp===c){removeMon(m);G.mons=G.mons.filter(x=>x!==m)}continue}c.alert=Math.max(0,c.alert-dt*.0);for(let i=c.timers.length-1;i>=0;i--){c.timers[i]-=dt;if(c.timers[i]<=0&&(c.forest||Math.hypot(P.x-c.x,P.z-c.z)>18)){c.timers.splice(i,1);campSpawn(c,Math.floor(Math.random()*c.n))}}}}
 function updBeast(m,dt){if(m.stun>0){m.stun-=dt;m.hitT-=dt;m.mv=0;const u=m.g.userData;u.mat.emissive.setRGB(.25,.55,.8);m.g.position.set(m.x,m.y,m.z);return}m.atkT-=dt;m.hitT-=dt;m.slowT-=dt;m.chargeCd=(m.chargeCd||0)-dt;const slowK=m.slowT>0?.45:1,u=m.g.userData,c=m.camp,S=BEAST[m.kind];
  const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1,campD=c?Math.hypot(P.x-c.x,P.z-c.z):0;
- if(!P.dead&&(d<S.aggro||m.angry)&&(!c||campD<24)){m.state='chase'}else if(m.state==='chase'){m.state='return';m.angry=false}
+ if(m.hx==null){m.hx=m.x;m.hz=m.z}if(m.state==='chase'&&!m.dgBoss&&!m.boss&&Math.hypot(m.x-m.hx,m.z-m.hz)>25){m.leashT=1;m.state='return';m.angry=false}
+ if(!m.leashT&&!P.dead&&(d<S.aggro||m.angry)&&(!c||campD<24)){m.state='chase'}else if(m.state==='chase'){m.state='return';m.angry=false}
  let vx=0,vz=0,spd=0;
  if(m.atkA>=0){m.atkA+=dt/.65;if(!m.struck&&m.atkA>=.7){m.struck=true;const gol=BEAST[m.kind].model==='golem';if(gol){const fx=m.x+Math.sin(m.yaw)*1.4,fz=m.z+Math.cos(m.yaw)*1.4;ringFx(fx,fz,'#d9c79e',3,.45);burst(fx,m.y+.3,fz,14,['#b9a27a','#8a8478'],6,.6,.7,2);G.shake=.35;if(Math.hypot(P.x-fx,P.z-fz)<2.6&&!P.dead&&P.air<1)hurt(m.dmg,m)}else if(BEAST[m.kind].ranged){if(!P.dead)fireArrow(m)}else if(Math.hypot(P.x-m.x,P.z-m.z)<m.r+1.25*(BEAST[m.kind].sc||1)&&!P.dead&&P.air<1)hurt(m.dmg,m)}if(m.atkA>=1)m.atkA=-1}
  else if(m.state==='chase'){
   if(m.charge>0){m.charge-=dt;vx=m.cvx;vz=m.cvz;spd=2.3;if(d<m.r+.8&&!m.chHit){m.chHit=true;hurt(m.dmg*1.3,m)}if(Math.random()<dt*20)emit(m.x,m.y+.2,m.z,0,1,0,.5,.6,'#cdb99a',0,2)}
   else if(d>(S.ranged||m.r+.9*(S.sc||1))){vx=dx/d;vz=dz/d;spd=1;if(BEAST[m.kind].model==='boar'&&m.chargeCd<=0&&d>4&&d<10){m.charge=.75;m.chHit=false;m.cvx=dx/d;m.cvz=dz/d;m.chargeCd=4.5}}
   else if(m.atkT<=0&&!P.dead){m.atkA=0;m.struck=false;m.atkT=S.ranged?2:1.4}else if(S.ranged&&d<4){vx=-dx/d;vz=-dz/d;spd=.6}}
- else if(m.state==='return'){const hx=m.hx-m.x,hz=m.hz-m.z,hd=Math.hypot(hx,hz);if(hd>.6){vx=hx/hd;vz=hz/hd;spd=.9}else m.state='idle';m.hp=Math.min(m.maxHp,m.hp+m.maxHp*.4*dt)}
+ else if(m.state==='return'){const hx=m.hx-m.x,hz=m.hz-m.z,hd=Math.hypot(hx,hz);if(hd>.6){vx=hx/hd;vz=hz/hd;spd=m.leashT?1.2:.9}else{m.state='idle';m.leashT=0}m.hp=Math.min(m.maxHp,m.hp+m.maxHp*.4*dt)}
  else{m.wt-=dt;if(m.wt<=0){m.wt=2.5+Math.random()*4;const a=Math.random()*6.28,r=Math.random()*2.2;m.tx=(m.hx||m.x)+Math.cos(a)*r;m.tz=(m.hz||m.z)+Math.sin(a)*r;m.walking=Math.random()<.55}
   if(m.walking){const tx=m.tx-m.x,tz=m.tz-m.z,td=Math.hypot(tx,tz);if(td>.3){vx=tx/td;vz=tz/td;spd=.3}else m.walking=false}}
  const v=m.spd*slowK*spd;m.x+=vx*v*dt;m.z+=vz*v*dt;
@@ -4544,7 +4545,7 @@ function chatRender(){const b=chatUI(),bt=$('#btnChat');if(bt){const i=bt.queryS
 async function chatSend(txt){txt=String(txt||'').replace(/\s+/g,' ').trim().slice(0,200);if(!txt||!CL.user||NET.muted)return;
  if(performance.now()-(NET.chatT||0)<1600){toast(tr('chatFast'));return}NET.chatT=performance.now();
  const D=NET.D,m=chatClean(txt),key=D.push(D.ref(NET.db,'chat')).key,uid=CL.user.uid;
- try{await D.update(D.ref(NET.db),{[`chat/${key}`]:{u:uid,n:String(P&&P.name||acctName(CL.user)||'?').slice(0,24),m,t:D.serverTimestamp()},[`ct/${uid}`]:D.serverTimestamp()});const i=$('#chatIn');if(i)i.value=''}
+ try{await D.update(D.ref(NET.db),{[`chat/${key}`]:{u:uid,n:(String(P&&P.name||acctName(CL.user)||'?')+myBadge()).slice(0,26),m,t:D.serverTimestamp()},[`ct/${uid}`]:D.serverTimestamp()});const i=$('#chatIn');if(i)i.value=''}
  catch(e){toast(NET.muted?tr('chatMuted'):tr('chatErr'))}}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||G.mode!=='play')return;if(e.code==='Enter'&&!modal.classList.contains('on')){e.preventDefault();chatToggle(true);setTimeout(()=>{const i=$('#chatIn');if(i)i.focus()},30)}});
 // الحلقة: الانضمام إلى البلدة ومغادرتها، وإرسال الحركة، ورسم الآخرين
@@ -5656,6 +5657,11 @@ RAR.inf={c:'#ff3a14',r:5};
 Object.assign(STR.ar,{rar_inf:'جحيميّ'});Object.assign(STR.en,{rar_inf:'Infernal'});
 {const UWA=[420,410,460,490,500,560];WEAPONS.filter(w=>w.uw).forEach((w,i)=>{w.rar='inf';if(UWA[i])w.atk=UWA[i]});CR.forEach(c=>{if(c.town==='under')c.rar='inf'})}
 {const st=document.createElement('style');st.textContent=`.rarT[style*="#ff3a14"]{background:linear-gradient(90deg,#ff3a14,#ffb02a,#ff3a14);background-size:200% 100%;color:#1a0400!important;animation:infR 2.4s linear infinite;border-color:#ffb02a!important}@keyframes infR{to{background-position:200% 0}}`;document.head.appendChild(st)}
+/* ---------- شارة الفشار بجانب اسم صاحب اللعبة ---------- */
+const BADGE_EM=['a.aglaan1981@gmail.com','a.aglaan27@gmail.com'];
+function myBadge(){try{return CL.user&&BADGE_EM.includes(String(CL.user.email||'').toLowerCase())?' 🍿':''}catch(e){return ''}}
+{const _ni=netInfo;netInfo=function(){const r=_ni.apply(this,arguments);r.n=(String(P.name||'?').slice(0,24)+myBadge()).slice(0,26);return r}}
+setInterval(()=>{try{if(P&&G.mode==='play'){const t=P.name+myBadge(),e=$('#hName');if(e&&e.textContent!==t)e.textContent=t}}catch(e){}},1500);
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
@@ -5731,7 +5737,7 @@ function update(dt){G.t+=dt;timeU.value=G.t;FLAMEU.value=G.t;waterTex.offset.x=G
  updMons(G.slowT>0?dt*.25:dt);updProj(dt);updFx(dt);updExtra(dt);updAbil(dt);updBots(dt);updParty(dt);updPvp(dt);
  let g=goal();if(g.region&&g.region!==G.scene&&G.scene!=='cave'){};if(!INSIDE()&&g.x!=null&&!P.dead){beacon.position.set(g.x,H(g.x,g.z),g.z);bGem.rotation.y=G.t*2;bGem.position.y=3.4+Math.sin(G.t*3)*.2;const dx=g.x-P.x,dz=g.z-P.z,d=Math.hypot(dx,dz);beacon.visible=d>8;arrow.visible=d>3.5;const a=Math.atan2(dx,dz),r=1.6+Math.sin(G.t*5)*.12;arrow.position.set(P.x+Math.sin(a)*r,P.y+.3,P.z+Math.cos(a)*r);arrow.rotation.order='YXZ';arrow.rotation.set(Math.PI/2,a,0)}else{arrow.visible=false;beacon.visible=false}
  ambient(dt,hero.position);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
-function updMons(dt){for(const m of G.mons){if(m.beast){updBeast(m,dt);continue}if(m.stun>0){m.stun-=dt;m.hitT-=dt;continue}m.atkT-=dt;m.hitT-=dt;m.slowT-=dt;const slowK=m.slowT>0?.45:1;const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1,range=G.scene==='cave'?11:8;let chase=d<range&&!P.dead;
+function updMons(dt){for(const m of G.mons){if(m.beast){updBeast(m,dt);continue}if(m.stun>0){m.stun-=dt;m.hitT-=dt;continue}m.atkT-=dt;m.hitT-=dt;m.slowT-=dt;const slowK=m.slowT>0?.45:1;const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1,range=G.scene==='cave'?11:8;let chase=d<range&&!P.dead&&!m.leashT;if(m.hx==null){m.hx=m.x;m.hz=m.z}{const hd=Math.hypot(m.x-m.hx,m.z-m.hz);if(chase&&hd>16&&!m.boss){m.leashT=1;chase=false}if(m.leashT){if(hd<1.2)m.leashT=0;else{m.wx=(m.hx-m.x)/hd;m.wz=(m.hz-m.z)/hd;m.wt=1;m.hp=Math.min(m.maxHp,m.hp+m.maxHp*.4*dt)}}}
   const u=m.g.userData;
   if(u.kind==='slime'){m.ph+=dt*(chase?1.5:.9)*slowK;const p=m.ph%1,air=p>.25&&p<.8;const s=m.spd*slowK*dt*(air?2.2:0);
    if(chase){if(d>m.r+.5){m.x+=dx/d*s;m.z+=dz/d*s}m.yaw+=angTo(m.yaw,Math.atan2(dx,dz))*Math.min(1,dt*6)}else{m.wt-=dt;if(m.wt<=0){m.wt=1.5+Math.random()*2;const a=Math.random()*6.28;m.wx=Math.cos(a);m.wz=Math.sin(a);if(Math.random()<.3)m.wx=m.wz=0}m.x+=m.wx*s*.5;m.z+=m.wz*s*.5;if(m.wx||m.wz)m.yaw+=angTo(m.yaw,Math.atan2(m.wx,m.wz))*Math.min(1,dt*4)}
