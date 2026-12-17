@@ -1,0 +1,4 @@
+Hero models (g1, g2, g3, b1, b2) are VRoid Studio sample models released by the VRoid Project (pixiv) under CC0.
+Source: https://vroid.pixiv.help/hc/en-us/articles/4402614652569 (via https://opengameart.org/content/vroid-studio-cc0-models)
+Textures were resized and unused facial blend shapes removed for the web. Capes, armour and recolouring are added in the game code.
+vrm.min.js bundles three.js GLTFLoader/SkeletonUtils (MIT) and @pixiv/three-vrm (MIT).

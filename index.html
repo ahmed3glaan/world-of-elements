@@ -12,7 +12,7 @@
    K.forEach(function(k){if(d[k]==null)return;if(k==='woe-save'&&cur&&ct>=nt)return;if(k!=='woe-save'&&localStorage.getItem(k)!=null)return;localStorage.setItem(k,d[k])});
    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}})();
 </script>
-<meta name="woe-build" content="20261217152708">
+<meta name="woe-build" content="20261217161351">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عالم العناصر · World of Elements — لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة</title>
 <meta name="description" content="عالم العناصر: لعبة مغامرات خياليّة ثلاثيّة الأبعاد مجّانيّة تُلعب في المتصفّح على الكمبيوتر والهاتف. اختر عنصرك (النار أو الماء أو الأرض أو الهواء)، واستكشف البلدات والمغارات والبرج، وقاتل الوحوش مع رفاقك، وتحدَّ اللاعبين.">
@@ -5492,6 +5492,24 @@ const HARD={hp:1.6,dmg:1.35,gold:.7,price:2,qNeed:2,drop:.6};
 FOODS.forEach(f=>{if(f.price&&!(f.tier>=9))f.price=Math.round(f.price*HARD.price)});
 CR.forEach(c=>{if(c.fee&&c.town!=='under')c.fee=Math.round(c.fee*HARD.price)});
 QUESTS.forEach(q=>{if(q.type==='hunt'||q.type==='herb')q.need=Math.ceil(q.need*HARD.qNeed)});
+/* ========== شريط الدردشة الدائم على الجانب: Enter أو لمسة تفتح الكتابة ========== */
+Object.assign(STR.ar,{feedHint:'💬 اضغط Enter للكتابة في الدردشة',feedHintM:'💬 المس هنا للكتابة في الدردشة'});
+Object.assign(STR.en,{feedHint:'💬 Press Enter to chat',feedHintM:'💬 Tap here to chat'});
+{const st=document.createElement('style');st.textContent=`#chatFeed,#chatFeed *{white-space:normal!important}#chatFeed{height:auto!important;position:fixed;left:10px;top:150px;width:300px;z-index:6;display:none;flex-direction:column;gap:2px;padding:6px 9px;border-radius:12px;background:rgba(10,14,36,.42);border:1px solid rgba(255,255,255,.1);font:500 13px Tajawal,sans-serif;color:#f6f3ff;cursor:pointer;direction:rtl;text-shadow:0 1px 2px rgba(0,0,0,.8);transition:background .2s}
+#chatFeed.on{display:flex}#chatFeed:hover{background:rgba(10,14,36,.62)}
+#chatFeed div{line-height:1.45;word-break:break-word}#chatFeed div b{color:#9fd8ff;margin-inline-end:5px}#chatFeed div.me b{color:#7dffa0}
+#chatFeed div.old{opacity:.6}#chatFeed .h{color:#c9cdf2;font-size:12px;opacity:.85}
+@media (pointer:coarse){#chatFeed{top:auto;bottom:390px;left:8px;width:220px;zoom:.86}}
+#chatPop{display:none!important}`;document.head.appendChild(st)}
+function feedUI(){let f=$('#chatFeed');if(f)return f;f=document.createElement('div');f.id='chatFeed';document.body.appendChild(f);
+ f.onclick=e=>{e.stopPropagation();chatToggle(true);setTimeout(()=>{const i=$('#chatIn');if(i)i.focus()},30)};return f}
+function feedRender(){const f=feedUI(),show=G.mode==='play'&&!NET.chatOpen&&!modal.classList.contains('on');f.classList.toggle('on',show);if(!show)return;
+ const last=CHAT.slice(-5),now=Date.now(),mob=matchMedia('(pointer:coarse)').matches;
+ const html=last.length?last.map(c=>`<div class="${c.u===NET.uid?'me ':''}${now-(c.t||0)>120000?'old':''}"><b>${esc(c.u===NET.uid?tr('netYou'):String(c.n||'?'))}:</b>${esc(chatClean(String(c.m||'')))}</div>`).join('')+`<div class="h">${tr(mob?'feedHintM':'feedHint')}</div>`:`<div class="h">${tr(mob?'feedHintM':'feedHint')}</div>`;
+ if(f._h!==html){f._h=html;f.innerHTML=html}}
+{const _cr=chatRender;chatRender=function(){const r=_cr.apply(this,arguments);try{feedRender();const i=$('#chatIn');if(i&&!i._fd){i._fd=1;i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!i.value.trim()){e.preventDefault();i.blur();chatToggle(false)}})}}catch(e){}return r}}
+{const _cs=chatSend;chatSend=async function(t){const r=await _cs.apply(this,arguments);const i=$('#chatIn');if(i&&!i.value){i.blur();chatToggle(false)}return r}}
+setInterval(()=>{try{feedRender()}catch(e){}},1000);
 /* ========== صوت المرشد: نطق طبيعيّ بلا تشكيل، وصوت يطابق جنس البطل ========== */
 Object.assign(STR.ar,{
  tutS0:'أهلا بك يا {0}. أنا المرشد، وسأساعدك خطوة بخطوة. حرك بطلك، واتبع الضوء الذهبي، فهو يدلك على هدفك.',
@@ -5516,6 +5534,128 @@ tutSpeak=function(t){const box=$('#tutBox');try{if(!window.speechSynthesis||!SND
  const fem=(typeof app!=='undefined'&&app.sex==='f'),say=tutPlain((TUT.spk&&TUT.spk[t])||t),u=new SpeechSynthesisUtterance(say),pk=tutVoiceFor(fem);
  u.lang=pk.v?pk.v.lang:(LANG==='en'?'en-US':'ar-EG');if(pk.v)u.voice=pk.v;u.rate=1;u.pitch=pk.g?1:(fem?1.22:.82);u.volume=1;
  u.onend=()=>{box.classList.remove('tspk');TUT.hideT=Math.min(TUT.hideT,6)};box.classList.add('tspk');speechSynthesis.speak(u);TUT.lastSay=say;TUT.lastVoice=pk.v?pk.v.name:'';TUT.lastPitch=u.pitch}catch(e){}};
+/* ========== أبطال الأنمي ثلاثيّو الأبعاد (VRM) للّاعب والشخصيّات ========== */
+const AVR={lib:null,base:{},mats:{},tex:{},reg:new Set(),ready:false,tick:0,
+ H:[{id:'g1',sex:'f',m:'g1',ar:'الجنّية',en:'The Elf'},
+    {id:'g2',sex:'f',m:'g2',ar:'بنت الغابة',en:'Forest Girl'},
+    {id:'g3',sex:'f',m:'g3',ar:'الأميرة',en:'The Princess'},
+    {id:'b1',sex:'m',m:'b1',ar:'فارس الجمر',en:'Ember Knight',gear:{tops:'#5a1616',bottoms:'#26262c',shoes:'#2a1a12',metal:'#9aa0ad',leather:'#3a2418',cloth:'#6a1010',trim:'#d8a83a',hair:'#3a2a26',pauld:1}},
+    {id:'b2',sex:'m',m:'b2',ar:'حارس الغابة',en:'Forest Ranger',gear:{tops:'#2a3a2a',bottoms:'#3a3326',shoes:'#2a1a12',metal:'#7a7f8a',leather:'#4a3018',cloth:'#24402e',trim:'#b8923a',scarf:'#8a6a3a',hood:1}},
+    {id:'b3',sex:'m',m:'b1',ar:'فارس الفجر',en:'Dawn Knight',gear:{tops:'#22305a',bottoms:'#2a3450',shoes:'#4a3a28',metal:'#b4bccb',leather:'#5a4630',cloth:'#2a4a8a',trim:'#e8c25a',hair:'#f0d890',pauld:1}}],
+ MAXN:MOBILE?3:8,R:MOBILE?24:36,noMat:new T.MeshBasicMaterial({visible:false})};
+AVR.BY=Object.fromEntries(AVR.H.map(h=>[h.id,h]));
+function vhLib(){if(AVR.lib)return AVR.lib;AVR.lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vrm/vrm.min.js?v=1';s.onload=()=>ok(window.WOEVRM);s.onerror=no;document.head.appendChild(s)});return AVR.lib}
+const AVR_BONES=['hips','spine','chest','upperChest','neck','head','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg','leftFoot','rightFoot','leftShoulder','rightShoulder','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','leftHand','rightHand'];
+function vhBase(m){if(AVR.base[m])return AVR.base[m];AVR.base[m]=vhLib().then(L=>new Promise((ok,no)=>{const ld=new L.GLTFLoader();ld.register(p=>new L.VRMLoaderPlugin(p));
+ ld.load('vrm/'+m+'.vrm?v=2',g=>{const v=g.userData.vrm;L.VRMUtils.rotateVRM0(v);const sc=v.scene;sc.updateMatrixWorld(true);const names={};for(const b of AVR_BONES){const n=v.humanoid.getRawBoneNode(b);if(n)names[b]=n.name}
+  // ارتفاع الموديل في وضعه الأصليّ
+  const box=new T.Box3().setFromObject(sc);sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+  // تعابير الوجه: الرمش
+  let blink=null;sc.traverse(o=>{if(o.isMesh&&o.morphTargetDictionary){for(const k in o.morphTargetDictionary)if(/blink|eye_close|eye_cls/i.test(k)&&!/_l$|_r$/i.test(k)){blink=blink||{mesh:o.name,idx:o.morphTargetDictionary[k]}}}});
+  ok({sc,names,h:box.max.y-box.min.y,blink})},undefined,no)}));return AVR.base[m]}
+// نسخة من الخامة تشارك صور الأصل (لا تُرفع الصور إلى بطاقة الرسوم مرّتين)
+function vhCloneMat(m){const c=m.clone();if(c.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)c.uniforms[k].value=v}c.name=m.name;return c}
+// تلوين صورة: mode 'flat' لون واحد بظلال الأصل، 'hue' تغيير الصبغة مع حفظ التفاصيل، 'hair' للشعر
+function vhRecolor(tx,col,mode){const key=tx.uuid+'|'+col+'|'+mode;if(AVR.tex[key])return AVR.tex[key];const im=tx.image;const W=Math.min(1024,im.width),Hh=Math.round(im.height*W/im.width),cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');g.drawImage(im,0,0,W,Hh);
+ const d=g.getImageData(0,0,W,Hh),a=d.data,c=new T.Color(col),hsl={};c.getHSL(hsl);const lo=mode==='hair'?.3:.5;const tmp=new T.Color(),th={};
+ for(let i=0;i<a.length;i+=4){if(a[i+3]===0)continue;const r=a[i]/255,gg=a[i+1]/255,b=a[i+2]/255,l=r*.3+gg*.59+b*.11;
+  if(mode==='hue'){tmp.setRGB(r,gg,b);tmp.getHSL(th);tmp.setHSL(hsl.h,Math.min(1,th.s*.4+hsl.s*.75),th.l*.55+hsl.l*.45*(.6+th.l*.8));a[i]=tmp.r*255;a[i+1]=tmp.g*255;a[i+2]=tmp.b*255}
+  else{const k=lo+(1-lo)*Math.pow(l,mode==='hair'?.6:.35);a[i]=Math.min(255,c.r*255*k*(mode==='hair'?1.25:1));a[i+1]=Math.min(255,c.g*255*k*(mode==='hair'?1.25:1));a[i+2]=Math.min(255,c.b*255*k*(mode==='hair'?1.25:1))}}
+ g.putImageData(d,0,0);const nt=new T.CanvasTexture(cv);nt.flipY=tx.flipY;nt.encoding=tx.encoding;nt.wrapS=tx.wrapS;nt.wrapT=tx.wrapT;AVR.tex[key]=nt;return nt}
+function vhTintMat(m,col,mode,model){const key=model+'|'+m.name+'|'+col+'|'+mode;if(AVR.mats[key])return AVR.mats[key];const c=vhCloneMat(m);const u=c.uniforms;
+ if(u&&u.map&&u.map.value){const nt=vhRecolor(u.map.value,col,mode);u.map.value=nt;if(u.shadeMultiplyTexture&&u.shadeMultiplyTexture.value)u.shadeMultiplyTexture.value=nt;if(u.litFactor)u.litFactor.value.setRGB(1,1,1);if(u.shadeColorFactor)u.shadeColorFactor.value.setRGB(.62,.6,.68)}
+ else if(u&&u.litFactor){u.litFactor.value.set(col)}c.needsUpdate=true;AVR.mats[key]=c;return c}
+function vhApplyTint(sc,re,col,mode,model){sc.traverse(o=>{if(!o.isMesh)return;const arr=Array.isArray(o.material);const ms=arr?o.material:[o.material];let ch=false;const nm=ms.map(m=>{if(re.test(m.name)){ch=true;return vhTintMat(m,col,mode,model)}return m});if(ch)o.material=arr?nm:nm[0]})}
+const AVM=(c,o)=>new T.MeshToonMaterial(Object.assign({color:new T.Color(c).convertSRGBToLinear(),gradientMap:typeof GRAD3!=='undefined'?GRAD3:null},o||{}));
+function vhGear(inst,cfg){const B=n=>inst.bones[n];const add=(bn,geo,mat,p,r,s)=>{const b=B(bn);if(!b)return;const m=new T.Mesh(geo,mat);m.position.set(...p);if(r)m.rotation.set(...r);if(s)m.scale.set(...s);m.castShadow=true;b.add(m);return m};
+ const metal=AVM(cfg.metal),lea=AVM(cfg.leather),cl=AVM(cfg.cloth,{side:T.DoubleSide}),gold=AVM(cfg.trim);
+ const cape=new T.CylinderGeometry(.2,.34,.95,18,1,true,Math.PI*.15,Math.PI*1.7);cape.translate(0,-.47,0);inst.cape=add('upperChest',cape,cl,[0,.12,.02],[0,Math.PI,0],[1,1,.75])||add('chest',cape,cl,[0,.22,.02],[0,Math.PI,0],[1,1,.75]);
+ add('upperChest',new T.CylinderGeometry(.085,.11,.09,16,1,true),cl,[0,.2,0]);
+ for(const sd of['left','right']){const sg=sd==='left'?1:-1;
+  if(cfg.pauld){add(sd+'UpperArm',new T.SphereGeometry(.07,14,10,0,Math.PI*2,0,Math.PI*.5),metal,[sg*.035,0,0],[0,0,-sg*.35],[1.2,.9,1.15]);add(sd+'UpperArm',new T.TorusGeometry(.07,.01,6,16),gold,[sg*.035,-.005,0],[Math.PI/2,0,-sg*.35],[1.2,1.15,1])}
+  add(sd+'LowerArm',new T.CylinderGeometry(.042,.05,.17,12),lea,[sg*.12,0,0],[0,0,Math.PI/2]);
+  add(sd+'LowerLeg',new T.CylinderGeometry(.06,.05,.24,12),lea,[0,-.27,0]);add(sd+'LowerLeg',new T.TorusGeometry(.061,.01,6,14),gold,[0,-.155,0],[Math.PI/2,0,0])}
+ add('hips',new T.TorusGeometry(.145,.022,8,24),lea,[0,.02,0],[Math.PI/2,0,0],[1,.8,1]);add('hips',new T.BoxGeometry(.06,.05,.02),gold,[0,.02,-.125]);add('hips',new T.BoxGeometry(.07,.08,.04),lea,[.12,-.03,-.04]);
+ if(cfg.scarf)add('neck',new T.TorusGeometry(.075,.03,8,18),AVM(cfg.scarf),[0,-.02,0],[Math.PI/2,0,0]);
+ if(cfg.hood){add('head',new T.SphereGeometry(.13,22,14,Math.PI*11/6,Math.PI*4/3,0,Math.PI*.7),cl,[0,.08,.01],[-.15,0,0],[1.05,1.1,1.1]);inst.sc.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>/HairBack/.test(m.name)))o.visible=false}})}}
+function vhHash(s){let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+// اختيار البطل لأيّ شخصيّة: البطل المختار للّاعب، وللشخصيّات بحسب الجنس واللون
+function vhPick(a){if(a.hero&&AVR.BY[a.hero])return AVR.BY[a.hero];const L=AVR.H.filter(h=>h.sex===(a.sex==='f'?'f':'m'));return L[vhHash((a.hair||'')+(a.outfit||'')+(a.skin||''))%L.length]}
+function vhMake(g){const u=g.userData,a=u.app||{},H=vhPick(a);u.vhH=H;u.vhState='load';
+ vhBase(H.m).then(base=>{const L=window.WOEVRM;const sc=L.skClone(base.sc);const bones={};for(const k in base.names){const n=sc.getObjectByName(base.names[k]);if(n)bones[k]=n}
+  const inst={sc,bones,base,rest:{}};for(const k in bones)inst.rest[k]=bones[k].quaternion.clone();
+  const isPlayer=g===(typeof hero!=='undefined'?hero:null);const own=a.hero&&AVR.BY[a.hero];
+  // التلوين: لون الشعر واللباس المختاران، أو لون الشخصيّة
+  const gcfg=H.gear?Object.assign({},H.gear):null;
+  const hairC=a.vh||(own?null:(a.hair||null))||(gcfg&&gcfg.hair)||null;if(hairC)vhApplyTint(sc,/HAIR/,hairC,'hair',H.m);
+  const outC=a.vo||(own?null:a.outfit)||null;
+  if(gcfg){if(outC){gcfg.cloth=outC;gcfg.tops=new T.Color(outC).multiplyScalar(.75).getStyle()}vhApplyTint(sc,/Tops/,gcfg.tops,'flat',H.m);vhApplyTint(sc,/Bottoms/,gcfg.bottoms,'flat',H.m);vhApplyTint(sc,/Shoes/,gcfg.shoes,'flat',H.m);sc.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>/Accessory/.test(m.name)))o.visible=false}});vhGear(inst,gcfg)}
+  else if(outC)vhApplyTint(sc,/Tops|Bottoms|CLOTH/,outC,'hue',H.m);
+  // الشخصيّات غير اللاعب: بلا حدود سوداء ولا ظلّ حقيقيّ (أخفّ على الجهاز)
+  if(!isPlayer)sc.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;if(Array.isArray(o.material))o.material=o.material.map(m=>/Outline/.test(m.name)?AVR.noMat:m)});
+  // الحجم: بطول الشخصيّة المرسومة نفسه تقريبًا
+  const target=(a.sex==='f'?1.68:1.8)*(u.vhScale||1);const s=target/base.h;sc.scale.setScalar(s);inst.s=s;
+  // حامل السلاح في اليد اليمنى
+  const hold=new T.Group();if(bones.rightHand)bones.rightHand.add(hold);hold.scale.setScalar(1/s);hold.position.set(.06,0,0);hold.quaternion.copy(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI/2-.12)).multiply(AVYP);inst.hold=hold;
+  g.add(sc);u.vh=inst;u.vhState='ok';sc.visible=false;
+  if(base.blink){sc.traverse(o=>{if(o.isMesh&&o.name===base.blink.mesh&&o.morphTargetInfluences)(inst.face=inst.face||[]).push(o)})}
+  vhShow(g,true)}).catch(e=>{console.warn('vrm',e);u.vhState='fail'})}
+function vhShow(g,on){const u=g.userData,v=u.vh;if(!v)return;if(on===u.vhOn)return;u.vhOn=on;v.sc.visible=on;
+ // السلاح: إلى يد البطل الجديد أو العودة إلى الذراع المرسومة
+ const sw=u.sword;if(sw){if(on){u.swHome=u.swHome||{p:sw.parent,pos:sw.position.clone()};v.hold.add(sw);sw.position.set(0,0,0)}else if(u.swHome){u.swHome.p.add(sw);sw.position.copy(u.swHome.pos)}}
+ u.body.visible=!on}
+const AVQ=new T.Quaternion(),AVE=new T.Euler(),AVX=new T.Vector3(1,0,0),AVZ=new T.Vector3(0,0,1),AVQ2=new T.Quaternion();
+// تحريك عظام الموديل من زوايا الحركة المرسومة نفسها (المشي والضرب والقفز…)
+const AVD={r:new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-(Math.PI/2-.12)),l:new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI/2-.12)};AVD.ri=AVD.r.clone().invert();AVD.li=AVD.l.clone().invert();
+const AVYP=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
+// الإطار المرسوم يواجه +Z، وإطار الموديل مدار نصف دورة: الدوران حول X وZ يُعكس، وحول Y يبقى
+function vhSet(inst,b,x,y,z){const n=inst.bones[b];if(!n)return;AVE.set(-x,y,-z,'XYZ');n.quaternion.copy(inst.rest[b]).multiply(AVQ.setFromEuler(AVE))}
+function vhPose(g){const u=g.userData,v=u.vh;if(!v||!u.vhOn)return;const Lg=u.legs,A=u.arms;
+ const hb=v.bones.hips;if(hb){if(v.hipY0==null)v.hipY0=hb.position.y;hb.position.y=v.hipY0+u.body.position.y/v.s}
+ vhSet(v,'hips',u.body.rotation.x*.5,0,u.body.rotation.z);
+ vhSet(v,'spine',u.upper.rotation.x+u.body.rotation.x*.5,u.upper.rotation.y*.5,0);vhSet(v,'chest',0,u.upper.rotation.y*.5,0);
+ vhSet(v,'head',u.head.rotation.x,u.head.rotation.y,u.head.rotation.z);
+ vhSet(v,'rightUpperLeg',Lg[0].th.rotation.x,0,0);vhSet(v,'leftUpperLeg',Lg[1].th.rotation.x,0,0);
+ vhSet(v,'rightLowerLeg',Lg[0].kn.rotation.x,0,0);vhSet(v,'leftLowerLeg',Lg[1].kn.rotation.x,0,0);
+ for(const [side,ar,D,Di] of [['right',A[0],AVD.r,AVD.ri],['left',A[1],AVD.l,AVD.li]]){const sp=ar.sp.rotation,el=ar.el.rotation;
+  const n=v.bones[side+'UpperArm'];if(n){AVE.set(-sp.x,sp.y,-sp.z,'XYZ');n.quaternion.copy(v.rest[side+'UpperArm']).multiply(AVQ.setFromEuler(AVE)).multiply(D)}
+  const f=v.bones[side+'LowerArm'];if(f){AVE.set(-el.x,el.y,-el.z,'XYZ');f.quaternion.copy(v.rest[side+'LowerArm']).multiply(Di).multiply(AVQ.setFromEuler(AVE)).multiply(D)}}
+ if(v.face&&u.eyes&&u.eyes[0]){const bl=u.eyes[0].scale.y<.5?1:0;for(const f of v.face)f.morphTargetInfluences[v.base.blink.idx]=bl}
+ if(v.cape&&u.coat&&u.coat[0])v.cape.rotation.x=-u.coat[0].rotation.x*.35}
+{const _ah=animHero;animHero=function(g,dt,o){_ah(g,dt,o);const u=g.userData;if(!u||!u.legs)return;u.vhSeen=G.t;if(!u.vhState){AVR.reg.add(g)}if(u.vh&&u.vhOn)vhPose(g)}}
+// إدارة الظهور: البطل دائمًا، وأقرب الشخصيّات حتى حدّ معيّن؛ والبعيدة بشكلها المبسّط
+const AVW=new T.Vector3();
+setInterval(()=>{if(typeof hero==='undefined'||!hero)return;const list=[];hero.getWorldPosition(AVW);const px=AVW.x,pz=AVW.z;
+ for(const g of AVR.reg){const u=g.userData;if(!g.parent){AVR.reg.delete(g);continue}if(G.t-(u.vhSeen||0)>1.5){if(u.vhOn)vhShow(g,false);continue}
+  g.getWorldPosition(AVW);const d=g===hero?-1:Math.hypot(AVW.x-px,AVW.z-pz);list.push([d,g])}
+ list.sort((a,b)=>a[0]-b[0]);let n=0,made=0;
+ for(const [d,g] of list){const u=g.userData,want=d<0||(d<AVR.R&&n<AVR.MAXN);if(want&&d>=0)n++;
+  if(want){if(!u.vhState&&made<1){made++;vhMake(g)}else if(u.vhState==='ok')vhShow(g,true)}else if(u.vhOn)vhShow(g,false)}},250);
+// اللاعب بلا بطل محفوظ (حفظ قديم): بطل افتراضيّ بحسب الجنس
+{const _pk=vhPick;vhPick=function(a){if(!a.hero&&a._me)return AVR.BY[a.sex==='f'?'g2':'b1'];return _pk(a)}}
+{const _rb=rebuildHero;rebuildHero=function(){app._me=1;if(!app.hero)app.hero=app.sex==='f'?'g2':'b1';const r=_rb.apply(this,arguments);delete app._me;try{hero.userData.app._me=1}catch(e){}return r}}
+/* ---------- اختيار البطل في شاشة البداية ---------- */
+Object.assign(STR.ar,{vhPick:'اختر بطلك',vhOrig:'الأصليّ'});Object.assign(STR.en,{vhPick:'Choose your hero',vhOrig:'Original'});
+{const st=document.createElement('style');st.textContent=`#mSex.vhg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:none;padding:0}
+#mSex.vhg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 3px 6px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);color:inherit;font:700 12px Tajawal,sans-serif;cursor:pointer}
+#mSex.vhg button img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:10px;background:radial-gradient(circle at 50% 35%,#2b3a8a,#141a3a)}
+#mSex.vhg button.on{border-color:#ffcf4a;background:rgba(255,207,74,.14);box-shadow:0 0 0 2px rgba(255,207,74,.25)}
+.sw button.vho{background:conic-gradient(#ff6b6b,#ffd93d,#6bcb77,#4d96ff,#c77dff,#ff6b6b)!important;position:relative}
+.sw button.vho::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;opacity:0}.sw button.vho.on::after{opacity:1}`;document.head.appendChild(st)}
+function vhMenu(){const m=$('#mSex');if(!m)return;m.classList.add('vhg');m.innerHTML=AVR.H.map(h=>`<button data-h="${h.id}" class="${app.hero===h.id?'on':''}"><img src="vrm/h_${h.id}.jpg?v=1" alt=""><span>${LANG==='en'?h.en:h.ar}</span></button>`).join('');
+ m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const H=AVR.BY[b.dataset.h];app.hero=H.id;app.sex=H.sex;app.vh=null;app.vo=null;vhMenu();sw($('#mHair'),HAIRS,'hair');sw($('#mOut'),OUTFITS,'outfit');rebuildHero()});
+ const lab=m.parentElement&&m.parentElement.querySelector('[data-t="hero"]');if(lab)lab.textContent=tr('vhPick');
+ for(const id of['#mHs','#mAc']){const e=$(id);if(e&&e.parentElement)e.parentElement.style.display='none'}}
+{const _sw=sw;sw=function(el,cols,key){_sw(el,cols,key);if(!el||(key!=='hair'&&key!=='outfit'))return;const fk=key==='hair'?'vh':'vo';
+ el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',app[fk]===b.dataset.c);const o=b.onclick;b.onclick=()=>{app[fk]=b.dataset.c;o&&o();el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===app[fk]))}});
+ const og=document.createElement('button');og.className='vho'+(app[fk]?'':' on');og.title=tr('vhOrig');og.setAttribute('aria-label',tr('vhOrig'));og.onclick=()=>{app[fk]=null;sw(el,cols,key);rebuildHero()};el.prepend(og)}}
+setTimeout(()=>{try{if(!app.hero)app.hero=app.sex==='f'?'g2':'b1';vhMenu();sw($('#mHair'),HAIRS,'hair');sw($('#mOut'),OUTFITS,'outfit')}catch(e){console.warn(e)}},0);
+{const _al=applyLang;applyLang=function(){const r=_al.apply(this,arguments);try{vhMenu()}catch(e){}return r}}
+/* ========== رتبة «جحيميّ» فوق OG: أسلحة ورشة الحدّاد الملعون ========== */
+RAR.inf={c:'#ff3a14',r:5};
+Object.assign(STR.ar,{rar_inf:'جحيميّ'});Object.assign(STR.en,{rar_inf:'Infernal'});
+{const UWA=[420,410,460,490,500,560];WEAPONS.filter(w=>w.uw).forEach((w,i)=>{w.rar='inf';if(UWA[i])w.atk=UWA[i]});CR.forEach(c=>{if(c.town==='under')c.rar='inf'})}
+{const st=document.createElement('style');st.textContent=`.rarT[style*="#ff3a14"]{background:linear-gradient(90deg,#ff3a14,#ffb02a,#ff3a14);background-size:200% 100%;color:#1a0400!important;animation:infR 2.4s linear infinite;border-color:#ffb02a!important}@keyframes infR{to{background-position:200% 0}}`;document.head.appendChild(st)}
 for(const n of NPC_DEF){const g=buildHero(n.app);g.position.set(n.x,n.y0!=null?n.y0:H(n.x,n.z),n.z);scene.add(g);const bub=new T.Group();g.add(bub);bub.position.y=3;const gm=mesh(new T.OctahedronGeometry(.2,0),B('#ffcf4a'),1.15,bub);gm.scale.set(.8,1.3,.8);
  NPCS.push({...n,g,bub,yaw:0,wave:0,home:Math.atan2(-(n.x),-(n.z-(REG[n.region]?REG[n.region].cz:0)))});(REG[n.region]?REG[n.region].cols:COLS).push({x:n.x,z:n.z,r:.5});wlabel(n.key,n.x,3.55+(n.y0!=null?n.y0:H(n.x,n.z)),n.z,'',n.region,16)}
 {const sb=SMITH.base;[1,2,3].forEach((t,i)=>{const sw=buildSword(t);sw.position.set(.5+i*.6,1.35,-1.55);sw.rotation.set(-Math.PI/2,0,0);sw.applyMatrix4(sb);scene.add(sw)});
